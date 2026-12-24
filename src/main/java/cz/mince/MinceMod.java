@@ -55,6 +55,7 @@ public final class MinceMod {
         TABS.register(context.getModEventBus());
         MinecraftForge.EVENT_BUS.register(TradeEvents.class);
         MinecraftForge.EVENT_BUS.register(WheelSpins.class);
+        MinecraftForge.EVENT_BUS.register(SpawnProtection.class);
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 }

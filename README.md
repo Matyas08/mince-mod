@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.1.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.1.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.2.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.2.0.jar)**
 
 Instalace: nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru i u každého hráče.
 
@@ -34,6 +34,15 @@ Zatočení stojí 1 stříbrnou, jednou denně je zdarma.
 | Zlaté jablko | 2 % |
 | Diamant | 2 % |
 | Jackpot: zlatá mince | 1 % |
+
+## Spawn
+
+![Náhled spawnu](docs/spawn.png)
+
+- `/mince spawn` postaví středověké náměstí 51×51 bloků se středem tam, kde stojíte (jen operátor, jen Overworld).
+- `/mince spawn zpet` ho odstraní a vrátí původní terén. Zmizí tím i všechno, co jste tam mezitím postavili.
+
+Vyberte rovné místo, stavba nahradí vše do výšky 24 bloků. Na spawnu mohou stavět a bourat jen operátoři, neobjevují se tam monstra, neničí ho výbuchy a hráči se tam nemohou zraňovat. Noví hráči se objeví u kola štěstí. Osm obchodníků na tržišti má všechny úrovně nabídek a zboží doplňují jednou za 10 minut.
 
 ## Ostatní
 

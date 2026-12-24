@@ -16,5 +16,13 @@
   "mince.prize.silver_1": "1 silver coin",
   "mince.prize.silver_2": "2 silver coins",
   "mince.prize.silver_5": "5 silver coins",
-  "mince.prize.jackpot": "JACKPOT: gold coin"
+  "mince.prize.jackpot": "JACKPOT: gold coin",
+  "mince.spawn.overworld": "The spawn can only be built in the Overworld",
+  "mince.spawn.exists": "A spawn already exists. Remove it first with /mince spawn zpet",
+  "mince.spawn.height": "This place is too low or too high to build",
+  "mince.spawn.backup": "The terrain backup could not be saved or loaded, nothing was changed",
+  "mince.spawn.none": "There is no spawn to remove",
+  "mince.spawn.protected": "The spawn is protected",
+  "mince.spawn.ok.built": "The spawn is ready. Undo it with /mince spawn zpet",
+  "mince.spawn.ok.undone": "The spawn is gone and the original terrain is back"
 }

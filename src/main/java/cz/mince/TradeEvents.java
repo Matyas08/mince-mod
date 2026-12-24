@@ -39,6 +39,7 @@ public final class TradeEvents {
         if (!event.getLevel().isClientSide() && event.getTarget() instanceof AbstractVillager villager
                 && villager.isAlive() && !villager.isBaby() && !villager.isTrading()) {
             villager.getOffers().replaceAll(CoinTrades::convert);
+            Merchants.restockIfDue(villager);
         }
     }
 

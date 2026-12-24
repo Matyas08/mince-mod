@@ -16,5 +16,13 @@
   "mince.prize.silver_1": "1 stříbrná mince",
   "mince.prize.silver_2": "2 stříbrné mince",
   "mince.prize.silver_5": "5 stříbrných mincí",
-  "mince.prize.jackpot": "JACKPOT: zlatá mince"
+  "mince.prize.jackpot": "JACKPOT: zlatá mince",
+  "mince.spawn.overworld": "Spawn jde postavit jen v Overworldu",
+  "mince.spawn.exists": "Spawn už stojí. Nejdřív ho odstraň příkazem /mince spawn zpet",
+  "mince.spawn.height": "Tady je na stavbu moc nízko nebo vysoko",
+  "mince.spawn.backup": "Zálohu původního terénu se nepodařilo uložit nebo načíst, nic se nezměnilo",
+  "mince.spawn.none": "Žádný spawn postavený není",
+  "mince.spawn.protected": "Spawn je chráněný",
+  "mince.spawn.ok.built": "Spawn je hotový. Vrátit ho můžeš příkazem /mince spawn zpet",
+  "mince.spawn.ok.undone": "Spawn je pryč a původní terén je zpátky"
 }
