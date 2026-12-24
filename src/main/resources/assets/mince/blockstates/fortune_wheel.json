@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,spinning=false": {
+      "model": "mince:block/fortune_wheel"
+    },
+    "facing=north,spinning=true": {
+      "model": "mince:block/fortune_wheel_spinning"
+    },
+    "facing=east,spinning=false": {
+      "model": "mince:block/fortune_wheel",
+      "y": 90
+    },
+    "facing=east,spinning=true": {
+      "model": "mince:block/fortune_wheel_spinning",
+      "y": 90
+    },
+    "facing=south,spinning=false": {
+      "model": "mince:block/fortune_wheel",
+      "y": 180
+    },
+    "facing=south,spinning=true": {
+      "model": "mince:block/fortune_wheel_spinning",
+      "y": 180
+    },
+    "facing=west,spinning=false": {
+      "model": "mince:block/fortune_wheel",
+      "y": 270
+    },
+    "facing=west,spinning=true": {
+      "model": "mince:block/fortune_wheel_spinning",
+      "y": 270
+    }
+  }
+}

@@ -8,7 +8,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 
 import java.util.Optional;
 
-/** Převádí nabídky obchodníků ze smaragdů na stříbrné mince. */
+/** Převádí nabídky obchodníků ze smaragdů na mince: nakupuje se za stříbrné, výkup se platí bronzovými. */
 public final class CoinTrades {
     private CoinTrades() {}
 
@@ -43,7 +43,7 @@ public final class CoinTrades {
         }
 
         ItemStack newResult = emeraldResult
-                ? new ItemStack(MinceMod.SILVER_COIN.get(), result.getCount())
+                ? new ItemStack(MinceMod.BRONZE_COIN.get(), Math.min(result.getCount() * Config.SELL_PAYOUT.get(), 64))
                 : result.copy();
 
         MerchantOffer converted = new MerchantOffer(newA, newB, newResult,

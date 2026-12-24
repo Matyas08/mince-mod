@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mince:block/fortune_wheel_front",
+    "side": "mince:block/fortune_wheel_side",
+    "top": "mince:block/fortune_wheel_side"
+  }
+}

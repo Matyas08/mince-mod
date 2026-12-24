@@ -87,7 +87,7 @@ public final class MinceTests {
 
         m.getSlot(0).set(new ItemStack(Items.PAPER, 24));
         m.setSelectionHint(1);
-        h.assertTrue(m.getSlot(2).getItem().is(MinceMod.SILVER_COIN.get()), "za papir nejsou mince");
+        h.assertTrue(m.getSlot(2).getItem().is(MinceMod.BRONZE_COIN.get()) && m.getSlot(2).getItem().getCount() == 6, "spatny vykup");
         p.closeContainer();
         p.getServer().getPlayerList().remove(p);
         h.succeed();
@@ -121,5 +121,82 @@ public final class MinceTests {
         System.out.println("MINCE-TEST minci z 80 zombie: hrac=" + player + " jinak=" + other + " mobLoot=" + h.getLevel().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT));
         h.assertTrue(player > 10 && player < 90 && other == 0, "drop: " + player + "/" + other);
         h.succeed();
+    }
+
+    private static int coins(GameTestHelper h, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (ItemEntity e : h.getLevel().getEntitiesOfClass(ItemEntity.class, h.getBounds().inflate(1))) {
+            if (e.getItem().is(item)) n += e.getItem().getCount();
+            e.discard();
+        }
+        return n;
+    }
+
+    @GameTest(template = "mince:empty")
+    public static void dropLimits(GameTestHelper h) {
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var src = h.getLevel().damageSources().playerAttack(player);
+        for (int i = 0; i < 700; i++) h.spawnWithNoFreeWill(EntityType.ZOMBIE, 2, 1, 2).hurt(src, 1000);
+        h.assertTrue(coins(h, MinceMod.BRONZE_COIN.get()) == 128, "denni limit neplati");
+        var other = h.getLevel().damageSources().playerAttack(h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));
+        for (int i = 0; i < 60; i++) {
+            var z = EntityType.ZOMBIE.spawn(h.getLevel(), h.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2)), net.minecraft.world.entity.MobSpawnType.SPAWNER);
+            z.hurt(other, 1000);
+        }
+        h.assertTrue(coins(h, MinceMod.BRONZE_COIN.get()) == 0, "spawner dava mince");
+        h.spawnWithNoFreeWill(EntityType.ELDER_GUARDIAN, 2, 1, 2).hurt(src, 1000);
+        h.assertTrue(coins(h, MinceMod.GOLD_COIN.get()) == 2, "boss nedal zlato");
+        h.succeed();
+    }
+
+    @GameTest(template = "mince:empty")
+    public static void walletMakesChange(GameTestHelper h) {
+        var p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        h.assertFalse(cz.mince.Wallet.pay(p, 1), "plati bez penez");
+        for (int start = 1; start <= 200; start += 7)
+            for (int price = 0; price <= start; price += 5) {
+                p.getInventory().clearContent();
+                cz.mince.Wallet.give(p, start);
+                h.assertTrue(cz.mince.Wallet.balance(p) == start && cz.mince.Wallet.pay(p, price)
+                        && cz.mince.Wallet.balance(p) == start - price, "spatne vraceni " + start + "-" + price);
+            }
+        h.succeed();
+    }
+
+    @GameTest(template = "mince:empty")
+    public static void prizesFavourTheHouse(GameTestHelper h) {
+        int weight = 0, value = 0;
+        for (var p : cz.mince.Prize.values()) { weight += p.weight; value += p.weight * p.bronze; }
+        System.out.println("MINCE-TEST kolo vraci " + value / 9.0 + " % v mincich");
+        h.assertTrue(weight == 100 && value < 900, "nevyvazene vyhry");
+        h.succeed();
+    }
+
+    @GameTest(template = "mince:empty", timeoutTicks = 260)
+    public static void wheelSpins(GameTestHelper h) {
+        var pos = new net.minecraft.core.BlockPos(2, 1, 2);
+        h.setBlock(pos, MinceMod.FORTUNE_WHEEL.get());
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.getInventory().clearContent();
+        h.useBlock(pos, p);
+        h.assertBlockProperty(pos, cz.mince.FortuneWheelBlock.SPINNING, true);
+        h.runAfterDelay(70, () -> {
+            h.assertBlockProperty(pos, cz.mince.FortuneWheelBlock.SPINNING, false);
+            p.getInventory().clearContent();
+            h.useBlock(pos, p); // zdarma uz bylo, bez penez se nic nestane
+            h.assertBlockProperty(pos, cz.mince.FortuneWheelBlock.SPINNING, false);
+            cz.mince.Wallet.give(p, 81);
+            h.useBlock(pos, p);
+            h.assertBlockProperty(pos, cz.mince.FortuneWheelBlock.SPINNING, true);
+            h.assertTrue(cz.mince.Wallet.balance(p) == 72, "nestrhla se cena");
+            h.useBlock(pos, p); // dvojklik nesmi strhnout podruhe
+            h.assertTrue(cz.mince.Wallet.balance(p) == 72, "strzeno dvakrat");
+        });
+        h.runAfterDelay(140, () -> {
+            h.assertBlockProperty(pos, cz.mince.FortuneWheelBlock.SPINNING, false);
+            h.assertTrue(cz.mince.Wallet.balance(p) >= 72, "ztracene mince");
+            p.getServer().getPlayerList().remove(p);
+            h.succeed();
+        });
     }
 }

@@ -2,5 +2,19 @@
   "item.mince.bronze_coin": "Bronze Coin",
   "item.mince.silver_coin": "Silver Coin",
   "item.mince.gold_coin": "Gold Coin",
-  "itemGroup.mince": "Coins"
+  "itemGroup.mince": "Coins",
+  "block.mince.fortune_wheel": "Wheel of Fortune",
+  "mince.wheel.busy": "The wheel is still spinning",
+  "mince.wheel.free": "Your daily free spin!",
+  "mince.wheel.poor": "A spin costs %s bronze coins and you do not have enough",
+  "mince.wheel.win": "You won: %s",
+  "mince.wheel.lose": "Nothing this time. Try again!",
+  "mince.wheel.jackpot": "%s just won a gold coin on the Wheel of Fortune!",
+  "mince.prize.nothing": "Nothing",
+  "mince.prize.bronze_3": "3 bronze coins",
+  "mince.prize.bronze_6": "6 bronze coins",
+  "mince.prize.silver_1": "1 silver coin",
+  "mince.prize.silver_2": "2 silver coins",
+  "mince.prize.silver_5": "5 silver coins",
+  "mince.prize.jackpot": "JACKPOT: gold coin"
 }
