@@ -1,5 +1,10 @@
 package cz.mince;
 
+import cz.mince.furniture.FridgeBlock;
+import cz.mince.furniture.Furniture;
+import cz.mince.furniture.SofaBlock;
+import cz.mince.furniture.SwitchBlock;
+import cz.mince.furniture.TableBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -255,13 +260,22 @@ final class SpawnBuilder {
             set(cx + x, 4, cz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
         if (tavern) {
-            for (int x : new int[]{-3, 2}) {
-                set(cx + x, 1, cz + 1, Blocks.SPRUCE_FENCE);
-                set(cx + x, 2, cz + 1, Blocks.SPRUCE_PRESSURE_PLATE);
-                set(cx + x - 1, 1, cz + 1, stairs(Blocks.SPRUCE_STAIRS, Direction.WEST, Half.BOTTOM));
-                set(cx + x + 1, 1, cz + 1, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST, Half.BOTTOM));
-            }
-            for (int x = -4; x <= 1; x++) set(cx + x, 1, cz - 2, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+            // kuchyň podél zadní zdi
+            String[] kitchen = {"kitchen_counter", "stove", "kitchen_sink", "kitchen_counter", "fridge"};
+            for (int i = 0; i < kitchen.length; i++) furniture(cx - 4 + i, 1, cz - 3, kitchen[i], Direction.SOUTH);
+            set(cx, 2, cz - 3, level.getBlockState(at(cx, 1, cz - 3)).setValue(FridgeBlock.HALF, DoubleBlockHalf.UPPER));
+            furniture(cx - 4, 3, cz - 3, "kitchen_cabinet", Direction.SOUTH);
+            furniture(cx - 1, 3, cz - 3, "kitchen_cabinet", Direction.SOUTH);
+            // jídelní stůl
+            set(cx - 3, 1, cz + 1, Furniture.get("spruce_table"));
+            set(cx - 2, 1, cz + 1, Furniture.get("spruce_table"));
+            furniture(cx - 4, 1, cz + 1, "spruce_chair", Direction.EAST);
+            furniture(cx - 1, 1, cz + 1, "spruce_chair", Direction.WEST);
+            // posezení
+            for (int z = -1; z <= 1; z++) furniture(cx + 4, 1, cz + z, "red_sofa", Direction.WEST);
+            set(cx + 2, 1, cz, Furniture.get("dark_oak_coffee_table"));
+            furniture(cx + 4, 1, cz + 2, "nightstand", Direction.WEST);
+            set(cx + 4, 2, cz + 2, Furniture.get("lamp").defaultBlockState().setValue(SwitchBlock.LIT, true));
         } else {
             for (int x = -4; x <= 2; x++) for (int y = 1; y <= 3; y++) set(cx + x, y, cz - 3, Blocks.BOOKSHELF);
             set(cx - 4, 1, cz + 2, Blocks.CRAFTING_TABLE);
@@ -302,7 +316,8 @@ final class SpawnBuilder {
                 for (int y = 1; y <= ABOVE; y++) {
                     BlockPos pos = at(x, y, z);
                     BlockState s = level.getBlockState(pos);
-                    if (s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock) {
+                    if (s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock
+                            || s.getBlock() instanceof TableBlock || s.getBlock() instanceof SofaBlock) {
                         level.setBlock(pos, Block.updateFromNeighbourShapes(s, level, pos), FLAGS);
                     }
                 }
@@ -314,6 +329,10 @@ final class SpawnBuilder {
     }
 
     // --- pomocné ---
+
+    private void furniture(int x, int y, int z, String name, Direction facing) {
+        set(x, y, z, Furniture.get(name).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing));
+    }
 
     private static BlockState stairs(Block block, Direction facing, Half half) {
         return block.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, half);

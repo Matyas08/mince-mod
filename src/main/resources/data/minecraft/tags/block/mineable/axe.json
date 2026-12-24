@@ -1,0 +1,24 @@
+{
+  "values": [
+    "mince:oak_chair",
+    "mince:oak_table",
+    "mince:oak_coffee_table",
+    "mince:spruce_chair",
+    "mince:spruce_table",
+    "mince:spruce_coffee_table",
+    "mince:dark_oak_chair",
+    "mince:dark_oak_table",
+    "mince:dark_oak_coffee_table",
+    "mince:white_sofa",
+    "mince:gray_sofa",
+    "mince:black_sofa",
+    "mince:red_sofa",
+    "mince:blue_sofa",
+    "mince:green_sofa",
+    "mince:kitchen_counter",
+    "mince:kitchen_sink",
+    "mince:kitchen_cabinet",
+    "mince:nightstand",
+    "mince:lamp"
+  ]
+}

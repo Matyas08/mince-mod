@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.2.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.2.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.3.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.3.0.jar)**
 
 Instalace: nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru i u každého hráče.
 
@@ -43,6 +43,23 @@ Zatočení stojí 1 stříbrnou, jednou denně je zdarma.
 - `/mince spawn zpet` ho odstraní a vrátí původní terén. Zmizí tím i všechno, co jste tam mezitím postavili.
 
 Vyberte rovné místo, stavba nahradí vše do výšky 24 bloků. Na spawnu mohou stavět a bourat jen operátoři, neobjevují se tam monstra, neničí ho výbuchy a hráči se tam nemohou zraňovat. Noví hráči se objeví u kola štěstí. Osm obchodníků na tržišti má všechny úrovně nabídek a zboží doplňují jednou za 10 minut.
+
+## Nábytek
+
+![Náhled nábytku](docs/nabytek.png)
+
+| Nábytek | Výroba | Co umí |
+|---|---|---|
+| Židle (dub, smrk, tmavý dub) | prkna + tyčky | sezení |
+| Stůl, konferenční stolek (dub, smrk, tmavý dub) | 3 prkna nahoře, pod nimi tyčky | vedle sebe se spojí |
+| Gauč (bílý, šedý, černý, červený, modrý, zelený) | 4 vlny + 3 prkna z tmavého dubu | sezení, vedle sebe se spojí |
+| Kuchyňská linka | 3 leštěné andezity + 5 smrkových prken | úložný prostor |
+| Dřez | kuchyňská linka + kbelík | naplní kbelík a lahvičku |
+| Sporák | kuchyňská linka + pec | zapne a vypne se, jen na ozdobu |
+| Závěsná skříňka | sud + smrkový poklop | úložný prostor |
+| Lednice | truhla + 4 železné ingoty | úložný prostor, vysoká 2 bloky |
+| Noční stolek | sud + smrková půlka | úložný prostor |
+| Lampa | 3 bílé vlny + pochodeň + tyčka | zapne a vypne se |
 
 ## Ostatní
 

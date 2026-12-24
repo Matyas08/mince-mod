@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mince:block/kitchen_counter"
+    },
+    "facing=east": {
+      "model": "mince:block/kitchen_counter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mince:block/kitchen_counter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mince:block/kitchen_counter",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mince:block/nightstand"
+    },
+    "facing=east": {
+      "model": "mince:block/nightstand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mince:block/nightstand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mince:block/nightstand",
+      "y": 270
+    }
+  }
+}
