@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mince:silver_coin"
+    }
+  ],
+  "result": {
+    "id": "mince:bronze_coin",
+    "count": 9
+  }
+}

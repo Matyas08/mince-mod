@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mince:silver_coin"
+    },
+    {
+      "item": "mince:silver_coin"
+    },
+    {
+      "item": "mince:silver_coin"
+    },
+    {
+      "item": "mince:silver_coin"
+    },
+    {
+      "item": "mince:silver_coin"
+    },
+    {
+      "item": "mince:silver_coin"
+    },
+    {
+      "item": "mince:silver_coin"
+    },
+    {
+      "item": "mince:silver_coin"
+    },
+    {
+      "item": "mince:silver_coin"
+    }
+  ],
+  "result": {
+    "id": "mince:gold_coin",
+    "count": 1
+  }
+}
