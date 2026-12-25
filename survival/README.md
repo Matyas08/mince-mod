@@ -2,7 +2,7 @@
 
 Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně pro **Minecraft 1.21.1** s **Forge** (Java 21).
 
-**[⬇ Stáhnout survival-1.21.1-1.6.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.6.0.jar)**
+**[⬇ Stáhnout survival-1.21.1-1.7.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.7.0.jar)**
 
 ![Zvířata a rostliny z modu (náhled modelů)](../docs/survival.jpg)
 
@@ -27,10 +27,10 @@ Zvířata jsou hranatá, složená z mnoha kostek, aby ladila s Minecraftem. Ros
 
 | Věc | Recept (po řádcích) | Co umí |
 |---|---|---|
-| **Kempovací balíček** | vlna, kůže, vlna / nit, uhlí, železo / vlna, kmen, vlna | pravý klik vybalí stan, spací pytel, ohniště, 8 uhlí, prut a sekerku |
+| **Kempovací balíček** | vlna, kůže, vlna / nit, uhlí, železo / vlna, kmen, vlna | pravý klik vybalí stan, spací pytel, ohniště, 8 uhlí, prut a železnou sekeru |
 | Stan | 3× klacek / vlna, nic, vlna / vlna, nit, vlna | potřebuje rovné místo 3×3; rozebráním ho dostaneš zpět |
 | Spací pytel | 3× vlna / 3× kůže nebo kožešina | klikni s ním na stan a dá se dovnitř; přespíš a **domov ti zůstane, kde byl** |
-| Ohniště | klacek uprostřed 8 oblázků, nebo kmen a 4 kočičí hlavy do kříže | zapálí se uhlím, jeden kus hoří 5 minut, jídlo peče dvakrát rychleji než táborák |
+| Ohniště | klacek uprostřed 8 oblázků, nebo kmen a 4 kočičí hlavy do kříže | zapálí se uhlím, jeden kus hoří 5 minut, jídlo peče dvakrát rychleji než táborák. **Kdo do něj vleze, začne hořet** |
 
 ## Lanové přejezdy
 
@@ -63,6 +63,8 @@ Zvířata jdou krmit a množit. V kreativu před tebou neutíkají.
 
 ## Krajina
 
+Asi třetina lesů zůstává obyčejná, jak je zná Minecraft. Zbytek obohatí mod:
+
 - **Lesy:** vrba, buk, javor a borovice, hustší lesy s podrostem, padlé a duté kmeny, houby, maliny, ostružiny, borůvky a lísky. Vzácně **starý les** s obrovskými stromy a mechem.
 - **Pařezy:** zůstanou po stromu poraženém sekerou a časem zarostou mechem. Kdo je nechce, vypne je v nastavení (`priroda.parezy`).
 - **Louky:** osm nových květin.
@@ -74,13 +76,15 @@ Zvířata jdou krmit a množit. V kreativu před tebou neutíkají.
 
 | Ruda | Kde | K čemu |
 |---|---|---|
-| Cín | běžně | s mědí dá bronz |
-| Stříbro | hlouběji | stříbrný meč, nemrtvým ublíží o polovinu víc |
-| Titan | hluboko, vzácně, chce diamantový krumpáč | nejlepší nástroje a zbroj |
-| Rubín | hluboko, geody, krystalové jeskyně | krumpáč, který rudu rovnou přetaví |
-| Safír | stejně | sekera, která porazí celý strom |
-| Topaz | stejně | lopata, která kope 3×3 |
+| Cín | běžně | s mědí dá bronz na lanové sloupy, kladku a lucerny |
+| Stříbro | hlouběji | ozdobné bloky |
+| Titan | hluboko, vzácně, chce diamantový krumpáč | ozdobné bloky |
+| Rubín | hluboko, geody, krystalové jeskyně | krystalové bloky a lucerny |
+| Safír | stejně | krystalové bloky a lucerny |
+| Topaz | stejně | krystalové bloky a lucerny |
 | Jantar | v hlíně | ozdobné bloky |
+
+Mod nemá vlastní nářadí ani zbroj. Kdo má kusy ze starší verze, tomu se po vzetí k sobě promění v obyčejné: bronzové a stříbrné v železné, titanové a drahokamové v diamantové.
 
 K tomu **krystalové jeskyně** s pokladem, geody, obrovské síně se svítícími houbami a nové jeskynní rostliny.
 Svítivka (tyrkysová houba) ti dá noční vidění, modrohlávek rychlejší kopání a stínovka neviditelnost. **Muchomůrku nejez.**

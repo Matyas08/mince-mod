@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="survival"
-version="1.6.0"
+version="1.7.0"
 displayName="Survival"
 logoFile="logo.png"
 description='''Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně.'''

@@ -164,7 +164,7 @@ public final class CaveFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static void flora(Land l) {
-        if (l.zones.cave(l.mx, l.mz) < 0.1) return;
+        if (l.zones.cave(l.mx, l.mz) < 0.2) return;
         for (int i = 0; i < 26; i++) {
             BlockPos p = new BlockPos(l.x0 + l.random.nextInt(16), -54 + l.random.nextInt(100), l.z0 + l.random.nextInt(16));
             if (!l.level.getBlockState(p).isAir() || l.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, p.getX(), p.getZ()) < p.getY() + 6) continue;

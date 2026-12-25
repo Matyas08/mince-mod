@@ -249,28 +249,16 @@ public final class SurvivalTests {
             }
             h.assertTrue(logs > 4 && leaves > 15 && loose == 0, kinds[i] + size + ": kmenu " + logs + ", listi " + leaves + ", odpadlo by " + loose);
         }
-        // Safírová sekera porazí celý strom a zůstane pařez
+        // Po sekeře zůstane pařez a staré nářadí se promění
         for (BlockPos b : BlockPos.betweenClosed(g.offset(-14, 0, -14), g.offset(14, 45, 14))) if (!level.getBlockState(b).isAir()) level.setBlock(b, Blocks.AIR.defaultBlockState(), 2);
         Trees.grow(level, RandomSource.create(5), g, "beech", 1);
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.SAPPHIRE_AXE.get()));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
         p.gameMode.destroyBlock(g);
-        // Rubínový krumpáč taví rovnou
-        BlockPos ore = g.offset(4, 0, 0), dirt = g.offset(0, -1, 6);
-        level.setBlockAndUpdate(ore, Content.get("silver_ore").defaultBlockState());
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.RUBY_PICKAXE.get()));
-        p.gameMode.destroyBlock(ore);
-        p.moveTo(Vec3.atBottomCenterOf(dirt.above()));
-        p.setXRot(90);
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.TOPAZ_SHOVEL.get()));
-        p.gameMode.destroyBlock(dirt);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.thing("titanium_pickaxe")));
+        p.getMainHandItem().inventoryTick(level, p, p.getInventory().selected, true);
         h.runAfterDelay(5, () -> {
-            int logs = 0, holes = 0;
-            for (BlockPos b : BlockPos.betweenClosed(g.offset(-8, 0, -8), g.offset(8, 30, 8))) if (level.getBlockState(b).is(Content.get("beech_log"))) logs++;
-            for (BlockPos b : BlockPos.betweenClosed(dirt.offset(-1, 0, -1), dirt.offset(1, 0, 1))) if (level.getBlockState(b).isAir()) holes++;
-            h.assertTrue(logs == 0 && level.getBlockState(g).getBlock() instanceof StumpBlock, "zbylo kmenu " + logs + ", na zemi " + level.getBlockState(g));
-            h.assertTrue(count(level, g, 12, Content.thing("beech_log")) + p.getInventory().countItem(Content.thing("beech_log")) > 4, "drevo nepadlo");
-            h.assertTrue(count(level, g, 12, Content.thing("silver_ingot")) + p.getInventory().countItem(Content.thing("silver_ingot")) == 1, "stribro se nepretavilo");
-            h.assertTrue(holes == 9, "lopata vykopala " + holes);
+            h.assertTrue(level.getBlockState(g).getBlock() instanceof StumpBlock, "na zemi " + level.getBlockState(g));
+            h.assertTrue(p.getMainHandItem().is(Items.DIAMOND_PICKAXE), "v ruce " + p.getMainHandItem());
             leave(p);
             h.succeed();
         });

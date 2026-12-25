@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraftforge.common.ForgeTier;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -43,7 +42,6 @@ import java.util.function.Supplier;
 public final class Content {
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Survival.ID);
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Survival.ID);
-    private static final DeferredRegister<ArmorMaterial> ARMOR = DeferredRegister.create(Registries.ARMOR_MATERIAL, Survival.ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Survival.ID);
 
     /** Co a v jakém pořadí ukazuje kreativní záložka. */
@@ -59,7 +57,6 @@ public final class Content {
     public static final RegistryObject<Item> SLEEPING_BAG_ITEM = item("sleeping_bag", p -> new TipItem.Bed(SLEEPING_BAG.get(), p.stacksTo(1), "survival.bag.tip"));
     public static final RegistryObject<FirePitBlock> FIRE_PIT = BLOCKS.register("fire_pit", () -> new FirePitBlock(props(MapColor.STONE, 1.2f, SoundType.STONE).noOcclusion().lightLevel(s -> s.getValue(FirePitBlock.LIT) ? 15 : 0)));
     public static final RegistryObject<Item> FIRE_PIT_ITEM = item("fire_pit", p -> new TipItem.OfBlock(FIRE_PIT.get(), p, "survival.fire.tip"));
-    public static final RegistryObject<Item> HATCHET = item("hatchet", p -> new AxeItem(Tiers.IRON, p.attributes(AxeItem.createAttributes(Tiers.IRON, 4, -2.8f))));
     public static final RegistryObject<ZiplinePostBlock> ZIPLINE_POST = BLOCKS.register("zipline_post", () -> new ZiplinePostBlock(props(MapColor.WOOD, 2, SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK)));
     public static final RegistryObject<Item> ZIPLINE_POST_ITEM = item("zipline_post", p -> new DoubleHighBlockItem(ZIPLINE_POST.get(), p));
     public static final RegistryObject<Item> ROPE = item("rope", p -> new TipItem(p, "survival.rope.tip"));
@@ -154,21 +151,18 @@ public final class Content {
         block("amber_block", () -> new CrystalBlock(props(MapColor.COLOR_ORANGE, 1.5f, SoundType.AMETHYST).noOcclusion().lightLevel(s -> 5).isViewBlocking(Content::never).isSuffocating(Content::never).requiresCorrectToolForDrops()), 0, 0);
     }
 
-    // --- nástroje a zbroj ---
-    private static final Tier BRONZE = new ForgeTier(420, 5.5f, 1.8f, 16, BlockTags.NEEDS_IRON_TOOL, () -> Ingredient.of(thing("bronze_ingot")), blockTag("incorrect_for_bronze_tool"));
-    private static final Tier TITANIUM = new ForgeTier(1900, 9, 3.5f, 14, BlockTags.NEEDS_DIAMOND_TOOL, () -> Ingredient.of(thing("titanium_ingot")), blockTag("incorrect_for_titanium_tool"));
-    public static final RegistryObject<Item> SILVER_SWORD;
-    public static final RegistryObject<Item> RUBY_PICKAXE, SAPPHIRE_AXE, TOPAZ_SHOVEL;
-
+    // --- maso a zrušené nářadí ---
     static {
-        tools("bronze", BRONZE);
-        tools("titanium", TITANIUM);
-        SILVER_SWORD = item("silver_sword", p -> new GemTools.Sword(BRONZE, p.attributes(SwordItem.createAttributes(BRONZE, 3, -2.4f))));
-        RUBY_PICKAXE = item("ruby_pickaxe", p -> new GemTools.Pickaxe(TITANIUM, p.rarity(Rarity.RARE).attributes(PickaxeItem.createAttributes(TITANIUM, 1, -2.8f))));
-        SAPPHIRE_AXE = item("sapphire_axe", p -> new GemTools.Axe(TITANIUM, p.rarity(Rarity.RARE).attributes(AxeItem.createAttributes(TITANIUM, 5, -3))));
-        TOPAZ_SHOVEL = item("topaz_shovel", p -> new GemTools.Shovel(TITANIUM, p.rarity(Rarity.RARE).attributes(ShovelItem.createAttributes(TITANIUM, 1.5f, -3))));
-        armor("bronze", 17, 2, 5, 6, 2, 0);
-        armor("titanium", 35, 3, 6, 8, 3, 2.5f);
+        // Nářadí a zbroj mod už nemá. Staré kusy od hráčů se samy promění v obyčejné z Minecraftu.
+        Map<String, String> metals = Map.of("bronze", "iron", "titanium", "diamond");
+        metals.forEach((was, now) -> {
+            for (String kind : List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots")) retired(was + "_" + kind, now + "_" + kind);
+        });
+        retired("silver_sword", "iron_sword");
+        retired("ruby_pickaxe", "diamond_pickaxe");
+        retired("sapphire_axe", "diamond_axe");
+        retired("topaz_shovel", "diamond_shovel");
+        retired("hatchet", "iron_axe");
 
         meat("venison", 3, 8);
         meat("boar_meat", 3, 8);
@@ -186,7 +180,6 @@ public final class Content {
     private Content() {}
 
     static void register(IEventBus bus) {
-        ARMOR.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
@@ -308,19 +301,9 @@ public final class Content {
         block(w + "_sapling", () -> new SaplingBlock(grower, plant(SoundType.GRASS).randomTicks()), 0, 0);
     }
 
-    private static void tools(String m, Tier tier) {
-        item(m + "_sword", p -> new SwordItem(tier, p.attributes(SwordItem.createAttributes(tier, 3, -2.4f))));
-        item(m + "_pickaxe", p -> new PickaxeItem(tier, p.attributes(PickaxeItem.createAttributes(tier, 1, -2.8f))));
-        item(m + "_axe", p -> new AxeItem(tier, p.attributes(AxeItem.createAttributes(tier, 6, -3.1f))));
-        item(m + "_shovel", p -> new ShovelItem(tier, p.attributes(ShovelItem.createAttributes(tier, 1.5f, -3))));
-        item(m + "_hoe", p -> new HoeItem(tier, p.attributes(HoeItem.createAttributes(tier, -2, -1))));
-    }
-
-    private static void armor(String m, int durability, int boots, int legs, int chest, int helmet, float toughness) {
-        RegistryObject<ArmorMaterial> material = ARMOR.register(m, () -> new ArmorMaterial(new EnumMap<>(Map.of(ArmorItem.Type.BOOTS, boots, ArmorItem.Type.LEGGINGS, legs, ArmorItem.Type.CHESTPLATE, chest, ArmorItem.Type.HELMET, helmet, ArmorItem.Type.BODY, chest)),
-                12, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(thing(m + "_ingot")), List.of(new ArmorMaterial.Layer(Survival.id(m))), toughness, 0));
-        for (ArmorItem.Type t : List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS))
-            item(m + "_" + t.getName(), p -> new ArmorItem(material.getHolder().orElseThrow(), t, p.durability(t.getDurability(durability))));
+    /** Zrušená věc: není v záložce, receptech ani truhlách, jen se u hráče vymění za jinou. */
+    private static void retired(String name, String now) {
+        ITEMS.register(name, () -> new RetiredItem(new Item.Properties().stacksTo(1), net.minecraft.resources.ResourceLocation.withDefaultNamespace(now)));
     }
 
     /** Sníží zásobu v ruce, v kreativu ne. */

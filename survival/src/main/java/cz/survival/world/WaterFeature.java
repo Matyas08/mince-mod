@@ -62,7 +62,7 @@ public final class WaterFeature extends Feature<NoneFeatureConfiguration> {
                 int wx = l.x0 + x, wz = l.z0 + z, top = at(h, x, z);
                 if (top < sea || top > 180) continue;
                 double in = l.zones.stream(wx, wz);
-                boolean stream = in > 0 && l.zones.detail(wx, wz, 700) > -0.35;
+                boolean stream = in > 0 && l.zones.detail(wx, wz, 700) > -0.2;
                 boolean bog = !stream && top < sea + 12 && l.zones.wet(wx, wz) && l.zones.detail(wx, wz, 11) > 0.12;
                 if (!stream && !bog || l.level.getFluidState(new BlockPos(wx, top, wz)).is(Fluids.WATER) || !Land.watery(l.biome(wx, top, wz))) continue;
                 int level = lowest(h, x, z, stream ? 2 : 1);

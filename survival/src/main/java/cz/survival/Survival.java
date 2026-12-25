@@ -1,7 +1,6 @@
 package cz.survival;
 
 import cz.survival.camp.ZiplineSeat;
-import cz.survival.tool.ToolLoot;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -42,7 +41,6 @@ public final class Survival {
         IEventBus bus = context.getModEventBus();
         Content.register(bus);
         ENTITIES.register(bus);
-        ToolLoot.MODIFIERS.register(bus);
         cz.survival.world.WorldGen.register(bus);
         cz.survival.animal.Animals.register(bus);
         TABS.register("tab", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.survival")).icon(() -> new ItemStack(Content.CAMPING_PACK.get()))

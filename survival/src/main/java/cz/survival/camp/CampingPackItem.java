@@ -22,7 +22,7 @@ public final class CampingPackItem extends TipItem {
 
     public static List<ItemStack> contents() {
         return List.of(new ItemStack(Content.TENT_ITEM.get()), new ItemStack(Content.SLEEPING_BAG_ITEM.get()), new ItemStack(Content.FIRE_PIT_ITEM.get()),
-                new ItemStack(Items.COAL, 8), new ItemStack(Items.FISHING_ROD), new ItemStack(Content.HATCHET.get()));
+                new ItemStack(Items.COAL, 8), new ItemStack(Items.FISHING_ROD), new ItemStack(Items.IRON_AXE));
     }
 
     @Override

@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Plynulé mapy světa: kde je starý les, mokřad, louka a kudy teče potok. Závisí jen na semínku světa. */
 public final class Zones {
     private static final ConcurrentHashMap<Long, Zones> CACHE = new ConcurrentHashMap<>();
-    private final SimplexNoise old, wet, meadow, dense, stream, width, detail, cave;
+    private final SimplexNoise old, wet, meadow, dense, stream, width, detail, cave, wild;
 
     private Zones(long seed) {
         RandomSource r = RandomSource.create(seed ^ 39595L);
@@ -20,6 +20,7 @@ public final class Zones {
         width = new SimplexNoise(r);
         detail = new SimplexNoise(r);
         cave = new SimplexNoise(r);
+        wild = new SimplexNoise(r);
     }
 
     public static Zones of(long seed) {
@@ -27,15 +28,20 @@ public final class Zones {
     }
 
     public boolean old(double x, double z) {
-        return old.getValue(x / 420, z / 420) > 0.52;
+        return old.getValue(x / 420, z / 420) > 0.58;
     }
 
     public boolean wet(double x, double z) {
-        return wet.getValue(x / 300, z / 300) > 0.5;
+        return wet.getValue(x / 300, z / 300) > 0.56;
+    }
+
+    /** Kde je les z modu; ve zbylé asi třetině lesů zůstane obyčejný les z Minecraftu. */
+    public boolean wild(double x, double z) {
+        return wild.getValue(x / 340, z / 340) > -0.27;
     }
 
     public boolean meadow(double x, double z) {
-        return meadow.getValue(x / 180, z / 180) > 0.15;
+        return meadow.getValue(x / 180, z / 180) > 0.25;
     }
 
     /** -1 až 1, čím víc, tím hustší les. */

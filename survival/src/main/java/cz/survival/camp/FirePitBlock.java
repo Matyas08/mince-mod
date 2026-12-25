@@ -96,7 +96,11 @@ public final class FirePitBlock extends Block implements EntityBlock {
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (state.getValue(LIT) && entity instanceof LivingEntity) entity.hurt(level.damageSources().campfire(), 1);
+        // Kdo vleze do ohně, chytne a chvíli hoří; ve vodě a dešti uhasne
+        if (!level.isClientSide && state.getValue(LIT) && entity instanceof LivingEntity && !entity.fireImmune()) {
+            entity.igniteForSeconds(5);
+            entity.hurt(level.damageSources().campfire(), 1);
+        }
         super.entityInside(state, level, pos, entity);
     }
 

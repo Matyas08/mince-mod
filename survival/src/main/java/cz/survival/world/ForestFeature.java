@@ -36,7 +36,9 @@ public final class ForestFeature extends Feature<NoneFeatureConfiguration> {
         Holder<Biome> b = l.biome(l.mx, y, l.mz);
         if (b.is(BiomeTags.IS_OCEAN)) return false;
         boolean wet = l.zones.wet(l.mx, l.mz) && y < l.level.getSeaLevel() + 14;
-        if (Land.wooded(b)) forest(l, b);
+        if (Land.wooded(b)) {
+            if (l.zones.wild(l.mx, l.mz)) forest(l, b);
+        }
         else if (Land.open(b)) meadow(l);
         else if (b.is(BiomeTags.IS_SAVANNA) && l.chance(4)) patch(l, l.ground(7), 6, 5, "wild_flax");
         if (wet || b.is(Biomes.SWAMP)) swamp(l);

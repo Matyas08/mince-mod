@@ -460,30 +460,11 @@ for i,(n,cs,g,adj,col) in enumerate(GEMS):
 item('amber','Jantar'); ti('amber',raw(9,'f0a030')); item_flat('amber'); tag('item','survival:gems','amber')
 block('amber_block','Jantarový blok'); tb('amber_block',B_._t(B_.jantar(3),np.full((16,16),232.))); model('amber_block','minecraft:block/cube_all',{'all':'amber_block'},render_type='minecraft:translucent'); state('amber_block'); item_block('amber_block'); drop('amber_block'); shaped('amber_block',['##','##'],**{'#':'amber'}); shapeless('amber',['amber_block'],4,'amber_from_block'); tag('block','minecraft:mineable/pickaxe','amber_block')
 shaped('minecraft:torch',['a','s'],6,'torch_from_amber',a='amber',s='minecraft:stick')
-# nástroje a zbroj
-KINDS={'sword':(['#','#','s'],'meč'),'pickaxe':(['###',' s ',' s '],'krumpáč'),'axe':(['##','#s',' s'],'sekera'),'shovel':(['#','s','s'],'lopata'),'hoe':(['##',' s',' s'],'motyka')}
-PARTS={'helmet':(['###','# #'],'helma','head_armor'),'chestplate':(['# #','###','###'],'kyrys','chest_armor'),'leggings':(['###','# #','# #'],'kalhoty','leg_armor'),'boots':(['# #','# #'],'boty','foot_armor')}
-def end(adj,cs): return adj+{'meč':'ý','krumpáč':'ý','kyrys':'ý','helma':'á','sekera':'á','lopata':'á','motyka':'á','kalhoty':'é','boty':'é'}[cs]+' '+cs
-for m,adj,col in(('bronze','Bronzov','d09244'),('titanium','Titanov','7d9ac8')):
-    for k,(pat,cs) in KINDS.items():
-        n=f'{m}_{k}'; item(n,end(adj,cs)); ti(n,tool(k,col)); item_tool(n); shaped(n,pat,cat='equipment',**{'#':m+'_ingot','s':'minecraft:stick'}); tag('item','minecraft:'+k+'s',n)
-    for k,(pat,cs,t) in PARTS.items():
-        n=f'{m}_{k}'; item(n,end(adj,cs)); ti(n,armor_icon(k,col)); item_flat(n); shaped(n,pat,cat='equipment',**{'#':m+'_ingot'}); tag('item','minecraft:'+t,n)
-    for layer in(1,2):
-        c=C(64,32,seed=360+layer)
-        def bx(u,v,w,hh,d,cond=lambda s,x,y:True):
-            for s,x0,y0,ww,h2 in(('t',u+d,v,w,d),('d',u+d+w,v,w,d),('r',u,v+d,d,hh),('f',u+d,v+d,w,hh),('l',u+d+w,v+d,d,hh),('b',u+2*d+w,v+d,w,hh)):
-                for x in range(ww):
-                    for y in range(h2):
-                        if cond(s,x,y): c.p(x0+x,y0+y,col,(26 if y==0 else -30 if y==h2-1 else 14 if x==0 else -14 if x==ww-1 else 0)+c.r.randint(-4,4))
-        if layer==1:
-            bx(0,0,8,8,8,lambda s,x,y:s=='t' or s!='d' and (y<4 or (s=='f' and x in(0,7) or s=='b' or s in'rl' and (x>1 if s=='r' else x<6)) and y<7)); bx(16,16,8,12,4,lambda s,x,y:s not in'd' and y<11); bx(40,16,4,12,4,lambda s,x,y:s=='t' or s!='d' and y<5); bx(0,16,4,12,4,lambda s,x,y:s=='d' or s!='t' and y>6)
-        else: bx(0,16,4,12,4,lambda s,x,y:s=='t' or s!='d' and y<9); bx(16,16,8,12,4,lambda s,x,y:s not in'td' and y>7)
-        c.save(A+f'textures/models/armor/{m}_layer_{layer}.png')
-item('silver_sword','Stříbrný meč'); ti('silver_sword',tool('sword','e4ecf6')); item_tool('silver_sword'); shaped('silver_sword',['#','#','s'],cat='equipment',**{'#':'silver_ingot','s':'minecraft:stick'}); tag('item','minecraft:swords','silver_sword')
-for n,cs,k,col,g in(('ruby_pickaxe','Rubínový krumpáč','pickaxe','e02848','ruby'),('sapphire_axe','Safírová sekera','axe','3464e0','sapphire'),('topaz_shovel','Topazová lopata','shovel','f0a628','topaz')):
-    item(n,cs); ti(n,tool(k,col,'c8b078')); item_tool(n); tag('item','minecraft:'+k+'s',n); shaped(n,['ggg',' t ',' s '] if k=='pickaxe' else ['gg','gt',' s'] if k=='axe' else ['g','t','s'],cat='equipment',g=g,t='titanium_ingot',s='minecraft:stick')
-for a in('incorrect_for_bronze_tool','incorrect_for_titanium_tool'): tag('block','survival:'+a,'#minecraft:incorrect_for_'+('stone' if 'bronze' in a else 'diamond')+'_tool')
+# zrušené nářadí a zbroj: jen jméno a vzhled, než se promění v obyčejné
+KINDS={'sword':'meč','pickaxe':'krumpáč','axe':'sekera','shovel':'lopata','hoe':'motyka','helmet':'helma','chestplate':'kyrys','leggings':'kalhoty','boots':'boty'}
+OLD={f'{m}_{k}':(f'{now}_{k}',f'{cs} ({mcs})') for m,now,mcs in(('bronze','iron','bronz'),('titanium','diamond','titan')) for k,cs in KINDS.items()}
+OLD|={'silver_sword':('iron_sword','meč (stříbro)'),'ruby_pickaxe':('diamond_pickaxe','krumpáč (rubín)'),'sapphire_axe':('diamond_axe','sekera (safír)'),'topaz_shovel':('diamond_shovel','lopata (topaz)'),'hatchet':('iron_axe','sekerka')}
+for n,(now,cs) in OLD.items(): item(n,'Vyřazeno: '+cs); J(A+f'models/item/{n}.json',{'parent':'minecraft:item/'+now})
 
 # ================= KEMPOVÁNÍ =================
 canvas='b5532f'; stripe='e6d3a8'
@@ -535,7 +516,6 @@ for lit in(0,1):
     obj('fire_pit'+('_lit' if lit else ''),o,tx)
 state('fire_pit',{f'fuel={k},lit={l}':M('fire_pit'+('_lit' if l=='true' else '')) for k in range(5) for l in('true','false')}); block('fire_pit','Ohniště'); item_block('fire_pit'); drop('fire_pit'); tag('block','minecraft:mineable/pickaxe','fire_pit')
 shaped('fire_pit',['ppp','psp','ppp'],p='pebbles',s='minecraft:stick'); shaped('fire_pit',[' c ','csc',' c '],1,'fire_pit_from_cobble',c='minecraft:cobblestone',s='#minecraft:logs')
-item('hatchet','Sekerka'); ti('hatchet',tool('hatchet','c8ccd4')); item_tool('hatchet'); shaped('hatchet',['#s',' s'],cat='equipment',**{'#':'minecraft:iron_ingot','s':'minecraft:stick'}); tag('item','minecraft:axes','hatchet')
 f=C(seed=405); f.blob(8,9,5.6,5,canvas,6,26); f.blob(8,4,5,1.8,'3f6f4a',5,20)
 for x in(5,11): f.line(x,5,x,13,stripe)
 f.p(8,9,'e8c040');f.p(8,10,'c89a28');f.line(6,14,10,14,'7a3820');f.outline(); ti('camping_pack',f); item('camping_pack','Kempovací balíček'); item_flat('camping_pack')
