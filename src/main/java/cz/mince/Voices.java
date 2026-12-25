@@ -116,7 +116,7 @@ public final class Voices {
         LAST.put(v.getUUID(), line);
         int now = v.getServer().getTickCount();
         // Každý obyčejný vesničan má svou stálou výšku hlasu
-        float pitch = v.isBaby() || v instanceof Townsperson t && t.isKid() ? 1.45f : who != null ? 1 : 0.88f + Math.floorMod(v.getUUID().hashCode(), 30) / 100f;
+        float pitch = v.isBaby() || v instanceof Townsperson t && t.isKid() ? 1.45f : who != null ? 1 : 0.95f + Math.floorMod(v.getUUID().hashCode(), 18) / 100f;
         SoundEvent sound = lines.get(line).get();
         v.level().playSound(null, v.getX(), v.getEyeY(), v.getZ(), sound, SoundSource.NEUTRAL, 1, pitch);
         SPEAKING.add(new Speech(v, now + LENGTH));

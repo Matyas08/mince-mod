@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.9.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.9.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.9.1.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.9.1.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
