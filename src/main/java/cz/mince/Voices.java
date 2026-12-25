@@ -7,6 +7,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import cz.mince.town.Townsperson;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraftforge.event.PlayLevelSoundEvent;
 import net.minecraftforge.event.TickEvent;
@@ -40,7 +42,7 @@ public final class Voices {
     private static final Map<UUID, Integer> HEARD = new HashMap<>();
     private static final Map<UUID, Integer> LAST = new HashMap<>();
 
-    private record Speech(Villager who, int end) {}
+    private record Speech(Mob who, int end) {}
 
     private Voices() {}
 
@@ -57,7 +59,7 @@ public final class Voices {
         SOUNDS.register(bus);
     }
 
-    private static boolean quiet(Villager v) {
+    private static boolean quiet(Mob v) {
         return SPEAKING.stream().noneMatch(s -> s.who.level() == v.level() && s.who.distanceToSqr(v) < 16 * 16);
     }
 
@@ -74,14 +76,14 @@ public final class Voices {
         HEARD.values().removeIf(t -> now - t > PAUSE || now < t);
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (HEARD.containsKey(player.getUUID()) || player.getRandom().nextInt(3) != 0) continue;
-            List<Villager> near = player.serverLevel().getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(9),
-                    v -> !v.isSleeping() && !v.isTrading() && quiet(v));
+            List<Mob> near = player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(9),
+                    v -> (v instanceof Townsperson || v instanceof Villager villager && !v.isSleeping() && !villager.isTrading()) && quiet(v));
             if (!near.isEmpty()) speak(near.get(player.getRandom().nextInt(near.size())));
         }
     }
 
     /** Řekne náhodnou hlášku, ale ne dvakrát za sebou tu samou. */
-    public static boolean speak(Villager v) {
+    public static boolean speak(Mob v) {
         if (!Config.VOICES.get() || !quiet(v)) return false;
         String who = Merchants.role(v);
         List<RegistryObject<SoundEvent>> lines = LINES.get(who == null ? "villager" : who);
@@ -91,7 +93,7 @@ public final class Voices {
         LAST.put(v.getUUID(), line);
         int now = v.getServer().getTickCount();
         // Každý obyčejný vesničan má svou stálou výšku hlasu
-        float pitch = v.isBaby() ? 1.45f : who != null ? 1 : 0.88f + Math.floorMod(v.getUUID().hashCode(), 30) / 100f;
+        float pitch = v.isBaby() || v instanceof Townsperson t && t.isKid() ? 1.45f : who != null ? 1 : 0.88f + Math.floorMod(v.getUUID().hashCode(), 30) / 100f;
         SoundEvent sound = lines.get(line).get();
         v.level().playSound(null, v.getX(), v.getEyeY(), v.getZ(), sound, SoundSource.NEUTRAL, 1, pitch);
         SPEAKING.add(new Speech(v, now + LENGTH));

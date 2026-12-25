@@ -99,6 +99,7 @@ public final class MinceMod {
         TABS.register(context.getModEventBus());
         PROFESSIONS.register(context.getModEventBus());
         Voices.register(context.getModEventBus());
+        cz.mince.town.TownLife.register(context.getModEventBus());
         cz.mince.furniture.Furniture.register(context.getModEventBus());
         MinecraftForge.EVENT_BUS.register(TradeEvents.class);
         MinecraftForge.EVENT_BUS.register(WheelSpins.class);
@@ -107,6 +108,7 @@ public final class MinceMod {
         MinecraftForge.EVENT_BUS.register(Homes.class);
         MinecraftForge.EVENT_BUS.register(HomeProtection.class);
         MinecraftForge.EVENT_BUS.register(Voices.class);
+        MinecraftForge.EVENT_BUS.register(cz.mince.town.TownLife.class);
         MinecraftForge.EVENT_BUS.register(Quests.class);
         MinecraftForge.EVENT_BUS.register(PostOffice.class);
         MinecraftForge.EVENT_BUS.register(cz.mince.pets.PetEvents.class);

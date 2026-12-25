@@ -62,6 +62,10 @@ public final class Config {
             .comment("true = vesnicane misto hekani rikaji namluvene hlasky.")
             .define("vesnicane.mluvi", true);
 
+    public static final ForgeConfigSpec.IntValue TOWNSFOLK = BUILDER
+            .comment("Kolik lidi se prochazi po meste a namesti (0 = nikdo).")
+            .defineInRange("mesto.obyvatele", 28, 0, 60);
+
     public static final ForgeConfigSpec.IntValue POSTAGE = BUILDER
             .comment("Cena za poslani jednoho baliku v bronzovych mincich.")
             .defineInRange("post.price", 3, 0, 100000);

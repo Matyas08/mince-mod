@@ -1,10 +1,15 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.6.2.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.6.2.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.7.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.7.0.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
 ![Město na spawnu](docs/town.jpg)
+
+## Obyvatelé města
+
+Po městě a náměstí se prochází 28 obyvatel: chodí po cestách, potkávají se, povídají si a mávají hráčům. Na kliknutí něco řeknou.
+**Spawn není potřeba stavět znovu**, do hotového města se nastěhují sami, jakmile je někdo poblízku. Počet jde změnit v nastavení (`mesto.obyvatele`, 0 = nikdo).
 
 ## Příkazy
 

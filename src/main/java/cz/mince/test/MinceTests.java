@@ -517,6 +517,26 @@ public final class MinceTests {
         h.succeed();
     }
 
+    /** Obyvatel dojde, kam má, nic mu neublíží, mluví a neukládá se se světem. */
+    @GameTest(template = "mince:empty", timeoutTicks = 200)
+    public static void townsfolkWalk(GameTestHelper h) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) h.setBlock(x, 0, z, net.minecraft.world.level.block.Blocks.STONE_BRICKS);
+        var type = cz.mince.town.TownLife.TOWNSPERSON.get();
+        var who = h.spawn(type, new net.minecraft.core.BlockPos(0, 1, 0));
+        who.setLook(2);
+        h.assertFalse(type.canSerialize(), "obyvatele by zustali ve svete");
+        h.assertFalse(who.hurt(h.getLevel().damageSources().generic(), 5), "jde mu ublizit");
+        h.assertTrue(who.hasCustomName() && who.getWalkTargetValue(who.blockPosition()) > 5, "nepozna dlazbu");
+        who.goalSelector.removeAllGoals(g -> true);
+        var to = h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 1, 4.5));
+        // Cestu si umí najít, až když stojí na zemi
+        h.runAfterDelay(10, () -> h.assertTrue(who.getNavigation().moveTo(to.x, to.y, to.z, 1), "nenasel cestu"));
+        h.succeedWhen(() -> {
+            h.assertTrue(who.position().distanceTo(to) < 1, "nedosel");
+            who.discard();
+        });
+    }
+
     /** Každý úkol se splní skutečnou činností ve hře, v přežití i v kreativním režimu. */
     @GameTest(template = "mince:empty", timeoutTicks = 200, batch = "quests")
     public static void everyQuestCountsRealActions(GameTestHelper h) throws Exception {

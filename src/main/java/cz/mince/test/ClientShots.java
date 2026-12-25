@@ -86,6 +86,23 @@ public final class ClientShots {
                 mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND,
                         new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(p), net.minecraft.core.Direction.SOUTH, p, false));
             }
+            // přehlídka: lidé jdou zleva doprava, dva vzadu předvádějí gesta
+            case "walk" -> server.execute(() -> {
+                for (int i = 0; i < 6; i++) {
+                    var who = cz.mince.town.TownLife.TOWNSPERSON.get().create(server.overworld());
+                    boolean walks = i < 3;
+                    BlockPos b = data.center().offset(walks ? -7 + i * 3 : -2 + (i - 3) * 2, 1, walks ? 21 : 18);
+                    who.moveTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, walks ? -90 : 0, 0);
+                    who.setYBodyRot(who.getYRot());
+                    who.setYHeadRot(who.getYRot());
+                    who.setLook(new int[]{8, 6, 0, 2, 3, 7}[i]);
+                    who.goalSelector.removeAllGoals(g -> true);
+                    server.overworld().addFreshEntity(who);
+                    if (!walks) who.show(i - 2);
+                }
+            });
+            case "go" -> server.execute(() -> server.overworld().getEntities(cz.mince.town.TownLife.TOWNSPERSON.get(), w -> w.getZ() > data.center().getZ() + 20 && w.getZ() < data.center().getZ() + 22)
+                    .forEach(w -> w.getNavigation().moveTo(w.getX() + 13, w.getY(), w.getZ(), w.isKid() ? 1.5 : 1)));
             case "talk" -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, mc.player.getBoundingBox().inflate(5)).stream().findFirst()
                     .ifPresent(v -> mc.gameMode.interact(mc.player, v, net.minecraft.world.InteractionHand.MAIN_HAND));
             case "voices" -> {

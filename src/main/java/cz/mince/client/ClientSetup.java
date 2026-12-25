@@ -19,12 +19,14 @@ public final class ClientSetup {
         event.registerEntityRenderer(Furniture.SEAT.get(), NoopRenderer::new);
         event.registerEntityRenderer(EntityType.WOLF, FluffyDog.Renderer::new);
         event.registerEntityRenderer(EntityType.CAT, FluffyCat.Renderer::new);
+        event.registerEntityRenderer(cz.mince.town.TownLife.TOWNSPERSON.get(), TownspersonRenderer::new);
         event.registerBlockEntityRenderer(Furniture.DISPLAY.get(), DisplayRenderer::new);
     }
 
     @SubscribeEvent
     public static void onLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(FluffyDog.LAYER, FluffyDog::createLayer);
+        event.registerLayerDefinition(TownspersonRenderer.LAYER, TownspersonRenderer::createLayer);
         event.registerLayerDefinition(FluffyCat.LAYER, FluffyCat::createLayer);
     }
 }
