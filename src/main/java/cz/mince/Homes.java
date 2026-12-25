@@ -37,7 +37,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Domov: nastavení je zdarma, teleport stojí zlatou minci a je omezený na den.
+ * Domov: nastavení i teleport jsou zdarma, mezi teleporty se ale musí počkat.
  * Každý má jeden domov a na pozemku kolem něj smí něco dělat jen on a jeho kamarádi.
  * Vylepšení: 2. úroveň zkrátí čekání a po příchodu léčí, 3. úroveň zvětší pozemek o polovinu.
  */
@@ -155,7 +155,7 @@ public final class Homes {
         return say(player, true, "set", radius(level(player)));
     }
 
-    /** Zruší místo i ochranu pozemku; koupená vylepšení, kamarádi a dnešní teleporty zůstávají. */
+    /** Zruší místo i ochranu pozemku; koupená vylepšení, kamarádi a čekání na další teleport zůstávají. */
     public static boolean remove(ServerPlayer player) {
         if (!data(player).contains("home1")) return say(player, false, "none");
         data(player).remove("home1");
@@ -164,11 +164,17 @@ public final class Homes {
         return say(player, true, "removed");
     }
 
+    /** Za kolik sekund se může hráč teleportovat znovu; 0 = hned. Čas běží, i když je odpojený. */
     public static int left(ServerPlayer player) {
-        return Math.max(0, Config.HOME_DAILY.get() - PlayerStore.get(player, "home"));
+        long wait = Config.HOME_MINUTES.get() * 60_000L, since = System.currentTimeMillis() - data(player).getLong("naposled");
+        return since < 0 || since >= wait ? 0 : (int) ((wait - since + 999) / 1000);
     }
 
-    /** Ověří podmínky a spustí odpočet; platí se až při samotném přenesení. */
+    private static String time(int seconds) {
+        return "%d:%02d".formatted(seconds / 60, seconds % 60);
+    }
+
+    /** Ověří podmínky a spustí odpočet; čekání na další teleport začne až po přenesení. */
     public static boolean go(ServerPlayer player) {
         if (TRIPS.containsKey(player.getUUID())) return say(player, false, "already");
         if (!check(player)) return false;
@@ -180,8 +186,8 @@ public final class Homes {
 
     private static boolean check(ServerPlayer player) {
         if (!data(player).contains("home1")) return say(player, false, "none");
-        if (left(player) <= 0) return say(player, false, "limit", Config.HOME_DAILY.get());
-        if (Wallet.balance(player) < Config.HOME_PRICE.get()) return say(player, false, "poor");
+        int left = left(player);
+        if (left > 0) return say(player, false, "limit", time(left));
         return true;
     }
 
@@ -202,7 +208,8 @@ public final class Homes {
     private static boolean info(ServerPlayer player) {
         HomeData.Claim claim = HomeData.get(player.server).of(player.getUUID());
         int level = level(player);
-        say(player, true, "info", level, left(player), Config.HOME_DAILY.get(),
+        int left = left(player);
+        say(player, true, "info", level, left > 0 ? Component.translatable("mince.home.ready_in", time(left)) : Component.translatable("mince.home.ready"),
                 claim == null ? 0 : claim.radius());
         if (level < 3) player.sendSystemMessage(Component.translatable("mince.home.next." + (level + 1), UPGRADE_GOLD[level]).withStyle(ChatFormatting.GRAY));
         return true;
@@ -241,14 +248,13 @@ public final class Homes {
         CompoundTag t = data(player).getCompound("home1");
         ServerLevel level = player.server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(t.getString("dim"))));
         Vec3 to = new Vec3(t.getDouble("x"), t.getDouble("y"), t.getDouble("z"));
-        // Kdyby domov někdo mezitím zazdil, hráč o minci nepřijde
+        // Kdyby domov někdo mezitím zazdil, hráč nemusí znovu čekat
         if (level == null || !level.noCollision(player, player.getDimensions(player.getPose()).makeBoundingBox(to).deflate(0.05))
                 || level.getFluidState(BlockPos.containing(to)).is(net.minecraft.tags.FluidTags.LAVA)) {
             say(player, false, "blocked");
             return;
         }
-        Wallet.pay(player, Config.HOME_PRICE.get());
-        PlayerStore.add(player, "home", 1);
+        data(player).putLong("naposled", System.currentTimeMillis());
         // Mazlíčci, kteří hráče následují, jdou s ním
         List<TamableAnimal> pets = player.level().getEntitiesOfClass(TamableAnimal.class, player.getBoundingBox().inflate(10),
                 p -> p.isOwnedBy(player) && !p.isOrderedToSit() && !p.isPassenger() && !p.isLeashed());
@@ -258,7 +264,7 @@ public final class Homes {
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.8f, 1);
         level.sendParticles(ParticleTypes.PORTAL, to.x, to.y + 1, to.z, 60, 0.4, 0.8, 0.4, 0.2);
         if (level(player) >= 2) player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
-        say(player, true, "arrived", left(player));
+        say(player, true, "arrived", time(left(player)));
     }
 
     @SubscribeEvent

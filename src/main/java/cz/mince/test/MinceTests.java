@@ -427,7 +427,7 @@ public final class MinceTests {
         ServerPlayer p = player(h);
         var home = p.position();
         h.assertFalse(cz.mince.Homes.go(p), "teleport bez domova");
-        h.assertTrue(cz.mince.Homes.set(p) && !cz.mince.Homes.go(p), "teleport bez penez");
+        h.assertTrue(cz.mince.Homes.set(p) && cz.mince.Homes.left(p) == 0, "cekani pred prvnim teleportem");
         cz.mince.Wallet.give(p, 13 * 81);
         p.moveTo(home.add(0, 0, 40));
         h.assertTrue(cz.mince.Homes.go(p), "teleport nezacal");
@@ -438,15 +438,13 @@ public final class MinceTests {
         });
         h.runAfterDelay(220, () -> {
             h.assertTrue(p.position().distanceTo(home) < 0.1, "hrac neni doma");
-            h.assertTrue(cz.mince.Wallet.balance(p) == 12 * 81 && cz.mince.Homes.left(p) == 1, "spatne zaplaceno");
+            h.assertTrue(cz.mince.Wallet.balance(p) == 13 * 81 && cz.mince.Homes.left(p) > 150, "teleport neni zdarma nebo se neceka");
             h.assertTrue(cz.mince.Homes.upgrade(p) && cz.mince.Homes.upgrade(p) && !cz.mince.Homes.upgrade(p), "vylepseni");
-            h.assertTrue(cz.mince.Wallet.balance(p) == 3 * 81 && cz.mince.HomeData.get(p.getServer()).of(p.getUUID()).radius() == 75, "cena vylepseni nebo pozemek");
+            h.assertTrue(cz.mince.Wallet.balance(p) == 4 * 81 && cz.mince.HomeData.get(p.getServer()).of(p.getUUID()).radius() == 75, "cena vylepseni nebo pozemek");
             p.moveTo(home.add(0, 0, 40));
-            cz.mince.Homes.go(p);
+            h.assertFalse(cz.mince.Homes.go(p), "druhy teleport hned po prvnim");
         });
         h.runAfterDelay(270, () -> {
-            h.assertTrue(p.position().distanceTo(home) < 0.1 && cz.mince.Homes.left(p) == 0, "druhy teleport");
-            h.assertFalse(cz.mince.Homes.go(p), "treti teleport za den");
             p.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack(), "zrusit domov");
             h.assertTrue(cz.mince.HomeData.get(p.getServer()).of(p.getUUID()) == null && !cz.mince.Homes.remove(p), "domov nezrusen");
             h.assertTrue(cz.mince.Homes.level(p) == 3, "zruseni vzalo vylepseni");

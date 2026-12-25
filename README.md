@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-2.0.4.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.0.4.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-2.0.5.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.0.5.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -51,7 +51,7 @@ Každou vesnici hlídají 4 strážci: šermíři se štítem a lučištníci. B
 | `/zrusit domov` | zruší domov i jeho ochranu, vylepšení zůstanou |
 | `/kamarad jméno`, `/kamarad odebrat jméno` | dovolí nebo zakáže hráči dělat u vás doma všechno |
 | `/kamarad` | seznam vašich kamarádů |
-| `/domov` | teleport domů, každý stojí 1 zlatou minci, nejvýš 2 za den |
+| `/domov` | teleport domů zdarma, jednou za 3 minuty |
 | `/domov info`, `/domov vylepsit` | úroveň domova, koupě vylepšení |
 | `/ukoly` | denní úkoly |
 | `/vyprava` | kde je výprava, zapne nebo vypne šipku k ní |
@@ -66,7 +66,7 @@ Každou vesnici hlídají 4 strážci: šermíři se štítem a lučištníci. B
 |---|---|---|
 | Bronzová | 1/9 stříbrné | výkup od vesničanů, padá z monster (nejvýš 128 denně) |
 | Stříbrná | dřívější 1 smaragd | běžné zboží u vesničanů |
-| Zlatá | 9 stříbrných | vzácné zboží, teleport domů, vylepšení domova |
+| Zlatá | 9 stříbrných | vzácné zboží, služby kouzelníka, vylepšení domova |
 
 Směna v craftingu: 9 menších za 1 větší a zpět, smaragd na stříbrnou, blok smaragdů na zlatou. Wither a Warden dají 5 zlatých, Elder Guardian 2.
 
@@ -122,7 +122,7 @@ Každý den tři nové. Postup se ukazuje nad inventářem po každém kroku a j
 
 ## Domov
 
-Teleport začne po 5 sekundách bez pohybu a zranění. Mazlíčci se přenesou s vámi. Zlatá mince se strhne, jen když se teleport povede.
+Teleport začne po 5 sekundách bez pohybu a zranění. Mazlíčci se přenesou s vámi. Teleport je zdarma, další jde použít za 3 minuty. Když se teleport přeruší, čekat se nemusí. Dobu jde změnit v nastavení (`home.minut`).
 
 Každý má jeden domov. Na pozemku 101×101 bloků kolem něj (50 na každou stranu, od podloží po oblohu) smí stavět, bourat, otevírat truhly a dveře nebo ubližovat zvířatům jen majitel a kamarádi, které si přidá. Neškodí tam ani výbuchy. Domov nejde nastavit moc blízko města ani cizího domova. Správce serveru může zasáhnout v kreativním režimu.
 

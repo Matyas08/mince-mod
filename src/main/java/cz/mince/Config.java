@@ -46,13 +46,9 @@ public final class Config {
             .comment("true = v uplne novem svete se mesto s namestim postavi samo a hraci se objevi rovnou v nem. Rozehranych svetu se netyka.")
             .define("spawn.automaticky", true);
 
-    public static final ForgeConfigSpec.IntValue HOME_PRICE = BUILDER
-            .comment("Cena teleportu domu v bronzovych mincich (81 = 1 zlata).")
-            .defineInRange("home.price", 81, 0, 100000);
-
-    public static final ForgeConfigSpec.IntValue HOME_DAILY = BUILDER
-            .comment("Kolikrat za den se hrac muze teleportovat domu.")
-            .defineInRange("home.perDay", 2, 0, 1000);
+    public static final ForgeConfigSpec.IntValue HOME_MINUTES = BUILDER
+            .comment("Po kolika minutach se hrac muze znovu teleportovat domu (0 = bez cekani). Teleport je zdarma.")
+            .defineInRange("home.minut", 3, 0, 1440);
 
     public static final ForgeConfigSpec.IntValue HOME_RADIUS = BUILDER
             .comment("Kolik bloku na kazdou stranu od domova smi menit jen majitel a jeho kamaradi (50 = pozemek 101x101; 3. uroven domova ma o polovinu vic).")
