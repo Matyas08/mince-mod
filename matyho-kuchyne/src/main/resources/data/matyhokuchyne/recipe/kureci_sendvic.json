@@ -13,10 +13,13 @@
     },
     {
       "item": "matyhokuchyne:salat"
+    },
+    {
+      "item": "matyhokuchyne:rajce"
     }
   ],
   "result": {
     "id": "matyhokuchyne:kureci_sendvic",
-    "count": 2
+    "count": 3
   }
 }

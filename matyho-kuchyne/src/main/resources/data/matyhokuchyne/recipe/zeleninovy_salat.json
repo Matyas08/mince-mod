@@ -10,10 +10,13 @@
     },
     {
       "item": "matyhokuchyne:cibule"
+    },
+    {
+      "item": "matyhokuchyne:syr"
     }
   ],
   "result": {
     "id": "matyhokuchyne:zeleninovy_salat",
-    "count": 1
+    "count": 2
   }
 }

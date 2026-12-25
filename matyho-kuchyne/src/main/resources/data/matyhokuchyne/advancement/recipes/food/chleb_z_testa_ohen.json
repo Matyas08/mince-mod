@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ma_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "matyhokuchyne:testo"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ma_1"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "matyhokuchyne:chleb_z_testa_ohen"
+    ]
+  }
+}

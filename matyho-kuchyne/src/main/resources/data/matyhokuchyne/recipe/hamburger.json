@@ -8,14 +8,12 @@
     {
       "item": "minecraft:bread"
     },
-    [
-      {
-        "item": "minecraft:beef"
-      },
-      {
-        "item": "minecraft:cooked_beef"
-      }
-    ],
+    {
+      "item": "minecraft:cooked_beef"
+    },
+    {
+      "item": "matyhokuchyne:syr"
+    },
     {
       "item": "matyhokuchyne:salat"
     },
@@ -25,6 +23,6 @@
   ],
   "result": {
     "id": "matyhokuchyne:hamburger",
-    "count": 2
+    "count": 3
   }
 }

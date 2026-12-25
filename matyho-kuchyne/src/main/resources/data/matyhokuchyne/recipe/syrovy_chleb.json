@@ -6,11 +6,17 @@
       "item": "minecraft:bread"
     },
     {
+      "item": "minecraft:bread"
+    },
+    {
       "item": "matyhokuchyne:syr"
+    },
+    {
+      "item": "matyhokuchyne:maslo"
     }
   ],
   "result": {
     "id": "matyhokuchyne:syrovy_chleb",
-    "count": 1
+    "count": 3
   }
 }

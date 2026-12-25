@@ -2,7 +2,7 @@
 
 Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně pro **Minecraft 1.21.1** s **Forge** (Java 21).
 
-**[⬇ Stáhnout survival-1.21.1-1.9.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.9.0.jar)**
+**[⬇ Stáhnout survival-1.21.1-1.10.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.10.0.jar)**
 
 ![Zvířata a rostliny z modu (náhled modelů)](../docs/survival.jpg)
 
@@ -89,21 +89,36 @@ Nové domy jsou jen ve vesnicích v krajině, kde ještě nikdo nebyl. Staré ve
 | Ruda | Kde | K čemu |
 |---|---|---|
 | Cín | běžně | s mědí dá bronz na lanové sloupy, kladku a lucerny |
-| Stříbro | hlouběji | ozdobné bloky |
-| Titan | hluboko, vzácně, chce diamantový krumpáč | ozdobné bloky |
-| Rubín | hluboko, geody, krystalové jeskyně | krystalové bloky a lucerny |
-| Safír | stejně | krystalové bloky a lucerny |
-| Topaz | stejně | krystalové bloky a lucerny |
-| Jantar | v hlíně | ozdobné bloky |
+| Stříbro | hlouběji | meč na nemrtvé, amulety, jmenovka, ozdobné bloky |
+| Titan | hluboko, vzácně, chce diamantový krumpáč | odolné nářadí a meč, ozdobné bloky |
+| Rubín | hluboko, geody, krystalové jeskyně | amulet, krystalové bloky a lucerny |
+| Safír | stejně | amulet, krystalové bloky a lucerny |
+| Topaz | stejně | amulet, krystalové bloky a lucerny |
+| Jantar | v hlíně | amulet, ozdobné bloky |
 
-Mod nemá vlastní nářadí ani zbroj. Kdo má kusy ze starší verze, tomu se po vzetí k sobě promění v obyčejné: bronzové a stříbrné v železné, titanové a drahokamové v diamantové.
+### Výbava z rud
+
+| Věc | Recept | Co umí |
+|---|---|---|
+| Titanový meč, krumpáč, sekera, lopata | jako železné, ale z titanových ingotů | síla jako železo, výdrž 1000 (čtyřikrát víc) |
+| Stříbrný meč | 2× stříbrný ingot nad sebou, pod nimi tyčka | železný meč s Pohromou nemrtvých II |
+| Rubínový amulet | rubínový krystal, kolem do kříže 4× stříbrný ingot | +2 srdce |
+| Safírový amulet | stejně se safírovým krystalem | pod vodou vydržíš déle bez nádechu |
+| Topazový amulet | stejně s topazovým krystalem | o 10 % rychlejší pohyb |
+| Jantarový amulet | stejně s jantarovým blokem | o 15 % rychlejší kopání |
+| Jmenovka | papír, provázek, stříbrný ingot | |
+| Sedlo | nahoře 3× kůže nebo kožešina, pod tím provázek, železný ingot, provázek | |
+
+Amulet funguje, když ho držíš v druhé ruce. Titanové nářadí a stříbrný meč vypadají jako železné.
+
+Kdo má nářadí nebo zbroj ze starší verze modu, tomu se po vzetí k sobě promění v obyčejné: bronzové a stříbrné v železné, titanové a drahokamové v diamantové.
 
 K tomu **krystalové jeskyně** s pokladem, geody, obrovské síně se svítícími houbami a nové jeskynní rostliny.
 Svítivka (tyrkysová houba) ti dá noční vidění, modrohlávek rychlejší kopání a stínovka neviditelnost. **Muchomůrku nejez.**
 
 ## Plodiny a jídlo
 
-Jahody, len, zelí, hrách a paprika rostou divoce, semínka dostaneš z divokých rostlin. K vaření je hřibová polévka, zelňačka, lesní salát, lovecký guláš, houbový špíz, koláč s lesním ovocem, zvěřina, kančí, kachna a raci. Všechny recepty najdeš v knize receptů.
+Jahody, len, zelí, hrách a paprika rostou divoce, semínka dostaneš z divokých rostlin. K vaření je hřibová polévka, zelňačka, lesní salát, lovecký guláš, houbový špíz, koláč s lesním ovocem, zvěřina, kančí, kachna a raci. Do guláše se hodí zvěřina, kančí i kachna, do zelňačky brambora nebo hrách, do koláče lesní ovoce nebo jahody. S modem Matyho kuchyně jde koláč upéct i z mouky a ze dvou hlávek zelí jsou 4 saláty. Všechny recepty najdeš v knize receptů.
 
 ## Nastavení
 

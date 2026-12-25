@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    [
+      {
+        "tag": "survival:berries"
+      },
+      {
+        "item": "survival:strawberry"
+      }
+    ],
+    [
+      {
+        "tag": "survival:berries"
+      },
+      {
+        "item": "survival:strawberry"
+      }
+    ],
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:egg"
+    },
+    {
+      "item": "minecraft:wheat"
+    }
+  ],
+  "result": {
+    "id": "survival:berry_pie",
+    "count": 1
+  }
+}

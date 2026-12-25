@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="matyhokuchyne"
-version="1.0.0"
+version="1.1.0"
 displayName="Matyho kuchyně"
 logoFile="logo.png"
 description='''Deset nových surovin a deset jídel, která si uvaříš z obyčejných věcí.'''

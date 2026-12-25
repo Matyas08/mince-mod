@@ -1,0 +1,31 @@
+{
+  "forge:condition": {
+    "type": "forge:mod_loaded",
+    "modid": "survival"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "matyhokuchyne:testo"
+    },
+    {
+      "item": "matyhokuchyne:syr"
+    },
+    {
+      "item": "matyhokuchyne:rajce"
+    },
+    [
+      {
+        "tag": "survival:mushrooms"
+      },
+      {
+        "item": "survival:cooked_boar_meat"
+      }
+    ]
+  ],
+  "result": {
+    "id": "matyhokuchyne:pizza",
+    "count": 2
+  }
+}

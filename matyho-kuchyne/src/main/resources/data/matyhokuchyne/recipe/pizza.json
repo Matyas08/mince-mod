@@ -10,10 +10,18 @@
     },
     {
       "item": "matyhokuchyne:rajce"
-    }
+    },
+    [
+      {
+        "item": "minecraft:brown_mushroom"
+      },
+      {
+        "item": "minecraft:cooked_porkchop"
+      }
+    ]
   ],
   "result": {
     "id": "matyhokuchyne:pizza",
-    "count": 1
+    "count": 2
   }
 }

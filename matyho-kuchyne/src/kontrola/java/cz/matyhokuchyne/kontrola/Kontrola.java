@@ -65,14 +65,13 @@ public final class Kontrola {
 
         // Recepty ze zadání: výsledek, počet, suroviny
         craft(level, "syrovy_sendvic", 2, "minecraft:bread", "minecraft:bread", "syr");
-        craft(level, "hamburger", 2, "minecraft:bread", "minecraft:bread", "minecraft:beef", "salat", "rajce");
-        craft(level, "hamburger", 2, "minecraft:bread", "minecraft:bread", "minecraft:cooked_beef", "salat", "rajce");
-        craft(level, "pizza", 1, "testo", "syr", "rajce");
+        craft(level, "hamburger", 3, "minecraft:bread", "minecraft:bread", "minecraft:cooked_beef", "syr", "salat", "rajce");
+        craft(level, "pizza", 2, "testo", "syr", "rajce", "minecraft:brown_mushroom");
         craft(level, "rajcatova_polevka", 1, "rajce", "rajce", "cibule", "minecraft:bowl");
-        craft(level, "kureci_ryze", 1, "varena_ryze", "minecraft:cooked_chicken");
-        craft(level, "zeleninovy_salat", 1, "salat", "rajce", "cibule");
-        craft(level, "syrovy_chleb", 1, "minecraft:bread", "syr");
-        craft(level, "kureci_sendvic", 2, "minecraft:bread", "minecraft:bread", "minecraft:cooked_chicken", "salat");
+        craft(level, "kureci_ryze", 2, "varena_ryze", "varena_ryze", "minecraft:cooked_chicken");
+        craft(level, "zeleninovy_salat", 2, "salat", "rajce", "cibule", "syr");
+        craft(level, "syrovy_chleb", 3, "minecraft:bread", "minecraft:bread", "syr", "maslo");
+        craft(level, "kureci_sendvic", 3, "minecraft:bread", "minecraft:bread", "minecraft:cooked_chicken", "salat", "rajce");
         craft(level, "kukuricna_placka", 2, "kukurice", "kukurice", "mouka");
         craft(level, "maslovy_chleb", 1, "minecraft:bread", "maslo");
         craft(level, "mouka", 1, "minecraft:wheat");
@@ -83,10 +82,10 @@ public final class Kontrola {
         craft(level, "kukurice", 2, "minecraft:wheat_seeds", "minecraft:carrot");
         craft(level, "syr", 3, "minecraft:milk_bucket", "minecraft:bone_meal");
         craft(level, "maslo", 3, "minecraft:milk_bucket");
-        craft(level, "testo", 3, "mouka", "mouka", "mouka", "minecraft:water_bucket");
+        craft(level, "testo", 2, "mouka", "mouka", "mouka", "minecraft:water_bucket");
         craft(level, "syrove_kureci_maso", 1, "minecraft:chicken");
         for (var type : List.of(RecipeType.SMELTING, RecipeType.SMOKING, RecipeType.CAMPFIRE_COOKING)) {
-            for (String[] c : new String[][]{{"ryze", "varena_ryze"}, {"syrove_kureci_maso", "minecraft:cooked_chicken"}}) {
+            for (String[] c : new String[][]{{"ryze", "varena_ryze"}, {"syrove_kureci_maso", "minecraft:cooked_chicken"}, {"testo", "minecraft:bread"}}) {
                 var input = new SingleRecipeInput(new ItemStack(item(c[0])));
                 ItemStack out = level.getRecipeManager().getRecipeFor(type, input, level).map(r -> r.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
                 check(out.is(item(c[1])), type + " " + c[0] + " -> " + out);
@@ -94,7 +93,8 @@ public final class Kontrola {
             }
         }
         long recipes = level.getServer().getRecipeManager().getRecipes().stream().filter(r -> r.id().getNamespace().equals(MatyhoKuchyne.MODID)).count();
-        check(recipes == 26, "nacteno receptu " + recipes + " misto 26");
+        long expected = net.minecraftforge.fml.ModList.get().isLoaded("survival") ? 30 : 29; // pizza s kančím jen se Survivalem
+        check(recipes == expected, "nacteno receptu " + recipes + " misto " + expected);
         for (RecipeHolder<?> r : level.getServer().getRecipeManager().getRecipes()) {
             ResourceLocation id = r.id();
             if (id.getNamespace().equals(MatyhoKuchyne.MODID)) check(level.getServer().getAdvancements().get(id.withPrefix("recipes/food/")) != null, "recept se neodemkne v knize: " + id);

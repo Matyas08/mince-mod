@@ -1,0 +1,58 @@
+{
+  "forge:condition": {
+    "type": "forge:mod_loaded",
+    "modid": "survival"
+  },
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ma_recept": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "matyhokuchyne:pizza_s_kancim"
+      }
+    },
+    "ma_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "matyhokuchyne:testo"
+          }
+        ]
+      }
+    },
+    "ma_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "matyhokuchyne:syr"
+          }
+        ]
+      }
+    },
+    "ma_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "matyhokuchyne:rajce"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ma_recept",
+      "ma_1",
+      "ma_2",
+      "ma_3"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "matyhokuchyne:pizza_s_kancim"
+    ]
+  }
+}

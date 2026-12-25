@@ -589,6 +589,9 @@ open(A+'models/obj/vse.mtl','w').write(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'shadery.py')).read())
 for (k,n),v in TAGS.items():
     ns,p=n.split(':'); J(f'{ROOT}/data/{ns}/tags/{k}/{p}.json',{'values':sorted(set(v))})
+# ručně psané recepty (výbava, vylepšená jídla) přepíšou ty vyrobené výš
+R_=os.path.join(os.path.dirname(os.path.abspath(__file__)),'recepty')
+for n_ in sorted(os.listdir(R_)): J(D+'recipe/'+n_,json.load(open(os.path.join(R_,n_))))
 J(A+'lang/en_us.json',LANG); J(A+'lang/cs_cz.json',LANG)
 print(len(LANG),'textů')
 

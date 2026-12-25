@@ -1,0 +1,20 @@
+{
+  "forge:condition": {
+    "type": "forge:mod_loaded",
+    "modid": "matyhokuchyne"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "survival:cabbage"
+    },
+    {
+      "item": "survival:cabbage"
+    }
+  ],
+  "result": {
+    "id": "matyhokuchyne:salat",
+    "count": 4
+  }
+}

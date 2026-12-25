@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "survival:cabbage"
+    },
+    {
+      "item": "survival:pepper"
+    },
+    [
+      {
+        "item": "minecraft:potato"
+      },
+      {
+        "item": "survival:pea"
+      }
+    ],
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "survival:cabbage_soup",
+    "count": 1
+  }
+}

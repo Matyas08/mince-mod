@@ -6,11 +6,14 @@
       "item": "matyhokuchyne:varena_ryze"
     },
     {
+      "item": "matyhokuchyne:varena_ryze"
+    },
+    {
       "item": "minecraft:cooked_chicken"
     }
   ],
   "result": {
     "id": "matyhokuchyne:kureci_ryze",
-    "count": 1
+    "count": 2
   }
 }

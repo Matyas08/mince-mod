@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " s ",
+    "sgs",
+    " s "
+  ],
+  "key": {
+    "s": {
+      "item": "survival:silver_ingot"
+    },
+    "g": {
+      "item": "survival:amber_block"
+    }
+  },
+  "result": {
+    "id": "survival:amber",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": "{\"text\": \"Jantarový amulet\", \"color\": \"gold\"}",
+      "minecraft:max_stack_size": 1,
+      "minecraft:enchantment_glint_override": true,
+      "minecraft:lore": [
+        "{\"text\": \"Funguje v druhé ruce\", \"color\": \"gray\", \"italic\": false}"
+      ],
+      "minecraft:attribute_modifiers": {
+        "modifiers": [
+          {
+            "type": "minecraft:player.block_break_speed",
+            "id": "survival:amulet_amber",
+            "amount": 0.15,
+            "operation": "add_multiplied_base",
+            "slot": "offhand"
+          }
+        ]
+      }
+    }
+  }
+}

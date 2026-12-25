@@ -32,6 +32,13 @@ import java.util.Set;
 public final class Events {
     private Events() {}
 
+    /** Recepty modu jsou v knize receptů hned, bez hledání surovin. */
+    @SubscribeEvent
+    public static void onLogin(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player)
+            player.awardRecipes(player.server.getRecipeManager().getRecipes().stream().filter(r -> r.id().getNamespace().equals(Survival.ID)).toList());
+    }
+
     @SubscribeEvent
     public static void onLogout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         cz.survival.tool.OldMapItem.forget(event.getEntity().getUUID());

@@ -2,7 +2,7 @@
 
 Deset nových surovin a deset jídel pro **Minecraft 1.21.1** s **Forge** (Java 21).
 
-**[⬇ Stáhnout matyhokuchyne-1.21.1-1.0.0.jar](https://github.com/Matyas08/mince-mod/raw/main/matyho-kuchyne/build/libs/matyhokuchyne-1.21.1-1.0.0.jar)**
+**[⬇ Stáhnout matyhokuchyne-1.21.1-1.1.0.jar](https://github.com/Matyas08/mince-mod/raw/main/matyho-kuchyne/build/libs/matyhokuchyne-1.21.1-1.1.0.jar)**
 
 ## Instalace
 
@@ -15,13 +15,13 @@ Deset nových surovin a deset jídel pro **Minecraft 1.21.1** s **Forge** (Java 
 | Jídlo | Recept (na pořadí nezáleží) | Hlad |
 |---|---|---|
 | Sýrový sendvič (2×) | 2× chléb, sýr | 6 |
-| Hamburger (2×) | 2× chléb, hovězí (syrové nebo pečené), salát, rajče | 8 |
-| Pizza | těsto, sýr, rajče | 8 |
+| Hamburger (3×) | 2× chléb, pečené hovězí, sýr, salát, rajče | 8 |
+| Pizza (2×) | těsto, sýr, rajče a k tomu hnědá houba nebo pečené vepřové (s modem Survival i jeho houby a kančí pečeně) | 8 |
 | Rajčatová polévka | 2× rajče, cibule, miska (miska se vrátí) | 6 |
-| Kuřecí rýže | vařená rýže, pečené kuřecí | 8 |
-| Zeleninový salát | salát, rajče, cibule | 4 |
-| Sýrový chléb | chléb, sýr | 6 |
-| Kuřecí sendvič (2×) | 2× chléb, pečené kuřecí, salát | 7 |
+| Kuřecí rýže (2×) | 2× vařená rýže, pečené kuřecí | 8 |
+| Zeleninový salát (2×) | salát, rajče, cibule, sýr | 4 |
+| Sýrový chléb (3×) | 2× chléb, sýr, máslo | 6 |
+| Kuřecí sendvič (3×) | 2× chléb, pečené kuřecí, salát, rajče | 7 |
 | Kukuřičná placka (2×) | 2× kukuřice, mouka | 4 |
 | Máslový chléb | chléb, máslo | 6 |
 
@@ -38,7 +38,8 @@ Deset nových surovin a deset jídel pro **Minecraft 1.21.1** s **Forge** (Java 
 | Salát (2×) | semínka řepy, chaluha |
 | Syrové kuřecí maso | obyčejné syrové kuřecí; upečením vznikne pečené kuřecí |
 | Máslo (3×) | kbelík mléka (kbelík se vrátí) |
-| Těsto (3×) | 3× mouka, kbelík vody (kbelík se vrátí) |
+| Těsto (2×) | 3× mouka, kbelík vody (kbelík se vrátí) |
+| Chléb | těsto v peci, udírně nebo na táboráku |
 | Kukuřice (2×) | semínka pšenice, mrkev |
 
 ## Pro vývojáře
