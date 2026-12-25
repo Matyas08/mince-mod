@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-2.0.2.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.0.2.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-2.0.3.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.0.3.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -152,7 +152,7 @@ Obraz se vyrobí z 1 vlny uprostřed, 4 klacků po stranách a 4 prken v rozích
 
 ![Chrám](docs/temple.jpg)
 
-Vchod zavírá fialová brána. Klikněte na ni pravým tlačítkem a zaplaťte: vstup stojí 1 stříbrnou minci a platí 15 minut, mezitím jde chodit ven a zase dovnitř. Kolik zbývá, ukazuje lišta nahoře. Potom void hráče vyhodí ven a platí se znovu. Změnit to jde v nastavení (`chram.vstup`, 0 = zdarma, `chram.minut`). Kdo je v kreativu, neplatí.
+Vstup stojí 1 stříbrnou minci a platí 15 minut. Kolik zbývá, ukazuje lišta nahoře. Potom void hráče vyhodí ven a platí se znovu. Změnit to jde v nastavení (`chram.vstup`, 0 = zdarma, `chram.minut`). Kdo je v kreativu, neplatí.
 
 Surovinu hoďte dovnitř (klávesa Q).
 

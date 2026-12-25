@@ -11,9 +11,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
@@ -35,7 +32,6 @@ public final class Temple {
         if (event.getServer().getTickCount() % 5 != 0) return;
         ServerLevel level = event.getServer().overworld();
         SpawnData data = SpawnData.get(level);
-        if (event.getServer().getTickCount() % 40 == 0 && data.center != null && data.radius == SpawnBuilder.RADIUS) fillGate(level, data.center);
         boolean open = data.center == null || data.radius != SpawnBuilder.RADIUS || Config.TEMPLE_PRICE.get() <= 0;
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (open || player.level() != level || !player.isAlive() || player.isCreative() || player.isSpectator() || !inside(data.center, player)) {
@@ -46,38 +42,6 @@ public final class Temple {
             if (left > 0) show(player, left);
             else leave(level, data.center, player);
         }
-    }
-
-    /** Vchod se zavře i v hotovém městě; když je vstup zdarma, brána zmizí. */
-    private static void fillGate(ServerLevel level, BlockPos center) {
-        BlockPos middle = center.offset(0, 1, SpawnBuilder.TEMPLE_Z + 8);
-        if (!level.isPositionEntityTicking(middle) || !level.hasChunksAt(middle.offset(-1, 0, 0), middle.offset(1, 0, 0))
-                || !level.getBlockState(middle.offset(0, 4, 1)).is(Blocks.CRYING_OBSIDIAN)) return;
-        BlockState gate = MinceMod.VOID_GATE.get().defaultBlockState();
-        boolean closed = Config.TEMPLE_PRICE.get() > 0;
-        for (BlockPos p : BlockPos.betweenClosed(middle.offset(-1, 0, 0), middle.offset(1, 3, 0))) {
-            BlockState now = level.getBlockState(p);
-            if (closed && now.isAir()) level.setBlock(p, gate, Block.UPDATE_CLIENTS);
-            else if (!closed && now.is(gate.getBlock())) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-        }
-    }
-
-    /** Kliknutí na bránu: ven smí každý, dovnitř ten, kdo zaplatil nebo je v kreativu. */
-    static void gate(ServerPlayer player, BlockPos pos) {
-        SpawnData data = SpawnData.get(player.serverLevel());
-        if (data.center == null || player.level() != player.server.overworld() || pos.getZ() != data.center.getZ() + SpawnBuilder.TEMPLE_Z + 8) return;
-        if (player.getZ() < pos.getZ() + 0.5) move(player, data.center, 11, 0);
-        else if (player.isCreative()) {
-            player.displayClientMessage(Component.translatable("mince.temple.creative").withStyle(ChatFormatting.LIGHT_PURPLE), true);
-            move(player, data.center, 6, 180);
-        } else if (PlayerStore.forever(player).getLong(PAID) > System.currentTimeMillis()) move(player, data.center, 6, 180);
-        else ask(player);
-    }
-
-    private static void move(ServerPlayer player, BlockPos center, int z, float yaw) {
-        player.teleportTo(player.serverLevel(), center.getX() + 0.5, center.getY() + 1, center.getZ() + SpawnBuilder.TEMPLE_Z + z + 0.5, yaw, 0);
-        player.resetFallDistance();
-        player.playNotifySound(SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5f, 1.2f);
     }
 
     private static boolean inside(BlockPos center, ServerPlayer player) {
@@ -128,8 +92,6 @@ public final class Temple {
         PlayerStore.forever(player).putLong(PAID, System.currentTimeMillis() + Config.TEMPLE_MINUTES.get() * 60_000L);
         player.sendSystemMessage(Component.translatable("mince.temple.opened", Config.TEMPLE_MINUTES.get()).withStyle(ChatFormatting.LIGHT_PURPLE));
         player.playNotifySound(SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1, 0.8f);
-        SpawnData data = SpawnData.get(player.serverLevel());
-        if (data.center != null && player.level() == player.server.overworld() && player.blockPosition().closerThan(data.center.offset(0, 1, SpawnBuilder.TEMPLE_Z + 9), 12)) move(player, data.center, 6, 180);
     }
 
     @SubscribeEvent
