@@ -32,13 +32,13 @@ public final class Config {
             .comment("Kolik bronzovych minci muze hrac za den ziskat z nepratel (0 = bez omezeni). Bossove se nepocitaji.")
             .defineInRange("denniLimitMinci", 128, 0, 1000000);
 
-    public static final ForgeConfigSpec.IntValue WHEEL_PRICE = BUILDER
-            .comment("Cena jednoho zatoceni kolem stesti v bronzovych mincich (9 = 1 stribrna).")
-            .defineInRange("kolo.cena", 9, 0, 100000);
+    public static final ForgeConfigSpec.DoubleValue WHEEL_HOURS = BUILDER
+            .comment("Po kolika hodinach (skutecneho casu) muze hrac znovu tocit kolem stesti.")
+            .defineInRange("kolo.hodin", 3.0, 0.0, 8760.0);
 
-    public static final ForgeConfigSpec.BooleanValue WHEEL_FREE = BUILDER
-            .comment("Jedno zatoceni denne zdarma pro kazdeho hrace.")
-            .define("kolo.dennezdarma", true);
+    public static final ForgeConfigSpec.IntValue WHEEL_PRICE = BUILDER
+            .comment("Cena zatoceni v bronzovych mincich (0 = zdarma).")
+            .defineInRange("kolo.cenaZatoceni", 0, 0, 100000);
 
     static final ForgeConfigSpec SPEC = BUILDER.build();
 

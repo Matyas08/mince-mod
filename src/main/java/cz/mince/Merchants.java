@@ -26,14 +26,14 @@ public final class Merchants {
     record Stall(int x, int z, VillagerProfession profession, Block workstation, Block color) {}
 
     static final List<Stall> STALLS = List.of(
-            new Stall(-10, 13, VillagerProfession.FARMER, Blocks.COMPOSTER, Blocks.YELLOW_WOOL),
-            new Stall(-17, 13, VillagerProfession.BUTCHER, Blocks.SMOKER, Blocks.RED_WOOL),
-            new Stall(-10, 19, VillagerProfession.LIBRARIAN, Blocks.LECTERN, Blocks.BLUE_WOOL),
-            new Stall(-17, 19, VillagerProfession.CLERIC, Blocks.BREWING_STAND, Blocks.PURPLE_WOOL),
-            new Stall(10, 13, VillagerProfession.TOOLSMITH, Blocks.SMITHING_TABLE, Blocks.ORANGE_WOOL),
-            new Stall(17, 13, VillagerProfession.WEAPONSMITH, Blocks.GRINDSTONE, Blocks.BLACK_WOOL),
-            new Stall(10, 19, VillagerProfession.ARMORER, Blocks.BLAST_FURNACE, Blocks.LIGHT_BLUE_WOOL),
-            new Stall(17, 19, VillagerProfession.FLETCHER, Blocks.FLETCHING_TABLE, Blocks.LIME_WOOL));
+            new Stall(-13, 16, VillagerProfession.FARMER, Blocks.COMPOSTER, Blocks.YELLOW_WOOL),
+            new Stall(-21, 16, VillagerProfession.BUTCHER, Blocks.SMOKER, Blocks.RED_WOOL),
+            new Stall(-13, 23, VillagerProfession.LIBRARIAN, Blocks.LECTERN, Blocks.BLUE_WOOL),
+            new Stall(-21, 23, VillagerProfession.CLERIC, Blocks.BREWING_STAND, Blocks.PURPLE_WOOL),
+            new Stall(13, 16, VillagerProfession.TOOLSMITH, Blocks.SMITHING_TABLE, Blocks.ORANGE_WOOL),
+            new Stall(21, 16, VillagerProfession.WEAPONSMITH, Blocks.GRINDSTONE, Blocks.BLACK_WOOL),
+            new Stall(13, 23, VillagerProfession.ARMORER, Blocks.BLAST_FURNACE, Blocks.LIGHT_BLUE_WOOL),
+            new Stall(21, 23, VillagerProfession.FLETCHER, Blocks.FLETCHING_TABLE, Blocks.LIME_WOOL));
 
     private Merchants() {}
 

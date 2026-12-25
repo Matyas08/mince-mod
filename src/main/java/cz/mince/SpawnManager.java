@@ -59,7 +59,7 @@ public final class SpawnManager {
             return "mince.spawn.height";
         }
 
-        BlockPos corner = corner(center);
+        BlockPos corner = corner(center, SpawnBuilder.RADIUS);
         StructureTemplate original = new StructureTemplate();
         original.fillFromWorld(level, corner, BOX, false, null);
         try {
@@ -71,15 +71,17 @@ public final class SpawnManager {
         }
 
         data.center = center.immutable();
+        data.radius = SpawnBuilder.RADIUS;
         data.oldSpawn = level.getSharedSpawnPos();
         data.oldAngle = level.getSharedSpawnAngle();
         data.oldRadius = level.getGameRules().getInt(GameRules.RULE_SPAWN_RADIUS);
         data.setDirty();
 
-        clearContainers(level, corner);
+        clearContainers(level, corner, BOX);
         new SpawnBuilder(level, center).build();
         Merchants.spawnAll(level, center);
-        level.setDefaultSpawnPos(center.offset(0, 1, 6), 180);
+        SpawnBuilder.labels(level, center);
+        level.setDefaultSpawnPos(center.offset(0, 1, 11), 180);
         level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
         return "mince.spawn.ok.built";
     }
@@ -94,13 +96,14 @@ public final class SpawnManager {
             LogUtils.getLogger().error("Zalohu terenu se nepodarilo nacist", e);
             return "mince.spawn.backup";
         }
-        BlockPos corner = corner(data.center);
+        BlockPos corner = corner(data.center, data.radius);
+        Vec3i size = original.getSize();
         // Nejdřív načíst okolí, jinak by se vzdálení obchodníci nenašli
-        for (int x = corner.getX() >> 4; x <= corner.getX() + SIZE >> 4; x++) {
-            for (int z = corner.getZ() >> 4; z <= corner.getZ() + SIZE >> 4; z++) level.getChunk(x, z);
+        for (int x = corner.getX() >> 4; x <= corner.getX() + size.getX() >> 4; x++) {
+            for (int z = corner.getZ() >> 4; z <= corner.getZ() + size.getZ() >> 4; z++) level.getChunk(x, z);
         }
-        level.getEntitiesOfClass(Entity.class, AABB.encapsulatingFullBlocks(corner, corner.offset(BOX)), Merchants::isMerchant).forEach(Entity::discard);
-        clearContainers(level, corner);
+        level.getEntitiesOfClass(Entity.class, AABB.encapsulatingFullBlocks(corner, corner.offset(size)), e -> e.getTags().contains(Merchants.TAG)).forEach(Entity::discard);
+        clearContainers(level, corner, size);
         original.placeInWorld(level, corner, corner, new StructurePlaceSettings().setKnownShape(true).setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING),
                 level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 
@@ -112,14 +115,14 @@ public final class SpawnManager {
     }
 
     /** Aby se při nahrazení truhel jejich obsah nevysypal na zem (v záloze zůstává). */
-    private static void clearContainers(ServerLevel level, BlockPos corner) {
-        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(BOX).offset(-1, -1, -1))) {
+    private static void clearContainers(ServerLevel level, BlockPos corner, Vec3i size) {
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(size).offset(-1, -1, -1))) {
             if (level.getBlockState(pos).hasBlockEntity()) Clearable.tryClear(level.getBlockEntity(pos));
         }
     }
 
-    private static BlockPos corner(BlockPos center) {
-        return center.offset(-SpawnBuilder.RADIUS, -SpawnBuilder.BELOW, -SpawnBuilder.RADIUS);
+    private static BlockPos corner(BlockPos center, int radius) {
+        return center.offset(-radius, -SpawnBuilder.BELOW, -radius);
     }
 
     private static Path undoFile(ServerLevel level) throws IOException {

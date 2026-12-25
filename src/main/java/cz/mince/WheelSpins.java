@@ -9,19 +9,29 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-/** Průběh točení. Výhra je vylosovaná hned při zaplacení, zbytek je jen podívaná. */
+/**
+ * Průběh točení. Výhra je vylosovaná hned na začátku, světlo pak po obvodu doběhne na její políčko.
+ * U velkého kola na spawnu běží světlo po skutečných redstone lampách.
+ */
 public final class WheelSpins {
-    public static final int DURATION = 60;
+    public static final int DURATION = 100;
+    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final Map<UUID, Spin> SPINS = new HashMap<>();
 
     private WheelSpins() {}
@@ -30,12 +40,36 @@ public final class WheelSpins {
         final ServerLevel level;
         final BlockPos pos;
         final Prize prize;
+        /** Střed spawnu, pokud hráč točí velkým kolem. */
+        @Nullable final BlockPos spawn;
+        final int steps;
         int age;
+        int step = -1;
 
-        Spin(ServerLevel level, BlockPos pos, Prize prize) {
+        Spin(ServerLevel level, BlockPos pos, Prize prize, @Nullable BlockPos spawn, RandomSource random) {
             this.level = level;
             this.pos = pos;
             this.prize = prize;
+            this.spawn = spawn;
+            int target = random.nextInt(16);
+            while (Prize.SEGMENTS.get(target) != prize) target = (target + 1) % 16;
+            this.steps = 3 * 16 + target;
+        }
+
+        void lamp(int index, boolean lit) {
+            if (spawn == null) return;
+            BlockPos lamp = SpawnBuilder.wheelLamp(spawn, index);
+            if (level.getBlockState(lamp).is(Blocks.REDSTONE_LAMP)) {
+                level.setBlock(lamp, Blocks.REDSTONE_LAMP.defaultBlockState().setValue(RedstoneLampBlock.LIT, lit), FLAGS);
+            }
+        }
+
+        void circuit(boolean powered) {
+            if (spawn == null) return;
+            for (BlockPos wire : SpawnBuilder.wheelWires(spawn)) {
+                BlockState s = level.getBlockState(wire);
+                if (s.is(Blocks.REDSTONE_WIRE)) level.setBlock(wire, s.setValue(RedStoneWireBlock.POWER, powered ? 15 : 0), FLAGS);
+            }
         }
     }
 
@@ -44,18 +78,30 @@ public final class WheelSpins {
             message(player, Component.translatable("mince.wheel.busy").withStyle(ChatFormatting.YELLOW));
             return;
         }
+        long wait = PlayerStore.wheelReadyAt(player) - System.currentTimeMillis();
+        if (wait > 0) {
+            long minutes = (wait + 59_999) / 60_000;
+            message(player, Component.translatable("mince.wheel.wait", minutes / 60, minutes % 60).withStyle(ChatFormatting.YELLOW));
+            return;
+        }
         int price = Config.WHEEL_PRICE.get();
-        if (Config.WHEEL_FREE.get() && PlayerStore.get(player, "zdarma") == 0) {
-            PlayerStore.add(player, "zdarma", 1);
-            player.sendSystemMessage(Component.translatable("mince.wheel.free").withStyle(ChatFormatting.GREEN));
-        } else if (!Wallet.pay(player, price)) {
+        if (price > 0 && !Wallet.pay(player, price)) {
             message(player, Component.translatable("mince.wheel.poor", price).withStyle(ChatFormatting.RED));
             return;
         }
+        PlayerStore.setWheelReadyAt(player, System.currentTimeMillis() + (long) (Config.WHEEL_HOURS.get() * 3_600_000));
+
         ServerLevel level = player.serverLevel();
-        SPINS.put(player.getUUID(), new Spin(level, pos.immutable(), Prize.roll(player.getRandom())));
-        level.setBlockAndUpdate(pos, state.setValue(FortuneWheelBlock.SPINNING, true));
+        SpawnData data = SpawnData.get(level);
+        boolean big = level == player.server.overworld() && data.center != null && pos.equals(SpawnBuilder.wheelControl(data.center));
+        Spin spin = new Spin(level, pos.immutable(), Prize.roll(player.getRandom()), big ? data.center : null, player.getRandom());
+        SPINS.put(player.getUUID(), spin);
+        for (int i = 0; i < 16; i++) spin.lamp(i, false);
+        spin.circuit(true);
+        // Bez upozornění sousedů: hra by jinak drát kolem přepočítala a zhasla
+        level.setBlock(pos, state.setValue(FortuneWheelBlock.SPINNING, true), FLAGS);
         level.scheduleTick(pos, state.getBlock(), DURATION);
+        level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.8f, 0.8f);
     }
 
     @SubscribeEvent
@@ -67,28 +113,40 @@ public final class WheelSpins {
             Spin spin = entry.getValue();
             ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
             if (player == null) {
+                spin.circuit(false);
                 it.remove();
                 continue;
             }
             spin.age++;
-            if (spin.age >= DURATION) {
-                if (player.isAlive()) { // mrtvému hráči výhra počká na oživení
-                    it.remove();
-                    finish(player, spin);
-                }
-            } else if (spin.age % (2 + spin.age / 10) == 0) { // postupné zpomalování
-                message(player, Component.literal("» ").append(Prize.values()[player.getRandom().nextInt(Prize.values().length)].label())
-                        .append(" «").withStyle(ChatFormatting.GOLD));
-                spin.level.playSound(null, spin.pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.4f, 1.6f - spin.age / 80f);
+            if (spin.age <= DURATION) advance(player, spin);
+            if (spin.age == DURATION) spin.circuit(false);
+            if (spin.age >= DURATION && player.isAlive()) { // mrtvému hráči výhra počká na oživení
+                it.remove();
+                finish(player, spin);
             }
         }
+    }
+
+    /** Posune světlo; na konci zpomaluje a zastaví přesně na vylosovaném políčku. */
+    private static void advance(ServerPlayer player, Spin spin) {
+        double left = 1 - (double) spin.age / DURATION;
+        int step = (int) Math.round(spin.steps * (1 - left * left * left));
+        if (step == spin.step) return;
+        if (spin.step >= 0) spin.lamp(spin.step % 16, false);
+        spin.step = step;
+        spin.lamp(step % 16, true);
+        message(player, Component.literal("» ").append(Prize.SEGMENTS.get(step % 16).label()).append(" «").withStyle(ChatFormatting.GOLD));
+        spin.level.playSound(null, spin.pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.5f, 0.8f + 0.8f * (float) left);
     }
 
     /** Kdo se odpojí během točení, o výhru nepřijde. */
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         Spin spin = SPINS.remove(event.getEntity().getUUID());
-        if (spin != null) spin.prize.award(event.getEntity());
+        if (spin != null) {
+            spin.circuit(false);
+            spin.prize.award(event.getEntity());
+        }
     }
 
     private static void finish(ServerPlayer player, Spin spin) {
@@ -101,7 +159,8 @@ public final class WheelSpins {
         player.sendSystemMessage(text);
         spin.level.playSound(null, spin.pos, won ? SoundEvents.PLAYER_LEVELUP : SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.7f, 1f);
         if (won) {
-            spin.level.sendParticles(ParticleTypes.HAPPY_VILLAGER, spin.pos.getX() + 0.5, spin.pos.getY() + 0.7, spin.pos.getZ() + 0.5, 20, 0.6, 0.5, 0.6, 0);
+            BlockPos p = spin.spawn != null ? SpawnBuilder.wheelLamp(spin.spawn, spin.step % 16) : spin.pos;
+            spin.level.sendParticles(ParticleTypes.FIREWORK, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 1.2, 40, 0.4, 0.4, 0.2, 0.1);
         }
         if (spin.prize == Prize.JACKPOT) {
             player.server.getPlayerList().broadcastSystemMessage(

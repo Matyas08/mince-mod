@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mince:block/void_machine_iron"
+    },
+    "facing=east": {
+      "model": "mince:block/void_machine_iron",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mince:block/void_machine_iron",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mince:block/void_machine_iron",
+      "y": 270
+    }
+  }
+}

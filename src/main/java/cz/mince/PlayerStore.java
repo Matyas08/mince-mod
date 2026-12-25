@@ -29,6 +29,15 @@ final class PlayerStore {
         return tag;
     }
 
+    /** Kdy smí hráč znovu točit kolem (skutečný čas v ms). Neresetuje se s dnem. */
+    static long wheelReadyAt(Player player) {
+        return child(player.getPersistentData(), PERSISTED).getLong("mince_kolo");
+    }
+
+    static void setWheelReadyAt(Player player, long time) {
+        child(player.getPersistentData(), PERSISTED).putLong("mince_kolo", time);
+    }
+
     static int get(Player player, String key) {
         return today(player).getInt(key);
     }

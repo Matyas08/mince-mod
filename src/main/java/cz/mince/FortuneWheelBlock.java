@@ -53,6 +53,6 @@ public final class FortuneWheelBlock extends HorizontalDirectionalBlock {
     // Naplánovaný tik se ukládá se světem, takže se kolo zastaví i po restartu serveru
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(SPINNING)) level.setBlockAndUpdate(pos, state.setValue(SPINNING, false));
+        if (state.getValue(SPINNING)) level.setBlock(pos, state.setValue(SPINNING, false), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 }

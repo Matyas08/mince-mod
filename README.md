@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.3.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.3.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.4.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.4.0.jar)**
 
 Instalace: nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru i u každého hráče.
 
@@ -20,29 +20,42 @@ Bossové: Wither a Warden dají 5 zlatých, Elder Guardian 2. Monstra ze spawner
 
 ## Kolo štěstí
 
-Správce ho získá příkazem `/give @s mince:fortune_wheel` a položí. Hráči ho roztočí pravým klikem, v přežití nejde rozbít (odstraní ho správce v kreativu).
-Zatočení stojí 1 stříbrnou, jednou denně je zdarma.
+Velké kolo stojí uprostřed spawnu. Pravým klikem na ovládací blok ho každý hráč roztočí **jednou za 3 hodiny zdarma**. Světlo běží po redstone lampách a zastaví na výhře.
 
 | Výhra | Šance |
 |---|---|
-| Nic | 30 % |
-| 3 bronzové | 22 % |
-| 6 bronzových | 16 % |
-| 1 stříbrná | 14 % |
-| 2 stříbrné | 9 % |
-| 5 stříbrných | 4 % |
-| Zlaté jablko | 2 % |
-| Diamant | 2 % |
-| Jackpot: zlatá mince | 1 % |
+| Nic | 20 % |
+| 6 bronzových | 20 % |
+| 1 stříbrná | 20 % |
+| 3 stříbrné | 14 % |
+| 5 stříbrných | 9 % |
+| Zlaté jablko | 7 % |
+| Diamant | 5 % |
+| 1 zlatá | 4 % |
+| JACKPOT: 5 zlatých | 1 % |
+
+## Chrám voidu
+
+![Pohled do chrámu bez střechy](docs/chram.png)
+
+Do stroje hoďte surovinu (klávesa Q), spotřebuje se 1 kus na pokus. Za 2,5 sekundy z voidu možná vyletí výhra.
+
+| Stroj | Nic | Co může vypadnout |
+|---|---|---|
+| Železný | 45 % | jídlo, uhlí, šípy, pochodně, kůže, provázek, střelný prach, pár bronzových |
+| Zlatý | 40 % | opotřebované očarované železné a zlaté vybavení, luk, kuše, prut, očarovaná kniha, stříbrné, zlaté jablko, vzácně diamantový meč nebo krumpáč (2 %) |
+| Diamantový | 30 % | nové očarované diamantové vybavení, silné knihy, diamanty, zlaté mince, netheritový úlomek (3 %), totem (2 %), trojzubec (1,4 %), očarované zlaté jablko (1 %), netheritový ingot (0,7 %), elytra (0,7 %), hvězda Netheru (0,4 %) |
+
+Šance jsou v souborech `data/mince/loot_table/void` a jdou změnit datapackem.
 
 ## Spawn
 
 ![Náhled spawnu](docs/spawn.png)
 
-- `/mince spawn` postaví středověké náměstí 51×51 bloků se středem tam, kde stojíte (jen operátor, jen Overworld).
+- `/mince spawn` postaví středověké městečko 65×65 bloků se středem tam, kde stojíte (jen operátor, jen Overworld).
 - `/mince spawn zpet` ho odstraní a vrátí původní terén. Zmizí tím i všechno, co jste tam mezitím postavili.
 
-Vyberte rovné místo, stavba nahradí vše do výšky 24 bloků. Na spawnu mohou stavět a bourat jen operátoři, neobjevují se tam monstra, neničí ho výbuchy a hráči se tam nemohou zraňovat. Noví hráči se objeví u kola štěstí. Osm obchodníků na tržišti má všechny úrovně nabídek a zboží doplňují jednou za 10 minut.
+Vyberte rovné místo, stavba nahradí vše do výšky 34 bloků. Na spawnu mohou stavět a bourat jen operátoři, neobjevují se tam monstra, neničí ho výbuchy a hráči se tam nemohou zraňovat. Noví hráči se objeví u kola štěstí. Osm obchodníků na tržišti má všechny úrovně nabídek a zboží doplňují jednou za 10 minut.
 
 ## Nábytek
 
