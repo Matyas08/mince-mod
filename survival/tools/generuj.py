@@ -4,6 +4,7 @@ Spuštění: python3 tools/generuj.py (z kterékoli složky). Soubory v resource
 import json, os, sys, math, shutil
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from malba import *
+from pixely import *
 from tvary import *
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','main','resources'); A=ROOT+'/assets/survival/'; D=ROOT+'/data/survival/'
 for d in ('blockstates','models','textures/block','textures/item','shaders'): shutil.rmtree(A+d,ignore_errors=True)
@@ -106,9 +107,9 @@ def door_state(n):
 for i,(w,_,adj,bk,wd,lf,bs,ds) in enumerate(WOODS):
     s=100+i*20; g,nom=G[w]
     tb(w+'_log',bark(s,bk,bs)); tb(w+'_log_top',rings(s,wd,bk[1])); tb('stripped_'+w+'_log',stripped(s+1,wd)); tb('stripped_'+w+'_log_top',rings(s+2,wd,sh(wd,-14)))
-    tb(w+'_planks',planks(s+3,wd)); tb(w+'_leaves',leafy(s+4,lf,w)); tb(w+'_leaves_tuft',tuft(s+6,lf,w))
+    tb(w+'_planks',planks(s+3,wd)); tb(w+'_leaves',leafy(s+4,[sh_hex(q_,{'maple':22,'pine':14}.get(w,3)) for q_ in lf],w))
     a,b=door(s+5,wd,ds); tb(w+'_door_top',a); tb(w+'_door_bottom',b); tb(w+'_trapdoor',trapdoor(s+7,wd,ds))
-    im=Image.new('RGBA',(64,128)); im.paste(a.im,(0,0)); im.paste(b.im,(0,64)); im=im.resize((29,58),Image.LANCZOS); di=Image.new('RGBA',(64,64)); di.paste(im,(17,3)); al=np.asarray(di).copy(); al[...,3]=np.where(al[...,3]>120,255,0); Image.fromarray(al).save((os.makedirs(A+'textures/item',exist_ok=True),A+f'textures/item/{w}_door.png')[1])
+    im=Image.new('RGBA',(64,128)); im.paste(a.im,(0,0)); im.paste(b.im,(0,64)); im=im.resize((32,64),0); di=Image.new('RGBA',(64,64)); di.paste(im,(16,0)); al=np.asarray(di).copy(); al[...,3]=np.where(al[...,3]>120,255,0); Image.fromarray(al).save((os.makedirs(A+'textures/item',exist_ok=True),A+f'textures/item/{w}_door.png')[1])
     sap=C(seed=s)
     if w=='pine':
         q=sap.stem([(8,16),(8.2,9),(8,2)],bk[1],lf[1],.4,.12)
@@ -171,8 +172,7 @@ for i,(w,_,adj,bk,wd,lf,bs,ds) in enumerate(WOODS):
                 if face=='wall': m['uvlock']=True
                 v[f'face={face},facing={f},powered={pw}']=m
     state(bu,v); item_block(bu,bu+'_inventory'); drop(bu); both('minecraft:wooden_buttons',bu); shapeless(bu,[pl])
-    le=w+'_leaves'; E8=lambda y0,y1,r_:[{'from':[8+y0,y0+8,8],'to':[8+y1,y1+8,8],'rotation':{'origin':[8,8,8],'axis':'y','angle':r_},'shade':False,'faces':{f_:{'texture':'#t','uv':[0,0,16,16]} for f_ in('north','south')}},{'from':[8,y0+8,8+y0],'to':[8,y1+8,8+y1],'rotation':{'origin':[8,8,8],'axis':'y','angle':r_},'shade':False,'faces':{f_:{'texture':'#t','uv':[0,0,16,16]} for f_ in('east','west')}}]
-    model(le,'minecraft:block/block',{'all':le,'t':le+'_tuft','particle':le},render_type=MIP,render_type_fast=MIP,ambientocclusion=False,elements=[{'from':[0,0,0],'to':[16,16,16],'faces':{f_:{'texture':'#all','cullface':f_} for f_ in('north','south','east','west','up','down')}}]+E8(-15,15,45 if w!='willow' else 22.5)+[{'from':[-6,8,-6],'to':[22,8,22],'rotation':{'origin':[8,8,8],'axis':'x','angle':22.5},'shade':False,'faces':{f_:{'texture':'#t','uv':[0,0,16,16]} for f_ in('up','down')}}]); state(le,{'':[M(le),M(le,y=90),M(le,x=90),M(le,x=90,y=90),M(le,x=180),M(le,x=180,y=90)]}); item_block(le); both('minecraft:leaves',le); tag('block','minecraft:mineable/hoe',le)
+    le=w+'_leaves'; model(le,'minecraft:block/cube_all',{'all':le},render_type=MIP,render_type_fast=MIP); state(le,{'':[M(le),M(le,y=90),M(le,x=90),M(le,x=90,y=90),M(le,x=180),M(le,x=180,y=90)]}); item_block(le); both('minecraft:leaves',le); tag('block','minecraft:mineable/hoe',le)
     sa=w+'_sapling'
     loot(le,alt(ent(le,cond=[SHEAR]),ent(sa,cond=[BOOM,{'condition':'minecraft:table_bonus','enchantment':'minecraft:fortune','chances':[.05,.0625,.0833,.1]}])),ent('minecraft:stick',[cnt(1,2)],[{'condition':'minecraft:inverted','term':SHEAR},{'condition':'minecraft:random_chance','chance':.03}]))
     model(sa,'minecraft:block/cross',{'cross':sa},render_type=CUT); state(sa); item_flat(sa,'survival:block/'+sa); drop(sa); both('minecraft:saplings',sa)
@@ -606,6 +606,7 @@ for p in('zvirata.py','svet.py'):
     if os.path.exists(p): exec(open(p).read())
 im_=render(ZOO['crayfish'].q,{'t':np.asarray(ZOO['crayfish'].im)},64,150,42,down=True); im_.save(A+'textures/item/crayfish_meat.png'); a_=np.asarray(im_).astype(float); a_[...,:3]=a_[...,:3].mean(-1,keepdims=True)*np.array([2.3,.75,.4])+8; Image.fromarray(np.clip(a_,0,255).astype(np.uint8)).save(A+'textures/item/cooked_crayfish.png')
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'stiny.py')).read())
+for n_ in('pebble_gravel','thermal_stone','pebble','fire_stone','ash','ash_hot','ember','charred'): p=A+f'textures/block/{n_}.png'; hrube(Image.open(p)).save(p)
 open(A+'models/obj/vse.mtl','w').write(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in sorted(MATS)))
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'shadery.py')).read())
 for (k,n),v in TAGS.items():
