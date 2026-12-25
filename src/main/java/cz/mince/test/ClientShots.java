@@ -64,6 +64,10 @@ public final class ClientShots {
             case "wait" -> wait = Integer.parseInt(a[1]);
             case "gui" -> mc.options.hideGui = !a[1].equals("on");
             case "close" -> mc.setScreen(null);
+            case "respawn" -> {
+                mc.player.respawn();
+                mc.setScreen(null);
+            }
             case "chat" -> mc.player.connection.sendCommand(line.substring(5));
             case "cmd" -> server.execute(() -> server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4).withSuppressedOutput(),
                     place(line.substring(4), player, data)));

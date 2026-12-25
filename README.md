@@ -1,117 +1,117 @@
 # mince-mod
 
-**[⬇ Download the mod (mince-1.21.1-1.5.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.5.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.5.1.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.5.1.jar)**
 
-Install Forge 52.1.22 for Minecraft 1.21.1 and put the file into the `mods` folder on the server **and** on every player's computer. Remove the older version first.
+Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
-![The spawn town](docs/town.jpg)
+![Město na spawnu](docs/town.jpg)
 
-## Commands
+## Příkazy
 
-| Command | What it does |
+| Příkaz | Co dělá |
 |---|---|
-| `/cas kola`, `/wheel` | time left until your next spin of the Wheel of Fortune |
-| `/nastavit domov`, `/sethome` | set your home |
-| `/domov`, `/home` | teleport home for 1 gold coin, at most twice a day |
-| `/home info`, `/home upgrade` | your home level, buy the next upgrade |
-| `/ukoly`, `/daily` | daily quests |
-| `/mince spawn` | operators: build the town and the market around you |
-| `/mince spawn undo` | operators: remove it and bring the original terrain back |
+| `/cas kola` | kolik času zbývá do dalšího zatočení kolem štěstí |
+| `/nastavit domov` | nastaví domov |
+| `/domov` | teleport domů, každý stojí 1 zlatou minci, nejvýš 2 za den |
+| `/domov info`, `/domov vylepsit` | úroveň domova, koupě vylepšení |
+| `/ukoly` | denní úkoly |
+| `/mince spawn` | jen operátor: postaví kolem vás město a náměstí |
+| `/mince spawn zpet` | jen operátor: odstraní je a vrátí původní terén |
 
-## Coins
+## Mince
 
-| Coin | Value | Use |
+| Mince | Hodnota | K čemu |
 |---|---|---|
-| Bronze | 1/9 silver | villagers pay with it, hostile mobs drop it (up to 128 a day) |
-| Silver | formerly 1 emerald | villagers take it |
-| Gold | 9 silver | Goldie Nuggets on the market, teleports home, home upgrades |
+| Bronzová | 1/9 stříbrné | výkup od vesničanů, padá z monster (nejvýš 128 denně) |
+| Stříbrná | dřívější 1 smaragd | platidlo u vesničanů |
+| Zlatá | 9 stříbrných | nákupy u Zlatomila Nugetky, teleport domů, vylepšení domova |
 
-Craft 9 smaller coins into 1 bigger one and back, an emerald into silver, a block of emeralds into gold. The Wither and the Warden drop 5 gold, the Elder Guardian 2.
+Směna v craftingu: 9 menších za 1 větší a zpět, smaragd na stříbrnou, blok smaragdů na zlatou. Wither a Warden dají 5 zlatých, Elder Guardian 2.
 
-## Spawn town and market
+## Město a náměstí
 
-![The market](docs/market.jpg)
+![Náměstí](docs/market.jpg)
 
-`/mince spawn` builds a walled town (83×83 blocks) with its centre where you stand. A path leads to the market further away. The terrain is adjusted by itself. In total it changes an area of about 130×200 blocks, so make a backup of the world first.
+`/mince spawn` postaví město s hradbami (83×83 bloků) se středem tam, kde stojíte. Cestička vede na náměstí o kus dál. Terén se přizpůsobí sám. Celkem se změní plocha asi 130×200 bloků, proto si předtím zazálohujte svět.
 
-`/mince spawn undo` also removes everything players built in that area in the meantime. **A town from an older version has to be undone first**, then run `/mince spawn` again.
+`/mince spawn zpet` smaže i všechno, co tam mezitím postavili hráči. **Město z verze 1.4 a starší je potřeba nejdřív vrátit zpět**, potom znovu spustit `/mince spawn`. Město z verze 1.5.0 může zůstat, texty i jména se změní samy.
 
-Nobody except operators can build or break in the town, on the path, on the market and 15 blocks around them. There are no monsters, no explosions and no fighting there.
+Ve městě, na cestě, na náměstí a 15 bloků kolem nich můžou stavět a bourat jen operátoři. Neobjevují se tam monstra, nic tam nevybuchne a hráči se nemohou zraňovat.
 
-- **Wheel of Fortune**: one free spin every 3 hours.
-- **Wizard's Tower**: every player gets a starter kit once, plus one of: diamond sword, flint and steel, saddle, bow with 5 arrows, spyglass.
-- **Post Office**: send a parcel to any player who has been on the server, even when they are offline. Postage is 3 bronze.
-- **Treasure Hut**: Captain Lost-Again hands out the treasure maps you earn.
-- **Temple of the Void**: three machines, see below.
-- **Market**: all the merchants, the pet shop and Goldie Nuggets, who sells rarities for gold coins.
+- **Kolo štěstí**: jedno zatočení zdarma každé 3 hodiny.
+- **Věž kouzelníka**: každý hráč jednou dostane základní výbavu a k ní jednu věc podle výběru: diamantový meč, křesadlo, sedlo, luk s 5 šípy, nebo dalekohled.
+- **Pošta**: balík jde poslat každému, kdo už na serveru byl, i když zrovna nehraje. Poštovné jsou 3 bronzové mince.
+- **Chatka s poklady**: Kapitán Zasebloudil vydává mapy k pokladu.
+- **Chrám voidu**: tři stroje, viz níže.
+- **Náměstí**: všichni obchodníci, obchod pro mazlíčky a Zlatomil Nugetka, který prodává vzácnosti za zlaté mince.
 
-## Daily quests
+## Denní úkoly
 
-Three new tasks every day. The two easy ones pay 2 silver each. The medium one earns a treasure map, and a message tells you it is waiting in the Treasure Hut. The chest is buried 250 to 700 blocks from the spawn.
+Každý den tři nové. Za dva lehké jsou po 2 stříbrných mincích. Za třetí, střední, je mapa k pokladu a hráč dostane zprávu, že na něj čeká v chatce. Truhla je zakopaná 250 až 700 bloků od spawnu.
 
-## Homes
+## Domov
 
-A teleport starts after 5 seconds without moving or taking damage and costs 1 gold coin. Your pets come with you. You pay only when it succeeds.
+Teleport začne po 5 sekundách bez pohybu a zranění. Mazlíčci se přenesou s vámi. Zlatá mince se strhne, jen když se teleport povede.
 
-| Upgrade | Price | Effect |
+| Vylepšení | Cena | Co umí |
 |---|---|---|
-| Level 2 | 3 gold | only 2 seconds of waiting, healing after arrival |
-| Level 3 | 6 gold | a second home: `/sethome 2`, `/home 2` |
+| Úroveň 2 | 3 zlaté mince | čekání jen 2 sekundy, po příchodu léčí |
+| Úroveň 3 | 6 zlatých mincí | druhý domov: `/nastavit domov 2`, `/domov 2` |
 
-## Temple of the Void
+## Chrám voidu
 
-![The temple](docs/temple.jpg)
+![Chrám](docs/temple.jpg)
 
-Throw the material in (key Q).
+Surovinu hoďte dovnitř (klávesa Q).
 
-| Machine | Takes | Nothing | Possible prizes |
+| Stroj | Bere | Nic | Co může vypadnout |
 |---|---|---|---|
-| Iron | 2 iron ingots | 45 % | food, coal, arrows, torches, leather, some bronze |
-| Gold | 4 gold ingots | 40 % | worn enchanted iron and gold gear, bow, book, silver, rarely diamond gear |
-| Diamond | 1 block of diamond | 7 % | enchanted diamond gear, diamonds, gold coins, netherite scrap (8 %), totem (5.5 %), netherite ingot (3.5 %), elytra (2.5 %), nether star (2 %) |
+| Železný | 2 železné ingoty | 45 % | jídlo, uhlí, šípy, pochodně, kůže, pár bronzových |
+| Zlatý | 4 zlaté ingoty | 40 % | opotřebované očarované železné a zlaté vybavení, luk, kniha, stříbrné, vzácně diamantové vybavení |
+| Diamantový | 1 diamantový blok | 30 % | očarované diamantové vybavení, diamanty, knihy, zlaté mince, netheritový úlomek (3 %), totem (2 %), trojzubec (1,4 %), očarované zlaté jablko (1 %), netheritový ingot (0,7 %), elytra (0,7 %), hvězda Netheru (0,4 %) |
 
-The chances are in `data/mince/loot_table/void` and a datapack can change them.
+Šance jsou v souborech `data/mince/loot_table/void` a jdou změnit datapackem.
 
-## Pets
+## Mazlíčci
 
-![Dogs and cats](docs/pets.jpg)
+![Psi a kočky](docs/pets.jpg)
 
-Dogs and cats have new models. Tame ones cuddle with their owner and with each other, sleep in pet beds and eat from a bowl on their own. Sneak and right-click with an empty hand to pet them. Kitty Barkley on the market sells beds, bowls, food, puppies and kittens.
+Psi a kočky mají nový vzhled. Ochočení se tulí k majiteli i k sobě navzájem, spí v pelíšcích a sami jedí z misky. Pohladíte je pravým klikem s prázdnou rukou a stisknutým Shiftem. Tlapka Mňoukalová na náměstí prodává pelíšky, misky, žrádlo, štěňátka i koťátka.
 
-## Decorations
+## Dekorace
 
-| Item | Recipe | Use |
+| Věc | Výroba | Co umí |
 |---|---|---|
-| Pedestal (2×) | 3 polished andesite, stone bricks, 3 polished andesite | shows an item |
-| Jar (2×) | spruce slab above 2 glass | stores and shows one kind of item |
-| Sack | 2 string and 6 wheat | storage |
-| Globe | blue dye; gold nugget, paper, gold nugget; dark oak slab | spins |
-| Weathervane | gold ingot; 3 copper; copper | turns in the wind |
-| Wall clock | clock + dark oak planks | tells the time |
-| Flower box (2×) | 3 poppies; planks, dirt, planks; 3 planks (spruce) | decoration |
-| Notice board | 3 spruce planks, 3 paper, 3 spruce planks | opens the daily quests |
-| Mailbox | 3 iron; iron, blue dye, iron; spruce fence | collects your parcels |
-| Pet bed (6 colours) | 4 coloured wool around 1 white wool (white bed: pink in the middle) | pets sleep in it |
-| Food bowl | 5 bricks | holds 4 portions of pet food |
-| Pet food (3×) | beef, wheat, bone meal | heals pets |
+| Podstavec (2×) | 3 leštěné andezity, kamenné cihly, 3 leštěné andezity | vystaví předmět |
+| Sklenice (2×) | smrková půlka nad 2 skly | uloží a ukáže jeden druh věcí |
+| Pytel | 2 provázky a 6 pšenic | úložný prostor |
+| Glóbus | modré barvivo; zlatý nuget, papír, zlatý nuget; tmavá dubová půlka | točí se |
+| Korouhvička | zlatý ingot; 3 měděné ingoty; měděný ingot | otáčí se po větru |
+| Nástěnné hodiny | hodiny + tmavá dubová prkna | ukážou čas |
+| Truhlík s květinami (2×) | 3 vlčí máky; prkna, hlína, prkna; 3 prkna (smrk) | na ozdobu |
+| Nástěnka | 3 smrková prkna, 3 papíry, 3 smrková prkna | otevře denní úkoly |
+| Poštovní schránka | 3 železa; železo, modré barvivo, železo; smrkový plot | vyzvednete v ní balíky |
+| Pelíšek (6 barev) | 4 barevné vlny kolem 1 bílé (u bílého je uprostřed růžová) | spí v něm mazlíčci |
+| Miska | 5 cihel | pojme 4 porce žrádla |
+| Žrádlo (3×) | syrové hovězí, pšenice, kostní moučka | léčí mazlíčky |
 
-## Furniture
+## Nábytek
 
-| Furniture | Recipe | Use |
+| Nábytek | Výroba | Co umí |
 |---|---|---|
-| Chair (oak, spruce, dark oak) | planks + sticks | sit on it |
-| Table, coffee table (oak, spruce, dark oak) | 3 planks on top, sticks below | joins with its neighbours |
-| Sofa (white, gray, black, red, blue, green) | 4 wool + 3 dark oak planks | sit on it, joins with its neighbours |
-| Kitchen counter | 3 polished andesite + 5 spruce planks | storage |
-| Sink | kitchen counter + bucket | fills buckets and bottles |
-| Stove | kitchen counter + furnace | turns on and off, decoration only |
-| Kitchen cabinet | barrel + spruce trapdoor | storage |
-| Fridge | chest + 4 iron ingots | storage, 2 blocks tall |
-| Nightstand | barrel + spruce slab | storage |
-| Lamp | 3 white wool + torch + stick | turns on and off |
+| Židle (dub, smrk, tmavý dub) | prkna + tyčky | sezení |
+| Stůl, konferenční stolek (dub, smrk, tmavý dub) | 3 prkna nahoře, pod nimi tyčky | vedle sebe se spojí |
+| Gauč (bílý, šedý, černý, červený, modrý, zelený) | 4 vlny + 3 prkna z tmavého dubu | sezení, vedle sebe se spojí |
+| Kuchyňská linka | 3 leštěné andezity + 5 smrkových prken | úložný prostor |
+| Dřez | kuchyňská linka + kbelík | naplní kbelík a lahvičku |
+| Sporák | kuchyňská linka + pec | zapne a vypne se, jen na ozdobu |
+| Závěsná skříňka | sud + smrkový poklop | úložný prostor |
+| Lednice | truhla + 4 železné ingoty | úložný prostor, vysoká 2 bloky |
+| Noční stolek | sud + smrková půlka | úložný prostor |
+| Lampa | 3 bílé vlny + pochodeň + tyčka | zapne a vypne se |
 
-## Other
+## Ostatní
 
-Settings: `config/mince-common.toml` (created on the first start).
+Nastavení: `config/mince-common.toml` (vznikne po prvním spuštění).
 
-Build: `./gradlew build`, the result is in `build/libs`. Game tests: `./gradlew runGameTestServer`.
+Sestavení: `./gradlew build`, výsledek je v `build/libs`. Herní testy: `./gradlew runGameTestServer`.

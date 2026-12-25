@@ -54,7 +54,8 @@ public final class Homes {
         for (String name : List.of("home", "domov")) {
             d.register(slots(Commands.literal(name), false)
                     .then(Commands.literal("info").executes(c -> info(c.getSource().getPlayerOrException())))
-                    .then(Commands.literal("upgrade").executes(c -> upgrade(c.getSource().getPlayerOrException()))));
+                    .then(Commands.literal("upgrade").executes(c -> upgrade(c.getSource().getPlayerOrException())))
+                    .then(Commands.literal("vylepsit").executes(c -> upgrade(c.getSource().getPlayerOrException()))));
         }
     }
 

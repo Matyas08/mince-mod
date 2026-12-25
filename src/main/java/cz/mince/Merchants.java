@@ -52,19 +52,19 @@ public final class Merchants {
     private static final long RESTOCK_TICKS = 12000; // půl herního dne
 
     public enum Role {
-        FARMER("Barry Carrots", () -> VillagerProfession.FARMER, Blocks.COMPOSTER, Blocks.YELLOW_WOOL),
-        BUTCHER("Hammy Downs", () -> VillagerProfession.BUTCHER, Blocks.SMOKER, Blocks.RED_WOOL),
-        LIBRARIAN("Paige Turner", () -> VillagerProfession.LIBRARIAN, Blocks.LECTERN, Blocks.BLUE_WOOL),
-        CLERIC("Al Chemist", () -> VillagerProfession.CLERIC, Blocks.BREWING_STAND, Blocks.PURPLE_WOOL),
-        TOOLSMITH("Axel Grinder", () -> VillagerProfession.TOOLSMITH, Blocks.SMITHING_TABLE, Blocks.ORANGE_WOOL),
-        WEAPONSMITH("Slash Gordon", () -> VillagerProfession.WEAPONSMITH, Blocks.GRINDSTONE, Blocks.BLACK_WOOL),
-        ARMORER("Sir Clanks-a-Lot", () -> VillagerProfession.ARMORER, Blocks.BLAST_FURNACE, Blocks.LIGHT_BLUE_WOOL),
-        FLETCHER("Bow Jangles", () -> VillagerProfession.FLETCHER, Blocks.FLETCHING_TABLE, Blocks.LIME_WOOL),
-        GOLDSMITH("Goldie Nuggets", MinceMod.GOLDSMITH, Blocks.GOLD_BLOCK, Blocks.YELLOW_WOOL),
-        PETKEEPER("Kitty Barkley", MinceMod.PETKEEPER, Blocks.AIR, Blocks.PINK_WOOL),
-        WIZARD("Marvin the Mostly Magical", MinceMod.WIZARD, MinceMod.WIZARD_HAT, StarterKit::open),
-        POSTMASTER("Mr. Parcelton", MinceMod.POSTMASTER, MinceMod.POSTMAN_CAP, PostOffice::open),
-        CAPTAIN("Captain Lost-Again", MinceMod.CAPTAIN, MinceMod.CAPTAIN_HAT, Quests::claim);
+        FARMER("Mrkvoslav Brambora", () -> VillagerProfession.FARMER, Blocks.COMPOSTER, Blocks.YELLOW_WOOL),
+        BUTCHER("Vepřoslav Jitrnička", () -> VillagerProfession.BUTCHER, Blocks.SMOKER, Blocks.RED_WOOL),
+        LIBRARIAN("Listoslav Stránka", () -> VillagerProfession.LIBRARIAN, Blocks.LECTERN, Blocks.BLUE_WOOL),
+        CLERIC("Bublimír Lektvar", () -> VillagerProfession.CLERIC, Blocks.BREWING_STAND, Blocks.PURPLE_WOOL),
+        TOOLSMITH("Kladivoj Hřebík", () -> VillagerProfession.TOOLSMITH, Blocks.SMITHING_TABLE, Blocks.ORANGE_WOOL),
+        WEAPONSMITH("Břitoslav Šavlička", () -> VillagerProfession.WEAPONSMITH, Blocks.GRINDSTONE, Blocks.BLACK_WOOL),
+        ARMORER("Rytíř Cinkoslav", () -> VillagerProfession.ARMORER, Blocks.BLAST_FURNACE, Blocks.LIGHT_BLUE_WOOL),
+        FLETCHER("Šíposlav Tětiva", () -> VillagerProfession.FLETCHER, Blocks.FLETCHING_TABLE, Blocks.LIME_WOOL),
+        GOLDSMITH("Zlatomil Nugetka", MinceMod.GOLDSMITH, Blocks.GOLD_BLOCK, Blocks.YELLOW_WOOL),
+        PETKEEPER("Tlapka Mňoukalová", MinceMod.PETKEEPER, Blocks.AIR, Blocks.PINK_WOOL),
+        WIZARD("Kouzelník Skorokouzlil", MinceMod.WIZARD, MinceMod.WIZARD_HAT, StarterKit::open),
+        POSTMASTER("Pan Balíček", MinceMod.POSTMASTER, MinceMod.POSTMAN_CAP, PostOffice::open),
+        CAPTAIN("Kapitán Zasebloudil", MinceMod.CAPTAIN, MinceMod.CAPTAIN_HAT, Quests::claim);
 
         public final String title;
         final Supplier<VillagerProfession> profession;
@@ -122,6 +122,16 @@ public final class Merchants {
             v.getPersistentData().putString(ROLE, role.name());
             v.getPersistentData().putLong(RESTOCKED, level.getGameTime());
             level.addFreshEntity(v);
+        }
+    }
+
+    /** Postavy z verze 1.5.0 měly anglická jména; po načtení dostanou česká. */
+    @SubscribeEvent
+    public static void onJoin(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !isMerchant(event.getEntity())) return;
+        String saved = event.getEntity().getPersistentData().getString(ROLE);
+        for (Role role : Role.values()) {
+            if (role.name().equals(saved)) event.getEntity().setCustomName(Component.literal(role.title));
         }
     }
 
