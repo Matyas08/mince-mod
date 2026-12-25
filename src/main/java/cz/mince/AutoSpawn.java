@@ -53,6 +53,46 @@ public final class AutoSpawn {
         data.setDirty();
     }
 
+    /** Svět často vznikne ještě bez modu (třeba po přeinstalování serveru). Když v něm skoro nikdo nehrál, město se postaví taky. */
+    @SubscribeEvent
+    public static void onStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+        var server = event.getServer();
+        SpawnData data = SpawnData.get(server.overworld());
+        if (data.fresh || data.settled || data.center != null || !Config.AUTO_SPAWN.get() || server instanceof net.minecraft.gametest.framework.GameTestServer) return;
+        if (!barelyPlayed(server)) return;
+        LogUtils.getLogger().info("Ve svete skoro nikdo nehral, mesto se postavi samo");
+        data.fresh = true;
+        data.setDirty();
+    }
+
+    /** Všichni hráči dohromady tu strávili méně než hodinu. Když to nejde zjistit, svět se bere jako rozehraný. */
+    private static boolean barelyPlayed(net.minecraft.server.MinecraftServer server) {
+        var players = files(server, net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR, ".dat");
+        var stats = files(server, net.minecraft.world.level.storage.LevelResource.PLAYER_STATS_DIR, ".json");
+        if (players == null || stats == null || stats.size() < players.size()) return false;
+        long ticks = 0;
+        for (var file : stats) {
+            try (var in = java.nio.file.Files.newBufferedReader(file)) {
+                var all = com.google.gson.JsonParser.parseReader(in).getAsJsonObject().getAsJsonObject("stats");
+                var custom = all == null ? null : all.getAsJsonObject("minecraft:custom");
+                if (custom != null && custom.has("minecraft:play_time")) ticks += custom.get("minecraft:play_time").getAsLong();
+            } catch (java.io.IOException | RuntimeException e) {
+                return false;
+            }
+        }
+        return ticks < 72000;
+    }
+
+    private static List<java.nio.file.Path> files(net.minecraft.server.MinecraftServer server, net.minecraft.world.level.storage.LevelResource where, String end) {
+        var dir = server.getWorldPath(where);
+        if (!java.nio.file.Files.isDirectory(dir)) return List.of();
+        try (var list = java.nio.file.Files.list(dir)) {
+            return list.filter(p -> p.getFileName().toString().endsWith(end)).toList();
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
     @SubscribeEvent
     public static void onStop(ServerStoppedEvent event) {
         reset();
@@ -201,6 +241,7 @@ public final class AutoSpawn {
         release(level);
         reset();
         data.fresh = false;
+        data.settled = true;
         data.setDirty();
     }
 }

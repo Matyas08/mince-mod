@@ -28,6 +28,8 @@ public final class SpawnData extends SavedData {
     int oldRadius;
     /** Úplně nový svět, ve kterém se má město postavit samo. */
     boolean fresh;
+    /** O městě už je rozhodnuto: stojí, zrušilo se, nebo se nenašlo místo. Samo se znovu nestaví. */
+    boolean settled;
 
     public static SpawnData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, "mince_spawn");
@@ -74,6 +76,7 @@ public final class SpawnData extends SavedData {
         data.oldAngle = tag.getFloat("puvodniUhel");
         data.oldRadius = tag.getInt("puvodniRozptyl");
         data.fresh = tag.getBoolean("novySvet");
+        data.settled = tag.getBoolean("rozhodnuto");
         return data;
     }
 
@@ -88,6 +91,7 @@ public final class SpawnData extends SavedData {
         tag.putLong("puvodniSpawn", oldSpawn.asLong());
         tag.putFloat("puvodniUhel", oldAngle);
         tag.putInt("puvodniRozptyl", oldRadius);
+        if (settled) tag.putBoolean("rozhodnuto", true);
         if (fresh) tag.putBoolean("novySvet", true);
         return tag;
     }

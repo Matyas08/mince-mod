@@ -126,6 +126,7 @@ public final class SpawnManager {
         level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(data.oldRadius, level.getServer());
         data.center = null;
         data.market = null;
+        data.settled = true;
         data.shop = null;
         data.setDirty();
         return "mince.spawn.ok.undone";

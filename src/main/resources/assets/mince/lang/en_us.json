@@ -262,7 +262,7 @@
   "mince.picture.bad": "Tenhle soubor nejde načíst jako obrázek",
   "mince.picture.full": "Na serveru už je obrázků moc, další se nevejdou",
   "mince.picture.disk": "Obrázek se na serveru nepodařilo uložit",
-  "mince.spawn.auto_wait": "Svět je úplně nový. Hledám rovné místo a stavím město, chvilku to potrvá a může se to seknout…",
+  "mince.spawn.auto_wait": "Svět je nový. Hledám rovné místo a stavím město, chvilku to potrvá a může se to seknout…",
   "mince.spawn.auto_fail": "V tomhle světě se nenašlo místo pro město. Postavit ho jde příkazem /mince spawn",
   "mince.spawn.auto_done": "Město i náměstí jsou hotové. Vítej!",
   "entity.mince.guard": "Strážce",

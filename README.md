@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-2.0.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.0.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-2.0.1.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.0.1.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -87,7 +87,7 @@ Směna v craftingu: 9 menších za 1 větší a zpět, smaragd na stříbrnou, b
 
 ![Náměstí](docs/market.jpg)
 
-**V úplně novém světě se město postaví samo.** Mod najde rovné místo poblízku a hráči se objeví rovnou ve městě. Trvá to chvíli po prvním spuštění světa. Kdo to nechce, nastaví `spawn.automaticky = false` ještě před vytvořením světa. V rozehraném světě se samo nepostaví nic.
+**V novém světě se město postaví samo**, i když svět vznikl ještě bez modu a hráči v něm dohromady strávili méně než hodinu. Mod najde rovné místo poblízku a hráči se objeví rovnou ve městě. Trvá to chvíli po prvním spuštění světa. Kdo to nechce, nastaví `spawn.automaticky = false` ještě před prvním spuštěním s modem. V rozehraném světě se samo nepostaví nic.
 
 `/mince spawn` postaví město s hradbami (95×95 bloků) se středem tam, kde stojíte. Cestička vede na náměstí o kus dál. Terén se přizpůsobí sám. Celkem se změní plocha asi 140×225 bloků, proto si předtím zazálohujte svět.
 
