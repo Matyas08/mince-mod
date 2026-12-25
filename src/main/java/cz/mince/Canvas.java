@@ -212,6 +212,14 @@ abstract class Canvas {
 
     /** Vznášející se popisek. */
     void label(double x, double y, double z, String key, String color, float scale) {
+        Entity e = text(level, key, color, scale);
+        if (e == null) return;
+        BlockPos p = at((int) Math.floor(x), 0, (int) Math.floor(z));
+        e.moveTo(p.getX() + 0.5, p.getY() + y, p.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(e);
+    }
+
+    static Entity text(ServerLevel level, String key, String color, float scale) {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:text_display");
         tag.putString("text", "{\"translate\":\"" + key + "\",\"color\":\"" + color + "\"}");
@@ -224,11 +232,8 @@ abstract class Canvas {
         transform.put("right_rotation", floats(0, 0, 0, 1));
         tag.put("transformation", transform);
         Entity e = EntityType.loadEntityRecursive(tag, level, n -> n);
-        if (e == null) return;
-        BlockPos p = at((int) Math.floor(x), 0, (int) Math.floor(z));
-        e.moveTo(p.getX() + 0.5, p.getY() + y, p.getZ() + 0.5, 0, 0);
-        e.addTag(Merchants.TAG);
-        level.addFreshEntity(e);
+        if (e != null) e.addTag(Merchants.TAG);
+        return e;
     }
 
     private static ListTag floats(float... values) {

@@ -62,9 +62,9 @@ public final class Merchants {
         FLETCHER("Šíposlav Tětiva", () -> VillagerProfession.FLETCHER, Blocks.FLETCHING_TABLE, Blocks.LIME_WOOL),
         GOLDSMITH("Zlatomil Nugetka", MinceMod.GOLDSMITH, Blocks.GOLD_BLOCK, Blocks.YELLOW_WOOL),
         PETKEEPER("Tlapka Mňoukalová", MinceMod.PETKEEPER, Blocks.AIR, Blocks.PINK_WOOL),
-        WIZARD("Kouzelník Skorokouzlil", MinceMod.WIZARD, MinceMod.WIZARD_HAT, StarterKit::open),
+        WIZARD("Kouzelník Skorokouzlil", MinceMod.WIZARD, MinceMod.WIZARD_HAT, Wizard::talk),
         POSTMASTER("Pan Balíček", MinceMod.POSTMASTER, MinceMod.POSTMAN_CAP, PostOffice::open),
-        CAPTAIN("Kapitán Zasebloudil", MinceMod.CAPTAIN, MinceMod.CAPTAIN_HAT, Quests::claim);
+        CAPTAIN("Kapitán Zasebloudil", MinceMod.CAPTAIN, MinceMod.CAPTAIN_HAT, Captain::open);
 
         public final String title;
         final Supplier<VillagerProfession> profession;
@@ -104,33 +104,41 @@ public final class Merchants {
     }
 
     static void spawnAll(ServerLevel level, List<Place> places) {
-        for (Place place : places) {
-            Role role = place.role;
-            Villager v = EntityType.VILLAGER.create(level);
-            if (v == null) continue;
-            v.moveTo(place.pos.getX() + 0.5, place.pos.getY(), place.pos.getZ() + 0.5, place.yaw, 0);
-            v.setYHeadRot(place.yaw);
-            v.setYBodyRot(place.yaw);
-            v.setVillagerData(new VillagerData(VillagerType.PLAINS, role.profession.get(), VillagerData.MAX_VILLAGER_LEVEL));
-            v.setVillagerXp(VillagerData.getMinXpPerLevel(VillagerData.MAX_VILLAGER_LEVEL));
-            v.setOffers(switch (role) {
-                case GOLDSMITH -> goldOffers(level);
-                case PETKEEPER -> petOffers();
-                case WIZARD, POSTMASTER, CAPTAIN -> new MerchantOffers();
-                default -> offers(v, role.profession.get());
-            });
-            if (role.hat != null) v.setItemSlot(EquipmentSlot.HEAD, new ItemStack(role.hat.get()));
-            v.setCustomName(Component.literal(role.title));
-            v.setCustomNameVisible(true);
-            v.setNoAi(true);
-            v.setInvulnerable(true);
-            v.setSilent(true);
-            v.setPersistenceRequired();
-            v.addTag(TAG);
-            v.getPersistentData().putString(ROLE, role.name());
-            v.getPersistentData().putLong(RESTOCKED, level.getGameTime());
-            level.addFreshEntity(v);
-        }
+        for (Place place : places) spawn(level, place);
+    }
+
+    static void spawn(ServerLevel level, Place place) {
+        Villager v = create(level, place);
+        if (v != null) level.addFreshEntity(v);
+    }
+
+    static Villager create(ServerLevel level, Place place) {
+        Role role = place.role;
+        Villager v = EntityType.VILLAGER.create(level);
+        if (v == null) return null;
+        v.moveTo(place.pos.getX() + 0.5, place.pos.getY(), place.pos.getZ() + 0.5, place.yaw, 0);
+        v.setYHeadRot(place.yaw);
+        v.setYBodyRot(place.yaw);
+        v.setVillagerData(new VillagerData(VillagerType.PLAINS, role.profession.get(), VillagerData.MAX_VILLAGER_LEVEL));
+        v.setVillagerXp(VillagerData.getMinXpPerLevel(VillagerData.MAX_VILLAGER_LEVEL));
+        v.setOffers(switch (role) {
+            case GOLDSMITH -> goldOffers(level);
+            case PETKEEPER -> petOffers();
+            case WIZARD, POSTMASTER, CAPTAIN -> new MerchantOffers();
+            default -> offers(v, role.profession.get());
+        });
+        if (role.hat != null) v.setItemSlot(EquipmentSlot.HEAD, new ItemStack(role.hat.get()));
+        v.setCustomName(Component.literal(role.title));
+        v.setCustomNameVisible(true);
+        v.setNoAi(true);
+        v.setInvulnerable(true);
+        v.setSilent(true);
+        v.setPersistenceRequired();
+        v.addTag(TAG);
+        v.getPersistentData().putString(ROLE, role.name());
+        v.getPersistentData().putLong(RESTOCKED, level.getGameTime());
+        v.getPersistentData().putInt(PRICES, PRICE_VERSION);
+        return v;
     }
 
     /** Postavy z verze 1.5.0 měly anglická jména; po načtení dostanou česká. */
@@ -141,6 +149,7 @@ public final class Merchants {
         for (Role role : Role.values()) {
             if (role.name().equals(saved)) event.getEntity().setCustomName(Component.literal(role.title));
         }
+        if (saved.equals(Role.GOLDSMITH.name())) Nugetka.remember((ServerLevel) event.getLevel(), event.getEntity());
         // Nové ceny jen jednou, jinak by se zboží doplňovalo každým načtením
         if (event.getEntity() instanceof Villager v && v.getPersistentData().getInt(PRICES) < PRICE_VERSION) {
             if (saved.equals(Role.GOLDSMITH.name())) v.setOffers(goldOffers((ServerLevel) event.getLevel()));
@@ -225,6 +234,12 @@ public final class Merchants {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onTalk(PlayerInteractEvent.EntityInteract event) {
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player) || !isMerchant(event.getTarget())) return;
+        if (event.getTarget().getTags().contains(Nugetka.IN_BED)) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            Nugetka.visit(player, event.getTarget());
+            return;
+        }
         if (event.getTarget() instanceof Villager v) Voices.speak(v);
         String role = event.getTarget().getPersistentData().getString(ROLE);
         for (Role r : Role.values()) {

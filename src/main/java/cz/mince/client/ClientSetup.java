@@ -20,6 +20,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(EntityType.WOLF, FluffyDog.Renderer::new);
         event.registerEntityRenderer(EntityType.CAT, FluffyCat.Renderer::new);
         event.registerEntityRenderer(cz.mince.town.TownLife.TOWNSPERSON.get(), TownspersonRenderer::new);
+        event.registerEntityRenderer(cz.mince.town.Guards.GUARD.get(), GuardRenderer::new);
         event.registerEntityRenderer(cz.mince.boss.Bosses.RAIDER.get(), RaiderRenderer::new);
         event.registerEntityRenderer(cz.mince.boss.Bosses.BOULDER.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 3, false));
         event.registerBlockEntityRenderer(Furniture.DISPLAY.get(), DisplayRenderer::new);

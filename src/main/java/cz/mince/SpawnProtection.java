@@ -67,6 +67,14 @@ public final class SpawnProtection {
     /** Kolo, dveře a pracovní stoly fungují dál, zakázané je jen použití předmětu na blok. */
     @SubscribeEvent
     public static void onUseOnBlock(PlayerInteractEvent.RightClickBlock event) {
+        // Vystavenou elytru a totem u Nugetky nevezme ani operátor, jen správce v kreativu
+        if (event.getLevel() instanceof ServerLevel && !event.getEntity().isCreative() && inside(event.getLevel(), event.getPos(), 0)
+                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DisplayBlock) {
+            event.setUseBlock(Event.Result.DENY);
+            event.setUseItem(Event.Result.DENY);
+            tell(event.getEntity());
+            return;
+        }
         if (!denied(event.getEntity(), event.getPos(), Config.PROTECTION.get() + 1)) return;
         if (!event.getItemStack().isEmpty()) event.setUseItem(Event.Result.DENY);
         // Výzdoba by se jinak dala rozebrat holýma rukama

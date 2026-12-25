@@ -102,6 +102,42 @@ public final class Config {
             .comment("Nejvetsi vzdalenost vypravy od spawnu v blocich.")
             .defineInRange("vyprava.maxVzdalenost", 1100, 200, 30000);
 
+    public static final ForgeConfigSpec.IntValue RESCUE_PRICE = BUILDER
+            .comment("Kouzelnik: cena za zachranu veci po smrti v bronzovych mincich (405 = 5 zlatych).")
+            .defineInRange("kouzelnik.zachrana", 405, 0, 100000);
+
+    public static final ForgeConfigSpec.IntValue ENCHANT_PRICE = BUILDER
+            .comment("Kouzelnik: cena za ocarovani v bronzovych mincich (162 = 2 zlate).")
+            .defineInRange("kouzelnik.ocarovani", 162, 0, 100000);
+
+    public static final ForgeConfigSpec.DoubleValue ENCHANT_RISK = BUILDER
+            .comment("Kouzelnik: sance, ze se ocarovani nepovede a vec se znici (0.25 = 25 %).")
+            .defineInRange("kouzelnik.riziko", 0.25, 0.0, 1.0);
+
+    public static final ForgeConfigSpec.IntValue POTION_PRICE = BUILDER
+            .comment("Kouzelnik: cena jednoho lektvaru v bronzovych mincich (90 = 10 stribrnych).")
+            .defineInRange("kouzelnik.lektvar", 90, 0, 100000);
+
+    public static final ForgeConfigSpec.IntValue TEMPLE_PRICE = BUILDER
+            .comment("Vstup do chramu voidu v bronzovych mincich (9 = 1 stribrna, 0 = zdarma).")
+            .defineInRange("chram.vstup", 9, 0, 100000);
+
+    public static final ForgeConfigSpec.IntValue TEMPLE_MINUTES = BUILDER
+            .comment("Na kolik minut vstup do chramu plati.")
+            .defineInRange("chram.minut", 15, 1, 1440);
+
+    public static final ForgeConfigSpec.DoubleValue SICKNESS = BUILDER
+            .comment("Jak casto je Zlatomil Nugetka nemocny (0.4 = 40 % hernich dnu, 0 = nikdy).")
+            .defineInRange("nugetka.nemoc", 0.4, 0.0, 1.0);
+
+    public static final ForgeConfigSpec.IntValue GUARDS = BUILDER
+            .comment("Kolik strazcu hlida jednu vesnici (0 = zadni).")
+            .defineInRange("straze.vesnice", 4, 0, 12);
+
+    public static final ForgeConfigSpec.IntValue PATROLS = BUILDER
+            .comment("Prumerne po kolika minutach nekde poblizku hracu projde hlidka strazcu (0 = nikdy).")
+            .defineInRange("straze.hlidky", 20, 0, 1440);
+
     public static final ForgeConfigSpec.IntValue PICTURES = BUILDER
             .comment("Kolik ruznych obrazku smi byt ulozenych na serveru (jeden ma nejvys 1,5 MB). 0 = nove obrazky vkladat nejde.")
             .defineInRange("obrazy.nejvic", 500, 0, 100000);

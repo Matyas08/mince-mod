@@ -18,6 +18,11 @@ public final class SpawnData extends SavedData {
     int radius = 25;
     /** Střed náměstí; spawny z verzí před 1.5 ho nemají. */
     @Nullable BlockPos market;
+    /** Kde stojí Zlatomil Nugetka, když je zdravý. */
+    @Nullable BlockPos shop;
+    float shopYaw;
+    /** Velikost kola štěstí: 2 = menší z verze 2.0, jinak původní. */
+    int wheel;
     BlockPos oldSpawn = BlockPos.ZERO;
     float oldAngle;
     int oldRadius;
@@ -62,6 +67,9 @@ public final class SpawnData extends SavedData {
         if (tag.contains("stred")) data.center = BlockPos.of(tag.getLong("stred"));
         if (tag.contains("polomer")) data.radius = tag.getInt("polomer");
         if (tag.contains("namesti")) data.market = BlockPos.of(tag.getLong("namesti"));
+        if (tag.contains("nugetka")) data.shop = BlockPos.of(tag.getLong("nugetka"));
+        data.shopYaw = tag.getFloat("nugetkaUhel");
+        data.wheel = tag.getInt("kolo");
         data.oldSpawn = BlockPos.of(tag.getLong("puvodniSpawn"));
         data.oldAngle = tag.getFloat("puvodniUhel");
         data.oldRadius = tag.getInt("puvodniRozptyl");
@@ -74,6 +82,9 @@ public final class SpawnData extends SavedData {
         if (center != null) tag.putLong("stred", center.asLong());
         tag.putInt("polomer", radius);
         if (market != null) tag.putLong("namesti", market.asLong());
+        if (shop != null) tag.putLong("nugetka", shop.asLong());
+        tag.putFloat("nugetkaUhel", shopYaw);
+        tag.putInt("kolo", wheel);
         tag.putLong("puvodniSpawn", oldSpawn.asLong());
         tag.putFloat("puvodniUhel", oldAngle);
         tag.putInt("puvodniRozptyl", oldRadius);

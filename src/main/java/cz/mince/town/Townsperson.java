@@ -54,6 +54,7 @@ public final class Townsperson extends PathfinderMob {
         super(type, level);
         setInvulnerable(true);
         setPersistenceRequired();
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation g) g.setCanOpenDoors(true);
     }
 
     public static AttributeSupplier.Builder attributes() {
@@ -104,9 +105,11 @@ public final class Townsperson extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         goalSelector.addGoal(1, new AttentionGoal());
         goalSelector.addGoal(2, new MeetGoal());
         goalSelector.addGoal(3, new TravelGoal());
+        goalSelector.addGoal(3, new VisitGoal());
         goalSelector.addGoal(4, new Wander());
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 7));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -265,6 +268,80 @@ public final class Townsperson extends PathfinderMob {
             other.attend(Townsperson.this, time);
             act(TALK, time / 2);
             other.act(random.nextInt(3) == 0 ? LAUGH : NONE, time / 2);
+        }
+    }
+
+    /** Občas zajde do některého domu, chvíli tam pobude a zase vyjde. Vyrušení rozhovorem návštěvu jen přeruší. */
+    private final class VisitGoal extends Goal {
+        private static final int TO_DOOR = 1, ENTER = 2, INSIDE = 3, LEAVE = 4;
+        private int phase, time, stay;
+        private BlockPos outside, inside;
+
+        VisitGoal() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (traveller) return false;
+            if (phase > 0) return true;
+            if (random.nextInt(reducedTickDelay(700)) != 0) return false;
+            SpawnData data = SpawnData.get((net.minecraft.server.level.ServerLevel) level());
+            TownLife.House house = data.center() == null || !data.center().equals(getRestrictCenter()) ? null : TownLife.house(data, blockPosition(), random);
+            if (house == null) return false;
+            outside = house.outside();
+            inside = house.inside();
+            next(TO_DOOR);
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return phase > 0;
+        }
+
+        private void next(int to) {
+            phase = to;
+            time = 0;
+        }
+
+        private boolean reached(BlockPos to) {
+            Vec3 target = Vec3.atBottomCenterOf(to);
+            if (position().distanceToSqr(target) < 1) return true;
+            if (getNavigation().isDone() || time % 20 == 1) getNavigation().moveTo(getNavigation().createPath(to, 0), 1);
+            return false;
+        }
+
+        @Override
+        public void tick() {
+            if (++time > 400 && phase != INSIDE) { // cesta se nepovedla
+                phase = 0;
+                return;
+            }
+            switch (phase) {
+                case TO_DOOR -> {
+                    if (reached(outside)) next(ENTER);
+                }
+                case ENTER -> {
+                    if (reached(inside)) {
+                        stay = 200 + random.nextInt(400);
+                        getNavigation().stop();
+                        next(INSIDE);
+                    }
+                }
+                case INSIDE -> {
+                    if (time > stay) next(LEAVE);
+                }
+                case LEAVE -> {
+                    if (reached(outside)) phase = 0;
+                }
+                default -> phase = 0;
+            }
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
         }
     }
 

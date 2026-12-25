@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.9.3.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.9.3.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-2.0.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.0.0.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -30,8 +30,17 @@ Jednou za čas (po 2 hodinách hraní) se 400 až 1100 bloků od spawnu objeví 
 
 ## Obyvatelé města
 
-Po městě a náměstí se prochází 28 obyvatel: chodí po cestách, potkávají se, povídají si a mávají hráčům. Na kliknutí něco řeknou.
+Po městě a náměstí se prochází 28 obyvatel: chodí po cestách, potkávají se, povídají si a mávají hráčům. Na kliknutí něco řeknou. Občas zajdou do některého domu, chvíli tam pobudou a zase vyjdou.
 **Spawn není potřeba stavět znovu**, do hotového města se nastěhují sami, jakmile je někdo poblízku. Počet jde změnit v nastavení (`mesto.obyvatele`, 0 = nikdo).
+
+## Strážci vesnic
+
+Každou vesnici hlídají 4 strážci: šermíři se štítem a lučištníci. Brání vesničany před monstry a nájezdníky, hráčům nic neudělají a hráči jim taky ne.
+
+- Přijdou sami i do vesnic, které už ve světě stojí. Stačí se přiblížit ke zvonu ve vesnici, kde žijí aspoň 2 vesničané.
+- Za padlého strážce přijde nový asi za 10 minut.
+- Krajinou občas projde hlídka 2 až 3 strážců, průměrně jednou za 20 minut.
+- Nastavení: `straze.vesnice` (kolik jich hlídá vesnici) a `straze.hlidky` (po kolika minutách chodí hlídka), 0 je vypne.
 
 ## Příkazy
 
@@ -72,6 +81,8 @@ Směna v craftingu: 9 menších za 1 větší a zpět, smaragd na stříbrnou, b
 | trojzubec | 40 |
 | elytra | 64 |
 
+**Zlatomil Nugetka je docela často nemocný.** Asi 2 herní dny z 5 (jeden má 20 minut) má zavřeno a leží doma v posteli, v domku na severovýchodě města. Jak často, jde změnit v nastavení (`nugetka.nemoc`, 0 = nikdy). Elytru a totem vystavené v jeho obchodě si nikdo nevezme, ani operátor; jde to jen v kreativu.
+
 ## Město a náměstí
 
 ![Náměstí](docs/market.jpg)
@@ -84,12 +95,26 @@ Směna v craftingu: 9 menších za 1 větší a zpět, smaragd na stříbrnou, b
 
 Ve městě, na cestě, na náměstí a 15 bloků kolem nich můžou stavět a bourat jen operátoři. Neobjevují se tam monstra, nic tam nevybuchne a hráči se nemohou zraňovat.
 
-- **Kolo štěstí**: jedno zatočení zdarma každé 3 hodiny. Kdo vyhrál a co, se napíše všem do chatu.
-- **Věž kouzelníka**: každý hráč jednou dostane základní výbavu a k ní jednu náhodnou věc: diamantový meč, křesadlo, sedlo, luk s 5 šípy, nebo dalekohled.
+- **Kolo štěstí**: jedno zatočení zdarma každé 3 hodiny. Od verze 2.0 je menší, v hotovém městě se vymění samo. Kdo vyhrál a co, se napíše všem do chatu.
+- **Věž kouzelníka**: každý hráč jednou dostane základní výbavu a k ní jednu náhodnou věc: diamantový meč, křesadlo, sedlo, luk s 5 šípy, nebo dalekohled. Potom nabízí své služby, viz níže.
 - **Pošta**: balík jde poslat každému, kdo už na serveru byl, i když zrovna nehraje. Poštovné jsou 3 bronzové mince.
-- **Chatka s poklady**: Kapitán Zasebloudil vydává mapy k pokladu.
+- **Chatka s poklady**: Kapitán Zasebloudil vydává mapy k pokladu a prozradí tajemství utopené lodi, viz níže.
 - **Chrám voidu**: tři stroje, viz níže.
 - **Náměstí**: všichni obchodníci, obchod pro mazlíčky a Zlatomil Nugetka, který prodává vzácnosti za zlaté mince.
+
+### Služby kouzelníka
+
+| Služba | Cena | Co udělá |
+|---|---|---|
+| Záchrana věcí | 5 zlatých | po smrti přičaruje všechno, co po vás zůstalo ležet, i co shořelo, zmizelo nebo spadlo do voidu. Co už někdo sebral, nevrátí. Když nic nenajde, nic neplatíte |
+| Očarování | 2 zlaté | náhodně očaruje věc v ruce, ale s šancí 25 % ji zničí |
+| Lektvar | 10 stříbrných | na výběr z devíti |
+
+Zachránit věci jde zaplatit i mincemi, které jsou mezi nimi. Když nestačí, kouzelník věci schová, dokud nepřinesete zbytek. Ceny i riziko jde změnit v nastavení (`kouzelnik.*`).
+
+### Tajemství utopené lodi
+
+Kapitán Zasebloudil chce trojici věcí, které se nehledají snadno, třeba 12 inkoustových váčků, 6 svítících a kompas. Pokaždé chce něco jiného. Za ně dá tajný zápisník: kde leží vrak, jak je hluboko a kde u něj má zakopanou vlastní truhlu se vzácnostmi. Jednou za den.
 
 ## Denní úkoly
 
@@ -126,6 +151,8 @@ Obraz se vyrobí z 1 vlny uprostřed, 4 klacků po stranách a 4 prken v rozích
 ## Chrám voidu
 
 ![Chrám](docs/temple.jpg)
+
+Vstup stojí 1 stříbrnou minci a platí 15 minut. Kolik zbývá, ukazuje lišta nahoře. Potom void hráče vyhodí ven a platí se znovu. Změnit to jde v nastavení (`chram.vstup`, 0 = zdarma, `chram.minut`). Kdo je v kreativu, neplatí.
 
 Surovinu hoďte dovnitř (klávesa Q).
 

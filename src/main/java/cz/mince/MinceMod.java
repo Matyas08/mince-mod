@@ -91,6 +91,7 @@ public final class MinceMod {
                 output.accept(WIZARD_HAT.get());
                 output.accept(CAPTAIN_HAT.get());
                 output.accept(POSTMAN_CAP.get());
+                output.accept(cz.mince.town.Guards.EGG.get());
                 cz.mince.boss.Bosses.weapons().forEach(w -> output.accept(w.get()));
             }).build());
 
@@ -102,6 +103,7 @@ public final class MinceMod {
         Voices.register(context.getModEventBus());
         cz.mince.boss.Bosses.register(context.getModEventBus());
         cz.mince.town.TownLife.register(context.getModEventBus());
+        cz.mince.town.Guards.register(context.getModEventBus());
         cz.mince.furniture.Furniture.register(context.getModEventBus());
         MinecraftForge.EVENT_BUS.register(TradeEvents.class);
         MinecraftForge.EVENT_BUS.register(WheelSpins.class);
@@ -111,6 +113,10 @@ public final class MinceMod {
         MinecraftForge.EVENT_BUS.register(HomeProtection.class);
         MinecraftForge.EVENT_BUS.register(Voices.class);
         MinecraftForge.EVENT_BUS.register(cz.mince.town.TownLife.class);
+        MinecraftForge.EVENT_BUS.register(cz.mince.town.Guards.class);
+        MinecraftForge.EVENT_BUS.register(Wizard.class);
+        MinecraftForge.EVENT_BUS.register(Temple.class);
+        MinecraftForge.EVENT_BUS.register(Nugetka.class);
         MinecraftForge.EVENT_BUS.register(Expeditions.class);
         MinecraftForge.EVENT_BUS.register(cz.mince.boss.Bosses.class);
         MinecraftForge.EVENT_BUS.register(Quests.class);

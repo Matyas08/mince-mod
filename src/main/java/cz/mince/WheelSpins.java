@@ -124,6 +124,7 @@ public final class WheelSpins {
 
     @SubscribeEvent
     public static void onTick(TickEvent.ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 100 == 0) upgrade(event.getServer().overworld());
         if (SPINS.isEmpty()) return;
         MinecraftServer server = event.getServer();
         for (Iterator<Map.Entry<UUID, Spin>> it = SPINS.entrySet().iterator(); it.hasNext(); ) {
@@ -143,6 +144,17 @@ public final class WheelSpins {
                 finish(player, spin);
             }
         }
+    }
+
+    /** Města z dřívějších verzí dostanou menší kolo samy, jakmile je někdo poblízku a nikdo netočí. */
+    private static void upgrade(ServerLevel level) {
+        SpawnData data = SpawnData.get(level);
+        BlockPos c = data.center;
+        if (c == null || data.wheel >= SpawnBuilder.WHEEL_VERSION || !SPINS.isEmpty()) return;
+        if (!level.isPositionEntityTicking(c) || !level.hasChunksAt(c.offset(-12, 0, -12), c.offset(12, 0, 12))) return;
+        if (data.radius == SpawnBuilder.RADIUS && SpawnBuilder.oldWheel(level, c)) new SpawnBuilder(level, c, net.minecraft.core.Direction.SOUTH).replaceWheel();
+        data.wheel = SpawnBuilder.WHEEL_VERSION;
+        data.setDirty();
     }
 
     /** Posune světlo; na konci zpomaluje a zastaví přesně na vylosovaném políčku. */

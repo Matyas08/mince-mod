@@ -73,7 +73,7 @@ public final class Voices {
     /** Každý vesničan má svůj stálý hlas; lidé z města ho mají podle toho, jestli je to muž, nebo žena. */
     private static String voice(Mob v) {
         int n = Math.floorMod(v.getUUID().hashCode() / 30, 6);
-        boolean woman = v instanceof Townsperson t ? t.isWoman() : n >= 3;
+        boolean woman = v instanceof Townsperson t ? t.isWoman() : !(v instanceof cz.mince.town.Guard) && n >= 3;
         return (woman ? WOMEN : MEN).get(n % 3);
     }
 
@@ -99,7 +99,7 @@ public final class Voices {
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (HEARD.containsKey(player.getUUID()) || player.getRandom().nextInt(3) != 0) continue;
             List<Mob> near = player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(9),
-                    v -> (v instanceof Townsperson || v instanceof Villager villager && !v.isSleeping() && !villager.isTrading()) && quiet(v));
+                    v -> (v instanceof Townsperson || v instanceof cz.mince.town.Guard g && g.getTarget() == null || v instanceof Villager villager && !v.isSleeping() && !villager.isTrading()) && quiet(v));
             if (!near.isEmpty()) speak(near.get(player.getRandom().nextInt(near.size())));
         }
     }

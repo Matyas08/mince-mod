@@ -65,6 +65,8 @@ public final class SpawnManager {
         data.center = center.immutable();
         data.radius = SpawnBuilder.RADIUS;
         data.market = terrain.market;
+        data.shop = null;
+        data.wheel = SpawnBuilder.WHEEL_VERSION;
         data.oldSpawn = level.getSharedSpawnPos();
         data.oldAngle = level.getSharedSpawnAngle();
         data.oldRadius = level.getGameRules().getInt(GameRules.RULE_SPAWN_RADIUS);
@@ -124,6 +126,7 @@ public final class SpawnManager {
         level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(data.oldRadius, level.getServer());
         data.center = null;
         data.market = null;
+        data.shop = null;
         data.setDirty();
         return "mince.spawn.ok.undone";
     }

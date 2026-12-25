@@ -53,10 +53,11 @@ final class SpawnBuilder extends Canvas {
     private static final int WALL = 45;
 
     // velké kolo: střed kotouče a 16 lamp po obvodu, po směru hodin odshora
-    private static final int WHEEL_Y = 11;
-    private static final int[][] LAMPS = {{0, 6}, {2, 6}, {4, 4}, {6, 2}, {6, 0}, {6, -2}, {4, -4}, {2, -6}, {0, -6}, {-2, -6}, {-4, -4}, {-6, -2}, {-6, 0}, {-6, 2}, {-4, 4}, {-2, 6}};
+    private static final int WHEEL_Y = 10;
+    static final int WHEEL_VERSION = 2;
+    private static final int[][] LAMPS = {{0, 5}, {2, 5}, {4, 4}, {5, 2}, {5, 0}, {5, -2}, {4, -4}, {2, -5}, {0, -5}, {-2, -5}, {-4, -4}, {-5, -2}, {-5, 0}, {-5, 2}, {-4, 4}, {-2, 5}};
     // chrám voidu
-    private static final int TEMPLE_Z = -26;
+    static final int TEMPLE_Z = -26;
 
     /** Kudy se jde na náměstí; na té straně je u brány cedule. */
     private final Direction exit;
@@ -78,9 +79,9 @@ final class SpawnBuilder extends Canvas {
     static List<BlockPos> wheelWires(BlockPos center) {
         List<BlockPos> wires = new ArrayList<>();
         for (int s : new int[]{-1, 1}) {
-            for (int x = 1; x <= 7; x++) wires.add(center.offset(s * x, 2, 3));
-            for (int z = 2; z >= -4; z--) wires.add(center.offset(s * 7, 2, z));
-            for (int x = 6; x >= 1; x--) if (x != 4) wires.add(center.offset(s * x, 2, -4));
+            for (int x = 1; x <= 6; x++) wires.add(center.offset(s * x, 2, 3));
+            for (int z = 2; z >= -4; z--) wires.add(center.offset(s * 6, 2, z));
+            for (int x = 5; x >= 1; x--) if (x != 4) wires.add(center.offset(s * x, 2, -4));
         }
         wires.add(center.offset(0, 2, 3));
         return wires;
@@ -236,44 +237,57 @@ final class SpawnBuilder extends Canvas {
 
     // --- velké kolo štěstí ---
 
+    /** Stojí tu ještě původní větší kolo? */
+    static boolean oldWheel(ServerLevel level, BlockPos center) {
+        return level.getBlockState(center.offset(0, 11, 0)).is(Blocks.GOLD_BLOCK) && level.getBlockState(center.offset(0, 17, 0)).is(Blocks.REDSTONE_LAMP)
+                && level.getBlockState(center.offset(6, 11, 0)).is(Blocks.REDSTONE_LAMP);
+    }
+
+    /** Nahradí v hotovém městě původní velké kolo menším. */
+    void replaceWheel() {
+        for (int x = -9; x <= 9; x++) for (int z = -5; z <= 5; z++) for (int y = 20; y >= 1; y--) set(x, y, z, Blocks.AIR);
+        wheel();
+        connect(-10, 10, -6, 6, 1, 20);
+    }
+
     private void wheel() {
         // podstavec se schody dopředu
-        for (int x = -9; x <= 9; x++) {
+        for (int x = -8; x <= 8; x++) {
             for (int z = -5; z <= 4; z++) {
-                boolean edge = Math.abs(x) == 9 || z == -5 || z == 4;
+                boolean edge = Math.abs(x) == 8 || z == -5 || z == 4;
                 set(x, 1, z, edge ? Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.POLISHED_DEEPSLATE);
             }
             set(x, 1, 5, stairs(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM));
         }
         // kotouč
-        for (int x = -8; x <= 8; x++) {
-            for (int y = -8; y <= 8; y++) {
+        for (int x = -7; x <= 7; x++) {
+            for (int y = -7; y <= 7; y++) {
                 double d = Math.sqrt(x * x + y * y);
-                if (d <= 6.7) {
+                if (d <= 5.7) {
                     int segment = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(x, y)) / 22.5), 16);
                     set(x, WHEEL_Y + y, 0, d < 1.5 ? Blocks.GOLD_BLOCK : Prize.SEGMENTS.get(segment).color);
-                } else if (d <= 7.7) {
+                } else if (d <= 6.7) {
                     set(x, WHEEL_Y + y, 0, (x + y & 1) == 0 ? Blocks.GILDED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE);
                 }
-                if (d <= 7.7 && (d > 6.2 || x == 0 || y == 0)) set(x, WHEEL_Y + y, -1, Blocks.DARK_OAK_PLANKS);
+                if (d <= 6.7 && (d > 5.2 || x == 0 || y == 0)) set(x, WHEEL_Y + y, -1, Blocks.DARK_OAK_PLANKS);
             }
         }
         for (int[] l : LAMPS) set(l[0], WHEEL_Y + l[1], 0, Blocks.REDSTONE_LAMP);
         set(0, WHEEL_Y, 1, Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
-        set(0, WHEEL_Y + 8, 0, Blocks.GOLD_BLOCK);
-        set(0, WHEEL_Y + 9, 0, Blocks.LANTERN);
+        set(0, WHEEL_Y + 7, 0, Blocks.GOLD_BLOCK);
+        set(0, WHEEL_Y + 8, 0, Blocks.LANTERN);
         // nosné sloupy a hřídel vzadu
         for (int s : new int[]{-1, 1}) {
             for (int y = 2; y <= WHEEL_Y + 3; y++) {
-                set(s * 9, y, 0, y % 4 == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS);
-                set(s * 9, y, -1, Blocks.POLISHED_BLACKSTONE_BRICKS);
+                set(s * 8, y, 0, y % 4 == 0 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS);
+                set(s * 8, y, -1, Blocks.POLISHED_BLACKSTONE_BRICKS);
             }
-            set(s * 9, WHEEL_Y + 4, 0, Blocks.POLISHED_BLACKSTONE_WALL);
-            set(s * 9, WHEEL_Y + 5, 0, Blocks.LANTERN);
-            for (int x = 1; x <= 9; x++) set(s * x, WHEEL_Y, -2, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-            for (int y = 2; y < WHEEL_Y; y++) set(s * 9, y, -2, y % 3 == 0 ? Blocks.CHAIN : Blocks.POLISHED_BLACKSTONE_WALL);
-            set(s * 8, 2, 4, Blocks.POLISHED_BLACKSTONE_WALL);
-            set(s * 8, 3, 4, Blocks.SOUL_LANTERN);
+            set(s * 8, WHEEL_Y + 4, 0, Blocks.POLISHED_BLACKSTONE_WALL);
+            set(s * 8, WHEEL_Y + 5, 0, Blocks.LANTERN);
+            for (int x = 1; x <= 8; x++) set(s * x, WHEEL_Y, -2, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+            for (int y = 2; y < WHEEL_Y; y++) set(s * 8, y, -2, y % 3 == 0 ? Blocks.CHAIN : Blocks.POLISHED_BLACKSTONE_WALL);
+            set(s * 7, 2, 4, Blocks.POLISHED_BLACKSTONE_WALL);
+            set(s * 7, 3, 4, Blocks.SOUL_LANTERN);
         }
         set(0, WHEEL_Y, -2, Blocks.GOLD_BLOCK);
         // strojovna: písty, komparátory a opakovače okolo motoru

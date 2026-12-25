@@ -30,7 +30,27 @@ public final class TownLife {
     private static final int NEAR = 80, FAR = 120;
     private static final List<Townsperson> TOWN = new ArrayList<>(), MARKET = new ArrayList<>();
 
+    /** Domy ve městě od středu: x, z a kam vedou dveře (1 = na jih, -1 = na sever). */
+    private static final int[][] HOUSES = {{-20, -25, 1}, {20, -25, 1}, {-34, -25, 1}, {34, -25, 1}, {-20, 26, -1}, {-34, 27, -1}, {20, 27, -1}, {34, 26, -1}};
+    /** Volná místa hned za dveřmi, která jsou prázdná v každém domě. */
+    private static final int[][] SPOTS = {{0, 1}, {1, 2}, {-1, 2}, {1, 1}};
+
+    record House(BlockPos outside, BlockPos inside) {}
+
     private TownLife() {}
+
+    /** Náhodný dům poblízku. Města z verzí před 1.9 mají domy jinde. */
+    static House house(SpawnData data, BlockPos from, RandomSource random) {
+        if (data.radius() != 47) return null;
+        List<House> near = new ArrayList<>();
+        for (int[] h : HOUSES) {
+            int[] spot = SPOTS[random.nextInt(SPOTS.length)];
+            BlockPos middle = data.center().offset(h[0], 1, h[1]);
+            House house = new House(middle.offset(0, 0, 7 * h[2]), middle.offset(spot[0] * h[2], 0, spot[1] * h[2]));
+            if (house.outside.closerThan(from, 30)) near.add(house);
+        }
+        return near.isEmpty() ? null : near.get(random.nextInt(near.size()));
+    }
 
     public static void register(IEventBus bus) {
         TYPES.register(bus);
