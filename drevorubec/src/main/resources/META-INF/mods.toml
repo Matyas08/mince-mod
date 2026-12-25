@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[52,)"
+license="MIT"
+
+[[mods]]
+modId="drevorubec"
+version="1.0.0"
+displayName="Dřevorubec"
+# Mod stačí na serveru, hráči ho mít nemusí
+displayTest="IGNORE_SERVER_VERSION"
+description='''Když držíš shift a kácíš sekerou, spadne celý strom.'''
+
+[[dependencies.drevorubec]]
+    modId="forge"
+    mandatory=true
+    versionRange="[52,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.drevorubec]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
