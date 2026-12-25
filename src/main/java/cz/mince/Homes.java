@@ -39,7 +39,7 @@ import java.util.function.Predicate;
 /**
  * Domov: nastavení je zdarma, teleport stojí zlatou minci a je omezený na den.
  * Každý má jeden domov a na pozemku kolem něj smí něco dělat jen on a jeho kamarádi.
- * Vylepšení: 2. úroveň zkrátí čekání a po příchodu léčí, 3. úroveň zdvojnásobí pozemek.
+ * Vylepšení: 2. úroveň zkrátí čekání a po příchodu léčí, 3. úroveň zvětší pozemek o polovinu.
  */
 public final class Homes {
     public static final int[] UPGRADE_GOLD = {0, 3, 6}; // cena za 2. a 3. úroveň
@@ -100,7 +100,7 @@ public final class Homes {
     }
 
     private static int radius(int level) {
-        return Config.HOME_RADIUS.get() * (level >= 3 ? 2 : 1);
+        return Config.HOME_RADIUS.get() * (level >= 3 ? 3 : 2) / 2;
     }
 
     /** Vyhradí pozemek kolem uloženého domova; vrátí klíč důvodu, proč to nejde, nebo null. */
@@ -200,9 +200,10 @@ public final class Homes {
     }
 
     private static boolean info(ServerPlayer player) {
+        HomeData.Claim claim = HomeData.get(player.server).of(player.getUUID());
         int level = level(player);
         say(player, true, "info", level, left(player), Config.HOME_DAILY.get(),
-                HomeData.get(player.server).of(player.getUUID()) == null ? 0 : radius(level));
+                claim == null ? 0 : claim.radius());
         if (level < 3) player.sendSystemMessage(Component.translatable("mince.home.next." + (level + 1), UPGRADE_GOLD[level]).withStyle(ChatFormatting.GRAY));
         return true;
     }

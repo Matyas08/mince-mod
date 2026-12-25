@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.6.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.6.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.6.1.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.6.1.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -67,12 +67,12 @@ Každý den tři nové. Za dva lehké jsou po 2 stříbrných mincích. Za třet
 
 Teleport začne po 5 sekundách bez pohybu a zranění. Mazlíčci se přenesou s vámi. Zlatá mince se strhne, jen když se teleport povede.
 
-Každý má jeden domov. Do 16 bloků na každou stranu od něj (od podloží po oblohu) smí stavět, bourat, otevírat truhly a dveře nebo ubližovat zvířatům jen majitel a kamarádi, které si přidá. Neškodí tam ani výbuchy. Domov nejde nastavit moc blízko města ani cizího domova. Správce serveru může zasáhnout v kreativním režimu.
+Každý má jeden domov. Na pozemku 101×101 bloků kolem něj (50 na každou stranu, od podloží po oblohu) smí stavět, bourat, otevírat truhly a dveře nebo ubližovat zvířatům jen majitel a kamarádi, které si přidá. Neškodí tam ani výbuchy. Domov nejde nastavit moc blízko města ani cizího domova. Správce serveru může zasáhnout v kreativním režimu.
 
 | Vylepšení | Cena | Co umí |
 |---|---|---|
 | Úroveň 2 | 3 zlaté mince | čekání jen 2 sekundy, po příchodu léčí |
-| Úroveň 3 | 6 zlatých mincí | chráněný pozemek je dvakrát širší (32 bloků na každou stranu) |
+| Úroveň 3 | 6 zlatých mincí | větší chráněný pozemek: 151×151 bloků (75 na každou stranu) |
 
 ## Mluvící vesničané
 

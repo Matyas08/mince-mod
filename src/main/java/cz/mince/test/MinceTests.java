@@ -427,7 +427,7 @@ public final class MinceTests {
             h.assertTrue(p.position().distanceTo(home) < 0.1, "hrac neni doma");
             h.assertTrue(cz.mince.Wallet.balance(p) == 12 * 81 && cz.mince.Homes.left(p) == 1, "spatne zaplaceno");
             h.assertTrue(cz.mince.Homes.upgrade(p) && cz.mince.Homes.upgrade(p) && !cz.mince.Homes.upgrade(p), "vylepseni");
-            h.assertTrue(cz.mince.Wallet.balance(p) == 3 * 81 && cz.mince.HomeData.get(p.getServer()).of(p.getUUID()).radius() == 32, "cena vylepseni nebo pozemek");
+            h.assertTrue(cz.mince.Wallet.balance(p) == 3 * 81 && cz.mince.HomeData.get(p.getServer()).of(p.getUUID()).radius() == 75, "cena vylepseni nebo pozemek");
             p.moveTo(home.add(0, 0, 40));
             cz.mince.Homes.go(p);
         });
@@ -465,10 +465,21 @@ public final class MinceTests {
         h.setBlock(chest, net.minecraft.world.level.block.Blocks.CHEST);
         var at = h.absolutePos(chest);
         h.assertTrue(canBreak(other, at) && canUse(other, at), "chranene i bez domova");
+        // menší pozemek z verze 1.6.0 se po připojení zvětší
         h.assertTrue(cz.mince.Homes.set(p), "domov");
+        try {
+            var put = cz.mince.HomeData.class.getDeclaredMethod("put", java.util.UUID.class, cz.mince.HomeData.Claim.class);
+            put.setAccessible(true);
+            var old = data.of(p.getUUID());
+            put.invoke(data, p.getUUID(), new cz.mince.HomeData.Claim(old.owner(), old.dim(), old.center(), 16));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        cz.mince.Homes.onLogin(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
+        h.assertTrue(data.of(p.getUUID()).radius() == 50, "stary pozemek se nezvetsil");
         h.assertTrue(canBreak(p, at) && canUse(p, at), "majitel nemuze doma nic");
         h.assertFalse(canBreak(other, at) || canUse(other, at), "cizi hrac muze doma vsechno");
-        int r = 16;
+        int r = 50;
         h.assertTrue(!canBreak(other, p.blockPosition().offset(r, 5, -r)) && canBreak(other, p.blockPosition().offset(r + 1, 0, 0)), "spatna hranice pozemku");
         h.assertFalse(cz.mince.Homes.set(other), "domov v cizim domove");
         // zvíře chráněné je, monstrum ne

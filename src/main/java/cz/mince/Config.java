@@ -51,8 +51,8 @@ public final class Config {
             .defineInRange("home.perDay", 2, 0, 1000);
 
     public static final ForgeConfigSpec.IntValue HOME_RADIUS = BUILDER
-            .comment("Kolik bloku na kazdou stranu od domova smi menit jen majitel a jeho kamaradi (3. uroven domova ma dvojnasobek).")
-            .defineInRange("home.radius", 16, 0, 200);
+            .comment("Kolik bloku na kazdou stranu od domova smi menit jen majitel a jeho kamaradi (50 = pozemek 101x101; 3. uroven domova ma o polovinu vic).")
+            .defineInRange("home.velikost", 50, 0, 200);
 
     public static final ForgeConfigSpec.IntValue RARE_MULTIPLIER = BUILDER
             .comment("Kolikrat drazsi nez drive jsou u vesnicanu vzacne veci (diamantove vybaveni, ocarovane knihy, ...). Plati se zlatymi mincemi.")
