@@ -79,7 +79,7 @@ public final class SpawnManager {
         terrain.path();
         Merchants.spawnAll(level, town.people);
         Merchants.spawnAll(level, market.people);
-        level.setDefaultSpawnPos(center.offset(0, 1, 11), 180);
+        level.setDefaultSpawnPos(center.offset(0, 1, 13), 180);
         level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
         return "mince.spawn.ok.built";
     }

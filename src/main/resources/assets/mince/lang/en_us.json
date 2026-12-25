@@ -251,5 +251,18 @@
   "mince.trip.reward": "Odměna: 2 zlaté a 5 stříbrných mincí",
   "mince.trip.weapon": " a %s!",
   "mince.trip.locked": "Truhla je zamčená. Nejdřív poraz bosse!",
-  "mince.trip.protected": "Tady se nestaví ani nebourá, místo po výpravě zmizí."
+  "mince.trip.protected": "Tady se nestaví ani nebourá, místo po výpravě zmizí.",
+  "block.mince.picture": "Obraz na vlastní fotku",
+  "mince.picture.choose": "Vybrat fotku z počítače…",
+  "mince.picture.hint": "Vyber fotku, nebo ji sem přetáhni myší",
+  "mince.picture.loading": "Načítám fotku…",
+  "mince.picture.size": "%s bl.",
+  "mince.picture.frame_on": "Rám: ano",
+  "mince.picture.frame_off": "Rám: ne",
+  "mince.picture.bad": "Tenhle soubor nejde načíst jako obrázek",
+  "mince.picture.full": "Na serveru už je obrázků moc, další se nevejdou",
+  "mince.picture.disk": "Obrázek se na serveru nepodařilo uložit",
+  "mince.spawn.auto_wait": "Svět je úplně nový. Hledám rovné místo a stavím město, chvilku to potrvá a může se to seknout…",
+  "mince.spawn.auto_fail": "V tomhle světě se nenašlo místo pro město. Postavit ho jde příkazem /mince spawn",
+  "mince.spawn.auto_done": "Město i náměstí jsou hotové. Vítej!"
 }

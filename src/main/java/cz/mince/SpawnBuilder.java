@@ -43,20 +43,20 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Postaví středověké městečko 83×83 s velkým kolem štěstí a chrámem voidu. Souřadnice jsou od středu, y = 0 je úroveň dlažby. */
+/** Postaví středověké městečko 95×95 s velkým kolem štěstí a chrámem voidu. Souřadnice jsou od středu, y = 0 je úroveň dlažby. */
 final class SpawnBuilder extends Canvas {
-    static final int RADIUS = 41;
+    static final int RADIUS = 47;
     static final int BELOW = 8;
     static final int ABOVE = 34;
-    static final int PLAZA = 14;
+    static final int PLAZA = 18;
     /** Vnější líc hradeb od středu. */
-    private static final int WALL = 39;
+    private static final int WALL = 45;
 
     // velké kolo: střed kotouče a 16 lamp po obvodu, po směru hodin odshora
     private static final int WHEEL_Y = 11;
     private static final int[][] LAMPS = {{0, 6}, {2, 6}, {4, 4}, {6, 2}, {6, 0}, {6, -2}, {4, -4}, {2, -6}, {0, -6}, {-2, -6}, {-4, -4}, {-6, -2}, {-6, 0}, {-6, 2}, {-4, 4}, {-2, 6}};
     // chrám voidu
-    private static final int TEMPLE_Z = -20;
+    private static final int TEMPLE_Z = -26;
 
     /** Kudy se jde na náměstí; na té straně je u brány cedule. */
     private final Direction exit;
@@ -92,33 +92,33 @@ final class SpawnBuilder extends Canvas {
         wall();
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
-                tower(sx * 37, sz * 37);
-                lamp(sx * 11, sz * 11);
-                lamp(sx * 5, sz * 16);
-                lamp(sx * 16, sz * 5);
-                lamp(sx * 26, sz * 5);
-                lamp(sx * 5, sz * 28);
-                lamp(sx * 23, sz * 10);
-                garden(sx * 20, sz * 8);
-                garden(sx * 32, sz * 8);
-                tree(sx * 13, sz * 32, sz > 0);
-                tree(sx * 34, sz * 29, sz < 0);
+                tower(sx * 43, sz * 43);
+                lamp(sx * 11, sz * 13);
+                if (sz > 0) lamp(sx * 5, 22);
+                lamp(sx * 20, sz * 5);
+                lamp(sx * 30, sz * 5);
+                lamp(sx * 5, sz * 34);
+                lamp(sx * 26, sz * 13);
+                garden(sx * 23, sz * 9);
+                garden(sx * 34, sz * 9);
+                tree(sx * 15, sz * 38, sz > 0);
+                tree(sx * 39, sz * 35, sz < 0);
             }
-            tree(sx * 27, -31, false);
-            fountain(sx * 10, 6, 2, Blocks.POLISHED_ANDESITE, 3);
-            bench(sx * 5, 12, Direction.NORTH);
+            tree(sx * 27, -37, false);
+            fountain(sx * 13, 8, 2, Blocks.POLISHED_ANDESITE, 3);
+            bench(sx * 6, 14, Direction.NORTH);
         }
-        within(-17, -19, Direction.SOUTH, () -> house(Blocks.WHITE_TERRACOTTA, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS, this::tavern));
-        within(17, -19, Direction.SOUTH, () -> house(Blocks.OAK_PLANKS, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES, this::library));
-        within(-30, -19, Direction.SOUTH, () -> house(Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_PLANKS, () -> home("green")));
-        within(30, -19, Direction.SOUTH, () -> house(Blocks.WHITE_TERRACOTTA, Blocks.BRICK_STAIRS, Blocks.BRICKS, () -> home("blue")));
-        within(-17, 20, Direction.NORTH, this::postOffice);
-        within(-31, 21, Direction.NORTH, this::treasureHut);
-        within(17, 21, Direction.NORTH, this::wizardTower);
-        within(30, 20, Direction.NORTH, () -> house(Blocks.YELLOW_TERRACOTTA, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS, () -> home("red")));
-        pond(-24, 32);
-        gazebo(24, 32);
-        within(8, 14, Direction.NORTH, this::noticeBoard);
+        within(-20, -25, Direction.SOUTH, () -> house(Blocks.WHITE_TERRACOTTA, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS, this::tavern));
+        within(20, -25, Direction.SOUTH, () -> house(Blocks.OAK_PLANKS, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES, this::library));
+        within(-34, -25, Direction.SOUTH, () -> house(Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_PLANKS, () -> home("green")));
+        within(34, -25, Direction.SOUTH, () -> house(Blocks.WHITE_TERRACOTTA, Blocks.BRICK_STAIRS, Blocks.BRICKS, () -> home("blue")));
+        within(-20, 26, Direction.NORTH, this::postOffice);
+        within(-34, 27, Direction.NORTH, this::treasureHut);
+        within(20, 27, Direction.NORTH, this::wizardTower);
+        within(34, 26, Direction.NORTH, () -> house(Blocks.YELLOW_TERRACOTTA, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS, () -> home("red")));
+        pond(-28, 38);
+        gazebo(28, 38);
+        within(8, 20, Direction.NORTH, this::noticeBoard);
         wheel();
         temple();
         signpost();
@@ -143,12 +143,12 @@ final class SpawnBuilder extends Canvas {
                     set(x, 0, z, b);
                 } else if (side <= 3 && (ax > az || z > 0 || z > TEMPLE_Z)) {
                     set(x, 0, z, side == 3 ? Blocks.POLISHED_ANDESITE : pick(Blocks.COBBLESTONE, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.STONE_BRICKS, Blocks.GRAVEL));
-                } else if (az >= 12 && az <= 13 && ax <= 33 || az == 14 && (ax >= 16 && ax <= 18 || ax >= 29 && ax <= 31) || ax >= 24 && ax <= 25 && az <= 12) {
+                } else if (az >= 18 && az <= 19 && ax <= 38 || az == 20 && (ax >= 19 && ax <= 21 || ax >= 33 && ax <= 35) || ax >= 27 && ax <= 28 && az <= 18) {
                     // příčné ulice k domům
                     set(x, 0, z, pick(Blocks.STONE_BRICKS, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.ANDESITE));
-                } else if (z >= 26 && ax >= 4 && ax <= 30 && z <= 27) {
+                } else if (z >= 32 && ax >= 4 && ax <= 33 && z <= 33) {
                     set(x, 0, z, pick(Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.GRAVEL));
-                } else if (ax < 35 && az < 35) {
+                } else if (ax < 41 && az < 41) {
                     if (random.nextInt(9) == 0) set(x, 0, z, Blocks.MOSS_BLOCK);
                     if (random.nextInt(5) == 0) set(x, 1, z, pick(Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.FERN, Blocks.POPPY, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.ALLIUM, Blocks.AZURE_BLUET));
                 }
@@ -169,7 +169,7 @@ final class SpawnBuilder extends Canvas {
         for (Direction out : Direction.Plane.HORIZONTAL) {
             Direction along = out.getClockWise();
             boolean road = out != Direction.NORTH; // na severu stojí chrám
-            for (int i = -35; i <= 35; i++) {
+            for (int i = -41; i <= 41; i++) {
                 int a = Math.abs(i);
                 boolean gate = road && a <= 3;
                 for (int depth = WALL - 1; depth <= WALL; depth++) {
@@ -405,9 +405,9 @@ final class SpawnBuilder extends Canvas {
         label(5, 4.3, TEMPLE_Z, "mince.label.gold", "yellow", 1);
         label(0, 4.3, TEMPLE_Z - 5, "mince.label.diamond", "aqua", 1);
         label(0, 6.5, TEMPLE_Z + 10, "mince.label.temple", "light_purple", 1.6f);
-        label(-17, 6.2, 14, "mince.label.post", "aqua", 1.4f);
-        label(-31, 6.2, 14, "mince.label.hut", "yellow", 1.4f);
-        label(17, 6.2, 14, "mince.label.wizard", "light_purple", 1.4f);
+        label(-20, 6.2, 20, "mince.label.post", "aqua", 1.4f);
+        label(-34, 6.2, 20, "mince.label.hut", "yellow", 1.4f);
+        label(20, 6.2, 20, "mince.label.wizard", "light_purple", 1.4f);
     }
 
     // --- domy: 11×9, dveře na místní jih; souřadnice jsou od středu domu ---
@@ -682,7 +682,7 @@ final class SpawnBuilder extends Canvas {
 
     /** Ukazatel na náměstí u správné brány. */
     private void signpost() {
-        BlockPos p = BlockPos.ZERO.relative(exit, 19).relative(exit.getClockWise(), 5);
+        BlockPos p = BlockPos.ZERO.relative(exit, 25).relative(exit.getClockWise(), 5);
         int x = p.getX(), z = p.getZ();
         for (int y = 1; y <= 3; y++) set(x, y, z, Blocks.STRIPPED_DARK_OAK_LOG);
         set(x, 4, z, Blocks.LANTERN);

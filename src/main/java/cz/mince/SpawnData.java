@@ -21,6 +21,8 @@ public final class SpawnData extends SavedData {
     BlockPos oldSpawn = BlockPos.ZERO;
     float oldAngle;
     int oldRadius;
+    /** Úplně nový svět, ve kterém se má město postavit samo. */
+    boolean fresh;
 
     public static SpawnData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, "mince_spawn");
@@ -46,6 +48,10 @@ public final class SpawnData extends SavedData {
         return center;
     }
 
+    public int radius() {
+        return radius;
+    }
+
     @Nullable
     public BlockPos market() {
         return market;
@@ -59,6 +65,7 @@ public final class SpawnData extends SavedData {
         data.oldSpawn = BlockPos.of(tag.getLong("puvodniSpawn"));
         data.oldAngle = tag.getFloat("puvodniUhel");
         data.oldRadius = tag.getInt("puvodniRozptyl");
+        data.fresh = tag.getBoolean("novySvet");
         return data;
     }
 
@@ -70,6 +77,7 @@ public final class SpawnData extends SavedData {
         tag.putLong("puvodniSpawn", oldSpawn.asLong());
         tag.putFloat("puvodniUhel", oldAngle);
         tag.putInt("puvodniRozptyl", oldRadius);
+        if (fresh) tag.putBoolean("novySvet", true);
         return tag;
     }
 }

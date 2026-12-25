@@ -116,6 +116,9 @@ public final class MinceMod {
         MinecraftForge.EVENT_BUS.register(Quests.class);
         MinecraftForge.EVENT_BUS.register(PostOffice.class);
         MinecraftForge.EVENT_BUS.register(cz.mince.pets.PetEvents.class);
+        MinecraftForge.EVENT_BUS.register(AutoSpawn.class);
+        MinecraftForge.EVENT_BUS.register(cz.mince.picture.PictureNet.class);
+        cz.mince.picture.PictureNet.register();
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 }

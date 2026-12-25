@@ -24,6 +24,7 @@
     "mince:globe",
     "mince:wall_clock",
     "mince:flower_box",
-    "mince:notice_board"
+    "mince:notice_board",
+    "mince:picture"
   ]
 }

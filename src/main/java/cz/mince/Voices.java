@@ -31,12 +31,18 @@ public final class Voices {
     /** Hlášky podle role, „villager“ jsou společné pro všechny ostatní. */
     public static final Map<String, List<RegistryObject<SoundEvent>>> LINES = new HashMap<>();
 
+    /** Anglické hlasy obyčejných vesničanů. */
+    private static final List<String> MEN = List.of("m1", "m2", "m3"), WOMEN = List.of("f1", "f2", "f3");
+
     static {
         for (Merchants.Role role : Merchants.Role.values()) add(role.name().toLowerCase(Locale.ROOT), 3);
         add("villager", 10);
+        for (Merchants.Role role : Merchants.Role.values()) add("en." + role.name().toLowerCase(Locale.ROOT), 3);
+        for (String voice : MEN) addVoice(voice);
+        for (String voice : WOMEN) addVoice(voice);
     }
 
-    private static final int LENGTH = 90; // nejdelší hláška trvá asi 4 sekundy
+    private static final int LENGTH = 104; // nejdelší hláška trvá asi 5 sekund
     private static final int PAUSE = 240;
     private static final List<Speech> SPEAKING = new ArrayList<>();
     private static final Map<UUID, Integer> HEARD = new HashMap<>();
@@ -48,11 +54,26 @@ public final class Voices {
 
     private static void add(String who, int count) {
         List<RegistryObject<SoundEvent>> list = new ArrayList<>();
-        for (int i = 1; i <= count; i++) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MinceMod.MODID, "voice." + who + "_" + i);
-            list.add(SOUNDS.register(id.getPath(), () -> SoundEvent.createFixedRangeEvent(id, 14)));
-        }
+        for (int i = 1; i <= count; i++) list.add(sound(who + "_" + i));
         LINES.put(who, list);
+    }
+
+    private static void addVoice(String voice) {
+        List<RegistryObject<SoundEvent>> list = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) list.add(sound("en.villager_" + i + "_" + voice));
+        LINES.put("en.villager_" + voice, list);
+    }
+
+    private static RegistryObject<SoundEvent> sound(String name) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MinceMod.MODID, "voice." + name);
+        return SOUNDS.register(id.getPath(), () -> SoundEvent.createFixedRangeEvent(id, 14));
+    }
+
+    /** Každý vesničan má svůj stálý hlas; lidé z města ho mají podle toho, jestli je to muž, nebo žena. */
+    private static String voice(Mob v) {
+        int n = Math.floorMod(v.getUUID().hashCode() / 30, 6);
+        boolean woman = v instanceof Townsperson t ? t.isWoman() : n >= 3;
+        return (woman ? WOMEN : MEN).get(n % 3);
     }
 
     static void register(IEventBus bus) {
@@ -86,7 +107,9 @@ public final class Voices {
     public static boolean speak(Mob v) {
         if (!Config.VOICES.get() || !quiet(v)) return false;
         String who = Merchants.role(v);
-        List<RegistryObject<SoundEvent>> lines = LINES.get(who == null ? "villager" : who);
+        boolean english = Config.VOICE_LANGUAGE.get().equals("anglicky");
+        String text = who == null ? "villager" : who;
+        List<RegistryObject<SoundEvent>> lines = LINES.get(!english ? text : who == null ? "en.villager_" + voice(v) : "en." + who);
         int last = LAST.getOrDefault(v.getUUID(), -1), line = v.getRandom().nextInt(lines.size() - (last < 0 ? 0 : 1));
         if (last >= 0 && line >= last) line++;
         if (LAST.size() > 500) LAST.clear();
@@ -97,12 +120,12 @@ public final class Voices {
         SoundEvent sound = lines.get(line).get();
         v.level().playSound(null, v.getX(), v.getEyeY(), v.getZ(), sound, SoundSource.NEUTRAL, 1, pitch);
         SPEAKING.add(new Speech(v, now + LENGTH));
-        Component text = Component.empty().append(v.getDisplayName().copy().withStyle(ChatFormatting.GOLD)).append(": ")
-                .append(Component.translatable("mince." + sound.getLocation().getPath()).withStyle(ChatFormatting.WHITE));
+        Component subtitle = Component.empty().append(v.getDisplayName().copy().withStyle(ChatFormatting.GOLD)).append(": ")
+                .append(Component.translatable("mince.voice." + text + "_" + (line + 1)).withStyle(ChatFormatting.WHITE));
         for (ServerPlayer p : v.getServer().getPlayerList().getPlayers()) {
             if (p.level() == v.level() && p.distanceToSqr(v) < 12 * 12) {
                 HEARD.put(p.getUUID(), now);
-                p.displayClientMessage(text, true);
+                p.displayClientMessage(subtitle, true);
             }
         }
         return true;

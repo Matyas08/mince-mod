@@ -743,10 +743,10 @@ public final class MinceTests {
             int n = 0;
             for (var list : cz.mince.Voices.LINES.values()) for (var line : list) {
                 String id = line.getId().getPath();
-                h.assertTrue(sounds.has(id) && texts.has("mince." + id) && MinceMod.class.getResource("/assets/mince/sounds/" + id.replace('.', '/') + ".ogg") != null, "chybi hlaska " + id);
+                h.assertTrue(sounds.has(id) && texts.has(sounds.getAsJsonObject(id).get("subtitle").getAsString()) && MinceMod.class.getResource("/assets/mince/sounds/" + id.replace('.', '/') + ".ogg") != null, "chybi hlaska " + id);
                 n++;
             }
-            h.assertTrue(n == sounds.size() && n == 49, "hlasek je " + n);
+            h.assertTrue(n == sounds.size() && n == 148, "hlasek je " + n);
         }
         Villager v = villager(h);
         h.assertTrue(cz.mince.Voices.speak(v) && !cz.mince.Voices.speak(v), "vesnican nemluvi nebo skace sam sobe do reci");

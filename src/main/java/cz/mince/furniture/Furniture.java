@@ -70,6 +70,7 @@ public final class Furniture {
         gadget("weathervane", metal(), Shapes.or(Block.box(7, 0, 7, 9, 12, 9), Block.box(6, 9, 1, 10, 16, 15)), GadgetBlock.Kind.WEATHERVANE, null);
         gadget("wall_clock", wood(), Block.box(2, 2, 14, 14, 14, 16), GadgetBlock.Kind.CLOCK, null);
         add("flower_box", () -> new FurnitureBlock(wood(), Block.box(0, 0, 8, 16, 7, 16), 0));
+        add("picture", () -> new cz.mince.picture.PictureBlock(wood().strength(0.5f)));
         gadget("notice_board", wood(), Block.box(0, 1, 13, 16, 15, 16), GadgetBlock.Kind.MENU, Quests::open);
         gadget("mailbox", metal(), Shapes.or(Block.box(6, 0, 6, 10, 8, 10), Block.box(4, 8, 2, 12, 16, 14)), GadgetBlock.Kind.MENU, PostOffice::collect);
 
@@ -86,6 +87,9 @@ public final class Furniture {
 
     public static final RegistryObject<BlockEntityType<DisplayBlockEntity>> DISPLAY = BLOCK_ENTITIES.register("display", () ->
             BlockEntityType.Builder.of(DisplayBlockEntity::new, get("pedestal"), get("jar")).build(null));
+
+    public static final RegistryObject<BlockEntityType<cz.mince.picture.PictureBlockEntity>> PICTURE = BLOCK_ENTITIES.register("picture", () ->
+            BlockEntityType.Builder.of(cz.mince.picture.PictureBlockEntity::new, get("picture")).build(null));
 
     public static final RegistryObject<BlockEntityType<StorageBlockEntity>> STORAGE = BLOCK_ENTITIES.register("storage", () ->
             BlockEntityType.Builder.of(StorageBlockEntity::new, STORAGE_BLOCKS.stream().map(RegistryObject::get).toArray(Block[]::new)).build(null));

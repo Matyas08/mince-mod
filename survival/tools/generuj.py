@@ -591,3 +591,8 @@ for (k,n),v in TAGS.items():
     ns,p=n.split(':'); J(f'{ROOT}/data/{ns}/tags/{k}/{p}.json',{'values':sorted(set(v))})
 J(A+'lang/en_us.json',LANG); J(A+'lang/cs_cz.json',LANG)
 print(len(LANG),'textů')
+
+# --- hezčí vesnice ---
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import vesnice
+print('Vesnice:',len(vesnice.main(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','main','resources'))),'staveb')

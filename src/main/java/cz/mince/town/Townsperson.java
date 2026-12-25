@@ -79,6 +79,13 @@ public final class Townsperson extends PathfinderMob {
         return look() >= KIDS_FROM;
     }
 
+    public boolean isWoman() {
+        return switch (look()) {
+            case 1, 3, 5, 9 -> true;
+            default -> false;
+        };
+    }
+
     public void setLook(int look) {
         entityData.set(LOOK, look);
         setCustomName(net.minecraft.network.chat.Component.literal(NAMES[look()]));

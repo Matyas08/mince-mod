@@ -72,7 +72,8 @@ public final class SpawnProtection {
         // Výzdoba by se jinak dala rozebrat holýma rukama
         Block block = event.getLevel().getBlockState(event.getPos()).getBlock();
         if (block instanceof DisplayBlock || block instanceof FlowerPotBlock || block instanceof DiodeBlock || block instanceof RedStoneWireBlock
-                || block instanceof CandleBlock || block instanceof AbstractCauldronBlock || block instanceof ChiseledBookShelfBlock || block instanceof FoodBowlBlock) {
+                || block instanceof CandleBlock || block instanceof AbstractCauldronBlock || block instanceof ChiseledBookShelfBlock || block instanceof FoodBowlBlock
+                || block instanceof cz.mince.picture.PictureBlock) {
             event.setUseBlock(Event.Result.DENY);
         }
     }

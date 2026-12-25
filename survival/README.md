@@ -2,7 +2,7 @@
 
 Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně pro **Minecraft 1.21.1** s **Forge** (Java 21).
 
-**[⬇ Stáhnout survival-1.21.1-1.8.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.8.0.jar)**
+**[⬇ Stáhnout survival-1.21.1-1.9.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.9.0.jar)**
 
 ![Zvířata a rostliny z modu (náhled modelů)](../docs/survival.jpg)
 
@@ -70,6 +70,19 @@ Asi třetina lesů zůstává obyčejná, jak je zná Minecraft. Zbytek obohatí
 - **Voda:** potoky, vodopády, jezírka, prameny ve skalách, bobří hráze, ostrůvky, oblázkové břehy, mokřady a zatopené lesy, rákosí, orobinec a lekníny. **Horký pramen** ti hojí rány.
 - **Místa:** tábořiště pro cestovatele a **opuštěné chaty** s deníkem a zásobami. Pod kobercem se někdy skrývá vchod do podzemí.
 - **Stará mapa:** najdeš ji v truhlách. Pravým klikem najde krystalovou jeskyni nebo chatu a pak k ní ukazuje šipkou. Hledání chvilku trvá, drž mapu v ruce.
+
+## Vesnice
+
+![Domy ve vesnicích](../docs/vesnice.jpg)
+
+Vesnice v rovinách, tajze, savaně, na sněhu i v poušti mají nové domy. V každé krajině vypadají jinak.
+
+- **Domy:** malé domky, patrové domy, domy s verandou, hospoda, knihovna, kaple s věží a větrný mlýn. V lesích a savaně občas i dům na stromě.
+- **Řemesla:** kovárny s výhní a krámky s barevnou markýzou, pro každé povolání jiný.
+- **Zvířata:** ohrady s ovcemi, prasaty, kozami nebo lamami, stáje s koňmi a krávami, kurník a jezírko s kachnami.
+- **Náměstí:** kašna, velký strom s lucernami, nebo studna se zvonem. K tomu tržiště, zahrady s včelami a pole se strašákem.
+
+Nové domy jsou jen ve vesnicích v krajině, kde ještě nikdo nebyl. Staré vesnice se nezmění.
 
 ## Podzemí
 

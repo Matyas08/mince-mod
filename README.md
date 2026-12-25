@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.8.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.8.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.9.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.9.0.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -76,9 +76,11 @@ Směna v craftingu: 9 menších za 1 větší a zpět, smaragd na stříbrnou, b
 
 ![Náměstí](docs/market.jpg)
 
-`/mince spawn` postaví město s hradbami (83×83 bloků) se středem tam, kde stojíte. Cestička vede na náměstí o kus dál. Terén se přizpůsobí sám. Celkem se změní plocha asi 130×200 bloků, proto si předtím zazálohujte svět.
+**V úplně novém světě se město postaví samo.** Mod najde rovné místo poblízku a hráči se objeví rovnou ve městě. Trvá to chvíli po prvním spuštění světa. Kdo to nechce, nastaví `spawn.automaticky = false` ještě před vytvořením světa. V rozehraném světě se samo nepostaví nic.
 
-`/mince spawn zpet` smaže i všechno, co tam mezitím postavili hráči. **Město z verze 1.4 a starší je potřeba nejdřív vrátit zpět**, potom znovu spustit `/mince spawn`. Město z verze 1.5 může zůstat, texty, jména i ceny se změní samy.
+`/mince spawn` postaví město s hradbami (95×95 bloků) se středem tam, kde stojíte. Cestička vede na náměstí o kus dál. Terén se přizpůsobí sám. Celkem se změní plocha asi 140×225 bloků, proto si předtím zazálohujte svět.
+
+`/mince spawn zpet` smaže i všechno, co tam mezitím postavili hráči. **Město z verze 1.4 a starší je potřeba nejdřív vrátit zpět**, potom znovu spustit `/mince spawn`. Město z verze 1.5 a novější může zůstat, texty, jména i ceny se změní samy. Větší město z verze 1.9 dostanete jen po `/mince spawn zpet` a novém `/mince spawn`.
 
 Ve městě, na cestě, na náměstí a 15 bloků kolem nich můžou stavět a bourat jen operátoři. Neobjevují se tam monstra, nic tam nevybuchne a hráči se nemohou zraňovat.
 
@@ -106,7 +108,20 @@ Každý má jeden domov. Na pozemku 101×101 bloků kolem něj (50 na každou st
 
 ## Mluvící vesničané
 
-Vesničané místo hekání říkají česky namluvené vtipné hlášky a text se ukáže nad inventářem. Hlas je z volně použitelného projektu [Piper](https://github.com/rhasspy/piper) (hlas „jirka“, licence CC0). Vypnout to jde v nastavení: `vesnicane.mluvi = false`.
+Vesničané místo hekání říkají vtipné hlášky. Mluví anglicky různými mužskými a ženskými hlasy a český text se ukáže nad inventářem. Každý vesničan má svůj stálý hlas.
+
+Kdo chce raději češtinu, nastaví `vesnicane.hlas = "cesky"`. Český hlas je jen jeden, víc volně použitelných není.
+
+Anglické hlasy jsou z projektu [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (licence Apache 2.0), český z projektu [Piper](https://github.com/rhasspy/piper) (hlas „jirka“, licence CC0). Vypnout to jde v nastavení: `vesnicane.mluvi = false`.
+
+## Obraz s vlastní fotkou
+
+Obraz se vyrobí z 1 vlny uprostřed, 4 klacků po stranách a 4 prken v rozích. Pověste ho na zeď a klikněte na něj pravým tlačítkem.
+
+- Fotku vyberete tlačítkem z počítače, nebo ji myší přetáhnete do okna hry. Jde PNG i JPG, velké fotky se zmenší samy.
+- Velikost je od 1 do 8 bloků, rám jde vypnout. Střed obrazu je na bloku, kam jste ho pověsili.
+- Obraz uvidí i ostatní hráči. Na pozemku ho může měnit jen majitel a jeho kamarádi, ve městě jen operátor.
+- Fotky se ukládají na server do složky světa `data/mince_obrazy`. Nejvýš jich je 500, změnit to jde v nastavení `obrazy.nejvic`.
 
 ## Chrám voidu
 

@@ -5,7 +5,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[7.0.3,8)'
 }
 
-version = '1.8.0'
+version = '1.9.0'
 group = 'cz.survival'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -49,5 +49,5 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('jar', Jar) {
     archiveFileName = "survival-1.21.1-${project.version}.jar"
     // Zkoušky do hotového modu nepatří
-    exclude 'cz/survival/test/**', 'data/survival/structure/**'
+    exclude 'cz/survival/test/**', 'data/survival/structure/empty.nbt'
 }

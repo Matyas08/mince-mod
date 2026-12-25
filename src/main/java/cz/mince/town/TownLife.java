@@ -44,7 +44,7 @@ public final class TownLife {
         SpawnData data = SpawnData.get(level);
         int all = data.center() == null || data.market() == null ? 0 : Config.TOWNSFOLK.get();
         // Zhruba tři pětiny ve městě, zbytek na náměstí
-        settle(level, TOWN, data.center(), 36, all * 3 / 5, 2);
+        settle(level, TOWN, data.center(), data.radius() - 5, all * 3 / 5, 2);
         settle(level, MARKET, data.market(), 20, all - all * 3 / 5, 0);
     }
 

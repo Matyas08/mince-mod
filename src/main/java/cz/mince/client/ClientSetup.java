@@ -23,6 +23,13 @@ public final class ClientSetup {
         event.registerEntityRenderer(cz.mince.boss.Bosses.RAIDER.get(), RaiderRenderer::new);
         event.registerEntityRenderer(cz.mince.boss.Bosses.BOULDER.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 3, false));
         event.registerBlockEntityRenderer(Furniture.DISPLAY.get(), DisplayRenderer::new);
+        event.registerBlockEntityRenderer(Furniture.PICTURE.get(), PictureRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+        cz.mince.picture.PictureNet.client = new PictureStore();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(PictureStore.class);
     }
 
     @SubscribeEvent

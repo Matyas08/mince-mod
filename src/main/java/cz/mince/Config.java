@@ -42,6 +42,10 @@ public final class Config {
             .comment("Kolik bloku kolem mesta, cesty a namesti je taky chranenych.")
             .defineInRange("spawn.protection", 15, 0, 200);
 
+    public static final ForgeConfigSpec.BooleanValue AUTO_SPAWN = BUILDER
+            .comment("true = v uplne novem svete se mesto s namestim postavi samo a hraci se objevi rovnou v nem. Rozehranych svetu se netyka.")
+            .define("spawn.automaticky", true);
+
     public static final ForgeConfigSpec.IntValue HOME_PRICE = BUILDER
             .comment("Cena teleportu domu v bronzovych mincich (81 = 1 zlata).")
             .defineInRange("home.price", 81, 0, 100000);
@@ -61,6 +65,10 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue VOICES = BUILDER
             .comment("true = vesnicane misto hekani rikaji namluvene hlasky.")
             .define("vesnicane.mluvi", true);
+
+    public static final ForgeConfigSpec.ConfigValue<String> VOICE_LANGUAGE = BUILDER
+            .comment("Jakym hlasem vesnicane mluvi: anglicky (ruzne muzske a zenske hlasy, text nad inventarem zustava cesky) nebo cesky (jeden hlas).")
+            .defineInList("vesnicane.hlas", "anglicky", java.util.List.of("anglicky", "cesky"));
 
     public static final ForgeConfigSpec.IntValue TOWNSFOLK = BUILDER
             .comment("Kolik lidi se prochazi po meste a namesti (0 = nikdo).")
@@ -93,6 +101,10 @@ public final class Config {
     public static final ForgeConfigSpec.IntValue TRIP_MAX = BUILDER
             .comment("Nejvetsi vzdalenost vypravy od spawnu v blocich.")
             .defineInRange("vyprava.maxVzdalenost", 1100, 200, 30000);
+
+    public static final ForgeConfigSpec.IntValue PICTURES = BUILDER
+            .comment("Kolik ruznych obrazku smi byt ulozenych na serveru (jeden ma nejvys 1,5 MB). 0 = nove obrazky vkladat nejde.")
+            .defineInRange("obrazy.nejvic", 500, 0, 100000);
 
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
