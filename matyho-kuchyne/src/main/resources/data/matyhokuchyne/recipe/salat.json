@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:beetroot_seeds",
-    "minecraft:kelp"
+    {
+      "item": "minecraft:beetroot_seeds"
+    },
+    {
+      "item": "minecraft:kelp"
+    }
   ],
   "result": {
     "id": "matyhokuchyne:salat",

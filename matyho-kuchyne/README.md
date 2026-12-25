@@ -1,15 +1,13 @@
 # Matyho kuchyně
 
-Deset nových surovin a deset jídel pro **Minecraft 26.1.2** s **NeoForge** (Java 25).
+Deset nových surovin a deset jídel pro **Minecraft 1.21.1** s **Forge** (Java 21).
 
-**[⬇ Stáhnout matyhokuchyne-26.1.2-1.0.0.jar](https://github.com/Matyas08/mince-mod/raw/main/matyho-kuchyne/build/libs/matyhokuchyne-26.1.2-1.0.0.jar)**
-
-> Tenhle mod nejde dát na server s modem Mince. Ten je pro Minecraft 1.21.1 a Forge.
+**[⬇ Stáhnout matyhokuchyne-1.21.1-1.0.0.jar](https://github.com/Matyas08/mince-mod/raw/main/matyho-kuchyne/build/libs/matyhokuchyne-1.21.1-1.0.0.jar)**
 
 ## Instalace
 
-1. Nainstaluj NeoForge pro Minecraft 26.1.2.
-2. Stažený soubor dej do složky `mods`.
+1. Potřebuješ Forge 52 pro Minecraft 1.21.1.
+2. Stažený soubor dej do složky `mods`. Může být vedle modu Mince.
 3. Na serveru musí být mod na serveru i u každého hráče.
 
 ## Jídla
@@ -46,5 +44,4 @@ Deset nových surovin a deset jídel pro **Minecraft 26.1.2** s **NeoForge** (Ja
 ## Pro vývojáře
 
 - `./gradlew build` sestaví mod do `build/libs`.
-- `./gradlew runKontrola` vyrobí s hotovým modem každý recept a sní každé jídlo.
-- `./gradlew runKontrolaKlient` spustí hru a vyfotí záložky, výrobu a jezení.
+- `./gradlew kontrolaJar` sestaví kontrolní mod do `build/kontrola`. Když se dá do složky `mods` vedle hotového modu, vyrobí v herních testech každý recept a sní každé jídlo, na klientovi vyfotí záložky, výrobu a jezení.

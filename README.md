@@ -6,7 +6,7 @@ Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mod
 
 ![Město na spawnu](docs/town.jpg)
 
-> V tomto repozitáři je i druhý, samostatný mod **[Matyho kuchyně](matyho-kuchyne/README.md)** pro Minecraft 26.1.2 a NeoForge.
+> V tomto repozitáři je i druhý, samostatný mod **[Matyho kuchyně](matyho-kuchyne/README.md)** s jídly, také pro Minecraft 1.21.1 a Forge. Oba mody můžou běžet na serveru zároveň.
 
 ## Obyvatelé města
 

@@ -2,11 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "matyhokuchyne:testo",
-    "matyhokuchyne:syr",
-    "matyhokuchyne:rajce"
+    {
+      "item": "matyhokuchyne:testo"
+    },
+    {
+      "item": "matyhokuchyne:syr"
+    },
+    {
+      "item": "matyhokuchyne:rajce"
+    }
   ],
   "result": {
-    "id": "matyhokuchyne:pizza"
+    "id": "matyhokuchyne:pizza",
+    "count": 1
   }
 }

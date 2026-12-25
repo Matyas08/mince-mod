@@ -2,9 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:wheat"
+    {
+      "item": "minecraft:wheat"
+    }
   ],
   "result": {
-    "id": "matyhokuchyne:mouka"
+    "id": "matyhokuchyne:mouka",
+    "count": 1
   }
 }

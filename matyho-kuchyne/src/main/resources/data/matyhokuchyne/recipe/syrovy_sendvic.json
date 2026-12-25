@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:bread",
-    "minecraft:bread",
-    "matyhokuchyne:syr"
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "matyhokuchyne:syr"
+    }
   ],
   "result": {
     "id": "matyhokuchyne:syrovy_sendvic",

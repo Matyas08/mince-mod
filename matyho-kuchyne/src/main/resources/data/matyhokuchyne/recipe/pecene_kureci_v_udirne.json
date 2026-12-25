@@ -3,7 +3,9 @@
   "category": "food",
   "cookingtime": 100,
   "experience": 0.35,
-  "ingredient": "matyhokuchyne:syrove_kureci_maso",
+  "ingredient": {
+    "item": "matyhokuchyne:syrove_kureci_maso"
+  },
   "result": {
     "id": "minecraft:cooked_chicken"
   }

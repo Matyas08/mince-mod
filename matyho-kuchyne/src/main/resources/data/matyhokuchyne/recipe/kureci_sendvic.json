@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:bread",
-    "minecraft:bread",
-    "minecraft:cooked_chicken",
-    "matyhokuchyne:salat"
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "minecraft:cooked_chicken"
+    },
+    {
+      "item": "matyhokuchyne:salat"
+    }
   ],
   "result": {
     "id": "matyhokuchyne:kureci_sendvic",

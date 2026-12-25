@@ -2,10 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "matyhokuchyne:varena_ryze",
-    "minecraft:cooked_chicken"
+    {
+      "item": "matyhokuchyne:varena_ryze"
+    },
+    {
+      "item": "minecraft:cooked_chicken"
+    }
   ],
   "result": {
-    "id": "matyhokuchyne:kureci_ryze"
+    "id": "matyhokuchyne:kureci_ryze",
+    "count": 1
   }
 }

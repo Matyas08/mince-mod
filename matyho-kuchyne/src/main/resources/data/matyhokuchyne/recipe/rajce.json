@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:beetroot_seeds",
-    "minecraft:apple"
+    {
+      "item": "minecraft:beetroot_seeds"
+    },
+    {
+      "item": "minecraft:apple"
+    }
   ],
   "result": {
     "id": "matyhokuchyne:rajce",

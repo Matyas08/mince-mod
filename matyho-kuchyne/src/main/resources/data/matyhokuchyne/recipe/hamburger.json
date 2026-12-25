@@ -2,14 +2,26 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:bread",
-    "minecraft:bread",
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "minecraft:bread"
+    },
     [
-      "minecraft:beef",
-      "minecraft:cooked_beef"
+      {
+        "item": "minecraft:beef"
+      },
+      {
+        "item": "minecraft:cooked_beef"
+      }
     ],
-    "matyhokuchyne:salat",
-    "matyhokuchyne:rajce"
+    {
+      "item": "matyhokuchyne:salat"
+    },
+    {
+      "item": "matyhokuchyne:rajce"
+    }
   ],
   "result": {
     "id": "matyhokuchyne:hamburger",

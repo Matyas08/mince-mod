@@ -3,7 +3,9 @@
   "category": "food",
   "cookingtime": 200,
   "experience": 0.2,
-  "ingredient": "matyhokuchyne:ryze",
+  "ingredient": {
+    "item": "matyhokuchyne:ryze"
+  },
   "result": {
     "id": "matyhokuchyne:varena_ryze"
   }

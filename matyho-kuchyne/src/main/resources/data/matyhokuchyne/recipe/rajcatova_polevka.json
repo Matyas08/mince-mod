@@ -2,12 +2,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "matyhokuchyne:rajce",
-    "matyhokuchyne:rajce",
-    "matyhokuchyne:cibule",
-    "minecraft:bowl"
+    {
+      "item": "matyhokuchyne:rajce"
+    },
+    {
+      "item": "matyhokuchyne:rajce"
+    },
+    {
+      "item": "matyhokuchyne:cibule"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
   ],
   "result": {
-    "id": "matyhokuchyne:rajcatova_polevka"
+    "id": "matyhokuchyne:rajcatova_polevka",
+    "count": 1
   }
 }

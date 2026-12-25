@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:milk_bucket",
-    "minecraft:bone_meal"
+    {
+      "item": "minecraft:milk_bucket"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    }
   ],
   "result": {
     "id": "matyhokuchyne:syr",

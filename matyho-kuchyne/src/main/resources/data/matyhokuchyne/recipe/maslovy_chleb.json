@@ -2,10 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:bread",
-    "matyhokuchyne:maslo"
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "matyhokuchyne:maslo"
+    }
   ],
   "result": {
-    "id": "matyhokuchyne:maslovy_chleb"
+    "id": "matyhokuchyne:maslovy_chleb",
+    "count": 1
   }
 }

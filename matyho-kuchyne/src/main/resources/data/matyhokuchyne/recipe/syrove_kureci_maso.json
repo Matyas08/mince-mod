@@ -2,9 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:chicken"
+    {
+      "item": "minecraft:chicken"
+    }
   ],
   "result": {
-    "id": "matyhokuchyne:syrove_kureci_maso"
+    "id": "matyhokuchyne:syrove_kureci_maso",
+    "count": 1
   }
 }

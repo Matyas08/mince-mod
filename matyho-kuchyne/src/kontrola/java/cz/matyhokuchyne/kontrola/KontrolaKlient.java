@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -17,8 +16,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 
 import java.util.function.Consumer;
 
@@ -29,7 +28,7 @@ final class KontrolaKlient {
     private KontrolaKlient() {}
 
     static void start() {
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post e) -> {
             if (wait-- > 0) return;
             try {
                 tick(Minecraft.getInstance());
@@ -43,16 +42,12 @@ final class KontrolaKlient {
 
     private static void tick(Minecraft mc) throws Exception {
         if (mc.player == null) {
-            if (mc.gui == null || mc.getOverlay() != null) return;
-            if (step == 0) {
-                step = 1;
-                CreateWorldScreen.testWorld(mc, () -> mc.setScreen(new TitleScreen()));
-            } else if (step == 1 && mc.screen instanceof CreateWorldScreen screen) {
-                step = 2;
-                var create = CreateWorldScreen.class.getDeclaredMethod("onCreate");
-                create.setAccessible(true);
-                create.invoke(screen);
-            }
+            if (step > 0 || !(mc.screen instanceof TitleScreen) || mc.getOverlay() != null) return;
+            step = 1;
+            mc.createWorldOpenFlows().createFreshLevel("kontrola" + System.currentTimeMillis(), new net.minecraft.world.level.LevelSettings("kontrola", GameType.CREATIVE, false,
+                    net.minecraft.world.Difficulty.NORMAL, true, new net.minecraft.world.level.GameRules(), net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+                    new net.minecraft.world.level.levelgen.WorldOptions(1, false, false),
+                    r -> r.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getHolderOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
             return;
         }
         if (step < 3) {
@@ -121,7 +116,7 @@ final class KontrolaKlient {
         var pages = CreativeModeInventoryScreen.class.getDeclaredField("pages");
         pages.setAccessible(true);
         for (Object p : (java.util.List<?>) pages.get(screen)) {
-            var page = (net.neoforged.neoforge.client.gui.CreativeTabsScreenPage) p;
+            var page = (net.minecraftforge.client.gui.CreativeTabsScreenPage) p;
             if (page.getVisibleTabs().contains(tab)) screen.setCurrentPage(page);
         }
         var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
@@ -135,6 +130,6 @@ final class KontrolaKlient {
     }
 
     private static void shot(Minecraft mc, String name) {
-        Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), 1, c -> System.out.println("KONTROLA foto " + name));
+        Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> System.out.println("KONTROLA foto " + name));
     }
 }

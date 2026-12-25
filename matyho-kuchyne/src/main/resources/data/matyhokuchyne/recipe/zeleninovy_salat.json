@@ -2,11 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "matyhokuchyne:salat",
-    "matyhokuchyne:rajce",
-    "matyhokuchyne:cibule"
+    {
+      "item": "matyhokuchyne:salat"
+    },
+    {
+      "item": "matyhokuchyne:rajce"
+    },
+    {
+      "item": "matyhokuchyne:cibule"
+    }
   ],
   "result": {
-    "id": "matyhokuchyne:zeleninovy_salat"
+    "id": "matyhokuchyne:zeleninovy_salat",
+    "count": 1
   }
 }
