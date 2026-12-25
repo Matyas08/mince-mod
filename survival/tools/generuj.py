@@ -5,6 +5,7 @@ import json, os, sys, math, shutil
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from malba import *
 from pixely import *
+import bloky as B_
 from tvary import *
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','main','resources'); A=ROOT+'/assets/survival/'; D=ROOT+'/data/survival/'
 for d in ('blockstates','models','textures/block','textures/item','shaders'): shutil.rmtree(A+d,ignore_errors=True)
@@ -106,9 +107,9 @@ def door_state(n):
     state(n,v)
 for i,(w,_,adj,bk,wd,lf,bs,ds) in enumerate(WOODS):
     s=100+i*20; g,nom=G[w]
-    tb(w+'_log',bark(s,bk,bs)); tb(w+'_log_top',rings(s,wd,bk[1])); tb('stripped_'+w+'_log',stripped(s+1,wd)); tb('stripped_'+w+'_log_top',rings(s+2,wd,sh(wd,-14)))
-    tb(w+'_planks',planks(s+3,wd)); tb(w+'_leaves',leafy(s+4,lf,w))
-    a,b=door(s+5,wd,ds); tb(w+'_door_top',a); tb(w+'_door_bottom',b); tb(w+'_trapdoor',trapdoor(s+7,wd,ds))
+    k=20+i; t_=B_._t; tb(w+'_log',t_(B_.kura(w,k))); tb(w+'_log_top',t_(B_.letokruhy(w,k))); tb('stripped_'+w+'_log',t_(B_.odkor(w,k))); tb('stripped_'+w+'_log_top',t_(B_.letokruhy(w,k,1)))
+    tb(w+'_planks',t_(B_.prkna(w,i))); tb(w+'_leaves',t_(*B_.listi(w,60+i)))
+    a,b=B_.dvere(w,k); tb(w+'_door_top',a); tb(w+'_door_bottom',b); tb(w+'_trapdoor',B_.poklop(w,k))
     im=Image.new('RGBA',(64,128)); im.paste(a.im,(0,0)); im.paste(b.im,(0,64)); im=im.resize((32,64),0); di=Image.new('RGBA',(64,64)); di.paste(im,(16,0)); al=np.asarray(di).copy(); al[...,3]=np.where(al[...,3]>120,255,0); Image.fromarray(al).save((os.makedirs(A+'textures/item',exist_ok=True),A+f'textures/item/{w}_door.png')[1])
     sap=C(seed=s)
     if w=='pine':
@@ -440,13 +441,13 @@ for i,(n,cs,g,col) in enumerate(METALS):
     for s in srcs: cook(n+'_ingot',s,.8)
 METALS.append(('bronze','Bronz','bronzu','c98a3e'))
 for n,cs,g,col in METALS:
-    item(n+'_ingot','Ingot '+g); ti(n+'_ingot',ingot(col)); item_flat(n+'_ingot'); b=n+'_block'; block(b,'Blok '+g); tb(b,metal_block(5,col)); model(b,'minecraft:block/cube_all',{'all':b}); state(b); item_block(b); drop(b)
+    item(n+'_ingot','Ingot '+g); ti(n+'_ingot',ingot(col)); item_flat(n+'_ingot'); b=n+'_block'; block(b,'Blok '+g); tb(b,B_._t(B_.kov(n,5))); model(b,'minecraft:block/cube_all',{'all':b}); state(b); item_block(b); drop(b)
     shaped(b,['###','###','###'],**{'#':n+'_ingot'}); shapeless(n+'_ingot',[b],9,n+'_ingot_from_block'); tag('block','minecraft:mineable/pickaxe',b); tag('block','minecraft:needs_stone_tool' if n!='titanium' else 'minecraft:needs_iron_tool',b); tag('item','forge:ingots/'+n,n+'_ingot'); tag('block','minecraft:beacon_base_blocks',b)
 shapeless('bronze_ingot',['minecraft:copper_ingot']*3+['tin_ingot'],4)
 GEMS=[('ruby','Rubín','rubínu','Rubínov','e02848'),('sapphire','Safír','safíru','Safírov','3464e0'),('topaz','Topaz','topazu','Topazov','f0a628')]
 for i,(n,cs,g,adj,col) in enumerate(GEMS):
     item(n,cs); ti(n,gem(col)); item_flat(n); tag('item','survival:gems',n)
-    b=n+'_crystal'; block(b,f'{adj}ý krystal'); tb(b,crystal(340+i,col)); model(b,'minecraft:block/cube_all',{'all':b},render_type='minecraft:translucent'); state(b); item_block(b); drop(b); shaped(b,['##','##'],**{'#':n}); shapeless(n,[b],4,n+'_from_crystal'); tag('block','minecraft:mineable/pickaxe',b)
+    b=n+'_crystal'; block(b,f'{adj}ý krystal'); tb(b,B_._t({'ruby':B_.rubin,'sapphire':B_.safir,'topaz':B_.topaz}[n](),np.full((16,16),232.))); model(b,'minecraft:block/cube_all',{'all':b},render_type='minecraft:translucent'); state(b); item_block(b); drop(b); shaped(b,['##','##'],**{'#':n}); shapeless(n,[b],4,n+'_from_crystal'); tag('block','minecraft:mineable/pickaxe',b)
     k=n+'_cluster'; block(k,f'{adj}á drúza'); tb(k,facet(350+i,col)); o=Obj()
     for a_,b_,r_ in(((8,-.5,8),(8.4,14.6,7.6),2.1),((6.2,-.5,7),(3.2,10.4,5.4),1.5),((10,-.5,9.4),(13.2,9.2,11),1.45),((7.4,-.5,10.4),(6,8,13.6),1.25),((9.6,-.5,6),(11.4,7.2,2.8),1.2),((5,-.5,10),(1.8,5,12),.9),((11.4,-.5,7),(14.6,4.6,6),.85),((8,-.5,5),(6.8,5.4,2),.8)): o.add('c',prism(a_,b_,r_,6,.24,a_[0]))
     obj(k,o,{'c':k})
@@ -457,7 +458,7 @@ for i,(n,cs,g,adj,col) in enumerate(GEMS):
     model(l+'_hanging','minecraft:block/block',{'c':b,'m':'bronze_block','particle':b},render_type=CUT,elements=[el([5.5,2,5.5],[10.5,9,10.5],'c'),el([4.5,1,4.5],[11.5,2,11.5],'m'),el([4.5,9,4.5],[11.5,10.5,11.5],'m'),el([7.5,10.5,7.5],[8.5,16,8.5],'m')]+[el([x,2,z],[x+1,9,z+1],'m') for x in(4.6,10.4) for z in(4.6,10.4)])
     state(l,{'hanging=false':M(l),'hanging=true':M(l+'_hanging')}); item_block(l); drop(l); shaped(l,[' b ','bgb',' b '],b='bronze_ingot',g=n); tag('block','minecraft:mineable/pickaxe',l)
 item('amber','Jantar'); ti('amber',raw(9,'f0a030')); item_flat('amber'); tag('item','survival:gems','amber')
-block('amber_block','Jantarový blok'); tb('amber_block',crystal(349,'e8951c')); model('amber_block','minecraft:block/cube_all',{'all':'amber_block'},render_type='minecraft:translucent'); state('amber_block'); item_block('amber_block'); drop('amber_block'); shaped('amber_block',['##','##'],**{'#':'amber'}); shapeless('amber',['amber_block'],4,'amber_from_block'); tag('block','minecraft:mineable/pickaxe','amber_block')
+block('amber_block','Jantarový blok'); tb('amber_block',B_._t(B_.jantar(3),np.full((16,16),232.))); model('amber_block','minecraft:block/cube_all',{'all':'amber_block'},render_type='minecraft:translucent'); state('amber_block'); item_block('amber_block'); drop('amber_block'); shaped('amber_block',['##','##'],**{'#':'amber'}); shapeless('amber',['amber_block'],4,'amber_from_block'); tag('block','minecraft:mineable/pickaxe','amber_block')
 shaped('minecraft:torch',['a','s'],6,'torch_from_amber',a='amber',s='minecraft:stick')
 # nástroje a zbroj
 KINDS={'sword':(['#','#','s'],'meč'),'pickaxe':(['###',' s ',' s '],'krumpáč'),'axe':(['##','#s',' s'],'sekera'),'shovel':(['#','s','s'],'lopata'),'hoe':(['##',' s',' s'],'motyka')}
@@ -608,7 +609,8 @@ for p in('zvirata.py','svet.py'):
     if os.path.exists(p): exec(open(p).read())
 im_=render(ZOO['crayfish'].q,{'t':np.asarray(ZOO['crayfish'].im)},64,150,42,down=True); im_.save(A+'textures/item/crayfish_meat.png'); a_=np.asarray(im_).astype(float); a_[...,:3]=a_[...,:3].mean(-1,keepdims=True)*np.array([2.3,.75,.4])+8; Image.fromarray(np.clip(a_,0,255).astype(np.uint8)).save(A+'textures/item/cooked_crayfish.png')
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'stiny.py')).read())
-for n_ in('pebble_gravel','thermal_stone','pebble','fire_stone','ash','ash_hot','ember','charred'): p=A+f'textures/block/{n_}.png'; hrube(Image.open(p)).save(p)
+tb('pebble_gravel',B_._t(B_.sterk())); tb('thermal_stone',B_._t(B_.termal(7)))
+for n_ in('pebble','fire_stone','ash','ash_hot','ember','charred'): p=A+f'textures/block/{n_}.png'; hrube(Image.open(p)).save(p)
 open(A+'models/obj/vse.mtl','w').write(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in sorted(MATS)))
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'shadery.py')).read())
 for (k,n),v in TAGS.items():
