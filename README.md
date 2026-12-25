@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.9.2.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.9.2.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.9.3.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.9.3.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -112,7 +112,7 @@ Vesničané místo hekání říkají vtipné hlášky. Mluví česky různými 
 
 Kdo chce raději angličtinu, nastaví `vesnicane.jazykHlasu = "anglicky"`.
 
-Anglické hlasy jsou z projektu [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (licence Apache 2.0), český z projektu [Piper](https://github.com/rhasspy/piper) (hlas „jirka“, licence CC0; různé postavy vznikly úpravou jeho výšky a barvy). Vypnout to jde v nastavení: `vesnicane.mluvi = false`.
+Anglické hlasy jsou z projektu [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (licence Apache 2.0), české z modelu [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (licence OpenRAIL-M). Vypnout to jde v nastavení: `vesnicane.mluvi = false`.
 
 ## Obraz s vlastní fotkou
 
