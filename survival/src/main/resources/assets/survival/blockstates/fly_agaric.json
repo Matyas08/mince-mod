@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"survival:block/fly_agaric"}}}
+{"variants":{"":[{"model":"survival:block/fly_agaric"},{"model":"survival:block/fly_agaric","y":90},{"model":"survival:block/fly_agaric","y":180},{"model":"survival:block/fly_agaric","y":270}]}}

@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"survival:block/pine_leaves"}}}
+{"variants":{"":[{"model":"survival:block/pine_leaves"},{"model":"survival:block/pine_leaves","y":90},{"model":"survival:block/pine_leaves","x":90},{"model":"survival:block/pine_leaves","x":90,"y":90},{"model":"survival:block/pine_leaves","x":180},{"model":"survival:block/pine_leaves","x":180,"y":90}]}}

@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"survival:block/willow_leaves"}}}
+{"variants":{"":[{"model":"survival:block/willow_leaves"},{"model":"survival:block/willow_leaves","y":90},{"model":"survival:block/willow_leaves","x":90},{"model":"survival:block/willow_leaves","x":90,"y":90},{"model":"survival:block/willow_leaves","x":180},{"model":"survival:block/willow_leaves","x":180,"y":90}]}}

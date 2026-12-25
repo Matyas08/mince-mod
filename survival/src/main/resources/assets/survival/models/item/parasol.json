@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"survival:block/parasol"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"survival:item/parasol"}}

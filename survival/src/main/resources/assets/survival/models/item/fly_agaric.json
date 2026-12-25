@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"survival:block/fly_agaric"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"survival:item/fly_agaric"}}

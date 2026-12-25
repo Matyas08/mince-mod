@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"survival:block/ruby_cluster"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"survival:item/ruby_cluster"}}

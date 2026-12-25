@@ -40,7 +40,11 @@ public final class CaveFeature extends Feature<NoneFeatureConfiguration> {
             if (d < 1) l.put(p, Land.AIR);
             else if (d < 1.22) {
                 BlockState s = l.level.getBlockState(p);
-                if (!s.getFluidState().isEmpty() || d < 1.12 && !s.isAir() && !s.is(Blocks.BEDROCK) && !s.hasBlockEntity()) l.put(p, l.pick(wall).defaultBlockState());
+                if (!s.getFluidState().isEmpty() || d < 1.12 && !s.isAir() && !s.is(Blocks.BEDROCK) && !s.hasBlockEntity()) {
+                    // Souvislé plochy jednoho kamene, ne náhodná mozaika
+                    double patch = l.zones.detail(p.getX() + p.getY() * 0.5, p.getZ() + p.getY() * 0.5, 9) * 0.5 + 0.5;
+                    l.put(p, wall[Math.clamp((int) (patch * wall.length), 0, wall.length - 1)].defaultBlockState());
+                }
             }
         }
     }
@@ -82,6 +86,10 @@ public final class CaveFeature extends Feature<NoneFeatureConfiguration> {
                     l.put(q.south(), Land.s(kind + "_crystal"));
                 }
             }
+            // Ostrá špička ve směru růstu
+            Direction to = Direction.getNearest(way.x, way.y, way.z);
+            BlockPos end = BlockPos.containing(p.add(way.scale(length - 1))).relative(to);
+            if (l.level.getBlockState(end).isAir()) l.put(end, Land.s(kind + "_cluster").setValue(AmethystClusterBlock.FACING, to));
         }
         // Střed poznává stará mapa
         BlockPos mid = drop(l, c, 13);

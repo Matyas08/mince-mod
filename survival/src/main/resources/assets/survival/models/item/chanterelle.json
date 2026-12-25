@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"survival:block/chanterelle"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"survival:item/chanterelle"}}

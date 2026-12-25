@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"survival:block/sapphire_cluster"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"survival:item/sapphire_cluster"}}

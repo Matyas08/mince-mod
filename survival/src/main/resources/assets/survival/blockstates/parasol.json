@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"survival:block/parasol"}}}
+{"variants":{"":[{"model":"survival:block/parasol"},{"model":"survival:block/parasol","y":90},{"model":"survival:block/parasol","y":180},{"model":"survival:block/parasol","y":270}]}}

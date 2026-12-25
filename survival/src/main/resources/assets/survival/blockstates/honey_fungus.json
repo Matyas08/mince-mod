@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"survival:block/honey_fungus"}}}
+{"variants":{"":[{"model":"survival:block/honey_fungus"},{"model":"survival:block/honey_fungus","y":90},{"model":"survival:block/honey_fungus","y":180},{"model":"survival:block/honey_fungus","y":270}]}}

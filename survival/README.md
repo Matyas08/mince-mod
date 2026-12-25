@@ -2,9 +2,9 @@
 
 Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně pro **Minecraft 1.21.1** s **Forge** (Java 21).
 
-**[⬇ Stáhnout survival-1.21.1-1.0.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.0.0.jar)**
+**[⬇ Stáhnout survival-1.21.1-1.1.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.1.0.jar)**
 
-![Tábor, zvířata, chata a krystalová jeskyně](../docs/survival.jpg)
+![Zvířata, houby, keře, krystaly a pařezy](../docs/survival.jpg)
 
 ## Instalace
 
@@ -15,6 +15,13 @@ Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně pro 
 > **Nová krajina vzniká jen tam, kde ještě nikdo nebyl.** Vaše stavby a prozkoumaná místa zůstanou, jak jsou. Nová zvířata se objeví i ve staré krajině.
 
 > Když hraješ sólo svět na svém počítači, Minecraft před načtením ukáže varování o „experimentálním nastavení". Ukazuje ho u každého modu, který přidává krajinu, stačí ho potvrdit. Na serveru se neobjeví.
+
+## Shadery (Complementary Unbound)
+
+Zvířata, houby, kameny, krystaly a další věci mají hladké 3D tvary a podrobné textury. Mod v sobě nese i nastavení pro shadery **Complementary Unbound** a **Reimagined**: listí a květiny se mají vlnit ve větru, krystaly a jeskynní rostliny svítit a kovy lesknout.
+
+- Nastavení čte **OptiFine**. V jiném modu na shadery (Oculus, Iris) se nové věci zobrazí, ale bez těchto efektů.
+- Shader si každý hráč dává jen k sobě do hry, na server nepatří.
 
 ## Kempování
 

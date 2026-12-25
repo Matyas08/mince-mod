@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"survival:block/bluecap"}}}
+{"variants":{"":[{"model":"survival:block/bluecap"},{"model":"survival:block/bluecap","y":90},{"model":"survival:block/bluecap","y":180},{"model":"survival:block/bluecap","y":270}]}}

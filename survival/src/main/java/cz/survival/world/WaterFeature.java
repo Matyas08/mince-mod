@@ -117,11 +117,11 @@ public final class WaterFeature extends Feature<NoneFeatureConfiguration> {
                 l.put(wx, low - deep, wz, hot ? Land.s("thermal_stone") : bed(l, wx, wz, false));
                 l.put(wx, low - deep - 1, wz, Blocks.STONE);
             } else if (d <= r + 1.6) {
-                BlockState rim = hot ? l.pick(Land.s("thermal_stone"), Blocks.CALCITE.defaultBlockState(), Blocks.TUFF.defaultBlockState()) : l.pick(Land.s("pebble_gravel"), Blocks.GRAVEL.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState());
+                BlockState rim = hot ? Land.s("thermal_stone") : l.pick(Land.s("pebble_gravel"), Blocks.GRAVEL.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState());
                 int y = l.raw(wx, wz);
                 if (y >= low) l.put(wx, y, wz, rim);
                 for (int k = Math.min(y, low); k <= low; k++) l.put(wx, k, wz, rim);
-                if (hot && l.chance(4)) l.put(wx, y + 1, wz, l.pick(Blocks.CALCITE, Blocks.TUFF));
+                if (hot && l.chance(4)) l.put(wx, y + 1, wz, Land.s("thermal_stone"));
             }
         }
         return true;

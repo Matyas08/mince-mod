@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"survival:block/shadecap"}}}
+{"variants":{"":[{"model":"survival:block/shadecap"},{"model":"survival:block/shadecap","y":90},{"model":"survival:block/shadecap","y":180},{"model":"survival:block/shadecap","y":270}]}}

@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"survival:block/white_water_lily"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"survival:item/white_water_lily"}}

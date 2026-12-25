@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"survival:block/boletus"}}}
+{"variants":{"":[{"model":"survival:block/boletus"},{"model":"survival:block/boletus","y":90},{"model":"survival:block/boletus","y":180},{"model":"survival:block/boletus","y":270}]}}
