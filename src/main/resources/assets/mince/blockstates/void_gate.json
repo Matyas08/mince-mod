@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mince:block/void_gate"
+    }
+  }
+}

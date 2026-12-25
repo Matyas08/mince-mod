@@ -44,6 +44,10 @@ public final class MinceMod {
     public static final RegistryObject<Block> VOID_GOLD = machine("gold", () -> net.minecraft.world.item.Items.GOLD_INGOT, 4);
     public static final RegistryObject<Block> VOID_DIAMOND = machine("diamond", () -> net.minecraft.world.item.Items.DIAMOND_BLOCK, 1);
 
+    /** Bez předmětu: do vchodu chrámu ji dává mod sám. */
+    public static final RegistryObject<Block> VOID_GATE = BLOCKS.register("void_gate", () -> new VoidGateBlock(
+            BlockBehaviour.Properties.of().strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.GLASS).lightLevel(s -> 11)));
+
     public static final RegistryObject<Item> WIZARD_HAT = ITEMS.register("wizard_hat", HatItem::new);
     public static final RegistryObject<Item> CAPTAIN_HAT = ITEMS.register("captain_hat", HatItem::new);
     public static final RegistryObject<Item> POSTMAN_CAP = ITEMS.register("postman_cap", HatItem::new);

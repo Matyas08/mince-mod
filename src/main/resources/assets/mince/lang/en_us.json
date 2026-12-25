@@ -58,7 +58,7 @@
   "mince.label.iron": "Železný stroj\nHoď dovnitř 2 železné ingoty",
   "mince.label.gold": "Zlatý stroj\nHoď dovnitř 4 zlaté ingoty",
   "mince.label.diamond": "Diamantový stroj\nHoď dovnitř 1 diamantový blok",
-  "mince.label.temple": "Chrám voidu\nVstup 1 stříbrná mince na 15 minut",
+  "mince.label.temple": "Chrám voidu\nKlikni na bránu: 1 stříbrná mince na 15 minut",
   "block.mince.pedestal": "Podstavec",
   "block.mince.jar": "Sklenice",
   "block.mince.sack": "Pytel",
@@ -316,8 +316,10 @@
   "mince.temple.lore": "Otevřeno na %s minut",
   "mince.temple.no": "Teď ne",
   "mince.temple.left": "Chrám voidu – zbývá %s",
-  "mince.temple.opened": "Chrám se ti otevřel na %s minut. Pojď dál!",
+  "mince.temple.opened": "Brána se ti otevřela na %s minut. Vítej v chrámu! Ven se dostaneš kliknutím na bránu.",
   "mince.temple.expired": "Čas vypršel a void tě vyhodil ven. Další vstup se platí znovu.",
   "mince.nugetka.closed": "ZAVŘENO\nZlatomil Nugetka je nemocný\nLeží doma ve městě",
-  "mince.nugetka.sick": "Zlatomil Nugetka: „Hepčí! Dneska neprodávám, přijď, až mi bude líp…“"
+  "mince.nugetka.sick": "Zlatomil Nugetka: „Hepčí! Dneska neprodávám, přijď, až mi bude líp…“",
+  "block.mince.void_gate": "Brána voidu",
+  "mince.temple.creative": "V kreativu máš vstup do chrámu zdarma"
 }
