@@ -1,244 +1,190 @@
-# Zvířata: hladká těla s malovanou srstí, kořist, výskyt. Osy: y dolů (země 24), z- je dopředu.
-from tvary import *
-from tvary import _h
+# Zvířata: hranaté modely z mnoha kvádrů s pixelovou srstí, kořist, výskyt. Osy: y dolů (země 24), z- je dopředu.
 for d in('critters','textures/entity'): shutil.rmtree(A+d,ignore_errors=True)
 shutil.rmtree(D+'loot_table/entities',ignore_errors=True)
-def coat(base,belly=None,back=None,dabs=(),blotch=None,fur=.16,vary=.12,low=.25,mark=None,seed=3):
-    """Srst: hřbet, břicho, skvrny. dabs: (střed, poloměr, barva[, měkkost]), kreslí se zrcadlově vlevo i vpravo."""
-    def f(P,N):
-        c=np.broadcast_to(rgb(base),P.shape).copy()
-        if back: c=lerp(c,back,smooth(.35,.95,-N[...,1]+(fbm3(P,.6,seed)-.5)*.5))
-        if blotch: col,fr,th=blotch; c=lerp(c,col,spots(P,fr,seed)*(1-smooth(.3,.7,N[...,1]))*.85)
-        if belly: c=lerp(c,belly,smooth(low,low+.5,N[...,1]+(fbm3(P,.8,seed+5)-.5)*.4))
-        if mark: c=mark(P,N,c)
-        Q=P*np.array([np.where(True,1,1),1,1]); Q=np.stack([np.abs(P[...,0]),P[...,1],P[...,2]],-1)
-        for d in dabs:
-            r=np.array(d[1] if hasattr(d[1],'__len__') else (d[1],)*3,float); q=np.linalg.norm((Q-np.array(d[0],float))/r,axis=-1); s=d[3] if len(d)>3 else .25; c=lerp(c,d[2],1-smooth(1-s,1+s,q+(fbm3(P,1.5,seed+2)-.5)*s))
-        c=c*(1+vary*(fbm3(P,.45,seed+20)-.5)*2)[...,None]
-        return c,fur
+def _n(x,y,z,s):
+    n=(int(x)*374761393+int(y)*668265263+int(z)*1440662683+s*1274126177)&0xffffffff; n=((n^(n>>13))*1274126177)&0xffffffff; return ((n^(n>>16))&0xffff)/65535
+def fur(base,back=None,belly=None,spots=None,amp=11,sock=None):
+    """Pixelová srst ve čtyřech odstínech. Strany: u nahoře, d dole, f čelo, b záď, r/l boky (q = sloupec od čumáku, r = řádek shora)."""
+    def f(s,q,r,w,hh,k):
+        t=_n(q//2,r,k,3)*.55+_n(q,r,k,7)*.45; e=(-amp,-amp//3,amp//3,amp)[min(3,int(t*4))]; c=base
+        if s not in'ud':
+            if back and (r==0 or r==1 and hh>4 and _n(q,1,k,5)>.45): c=back
+            if belly and (r==hh-1 and hh>3 or r==hh-2 and hh>5 and _n(q,2,k,6)>.5): c=belly
+            e+=int(8-18*r/max(1,hh-1)) if hh>2 else 0
+        if s=='u' and back: c=back
+        if s=='d' and belly: c=belly
+        if spots and s!='d' and c!=belly and _n(q//2+(r//2)*3,r//2,k,11)>.68: c=spots
+        if sock and s!='u' and (s=='d' or r>=hh-sock[1]): c=sock[0]
+        return c,e
     return f
-def plain(c,e=.08): return coat(c,fur=e,vary=.06)
-def eye(iris=None,slit=False):
-    def f(P,N):
-        c=np.broadcast_to(rgb('0c0a09'),P.shape).copy()
-        if iris:
-            C=P.reshape(-1,3).mean(0); sx=np.sign(C[0]) or 1; look=unit(np.array([sx*1.,-.1,-1.1])); d=N@look; c=np.broadcast_to(rgb(iris),P.shape)*(.75+.35*np.clip(d,0,1))[...,None]; c=np.where((d>.86)[...,None],rgb('080706'),c); c=np.where((d<.35)[...,None],rgb('2a2018'),c)
-        g=N@unit(np.array([.25,-.8,-.55])); return np.where((g>.93)[...,None],rgb('f4f6f8'),c),0
-    return f
-def feather(base,tip,edge,scale=1.3,axis=2,belly=None,cross_=1):
-    """Peří v řadách jako tašky na střeše."""
-    def f(P,N):
-        a=P[...,axis]/scale; b=(P[...,1] if axis==2 else P[...,0]+P[...,2])/scale*1.25; row=np.floor(a); w=np.abs(((b+.5*(row%2))%1)-.5)*2; t=(a%1)+w*w*.35
-        c=lerp(np.broadcast_to(rgb(base),P.shape),tip,smooth(.3,1.,t)); c=lerp(c,edge,smooth(.86,1.02,t)*.8)
-        if belly: c=lerp(c,belly,smooth(.1,.7,N[...,1]))
-        return c*(1+.2*(fbm3(P,1.2,4)-.5))[...,None],.07
-    return f
-def spots(P,f,seed):
-    """Kulaté rozházené skvrny."""
-    Q=P*f; i=np.floor(Q).astype(np.int64); m=np.zeros(P.shape[:-1])
-    for a in(-1,0,1):
-        for b in(-1,0,1):
-            for c in(-1,0,1):
-                k=i+np.array([a,b,c]); o=np.stack([_h(k[...,0],k[...,1],k[...,2],seed+n) for n in(1,2,3)],-1); d=np.linalg.norm(Q-(k+.15+.7*o),axis=-1); m=np.maximum(m,1-smooth(.2,.34,d+.0*o[...,0]))
-    return m
+def flat(c,amp=6): return fur(c,amp=amp)
 class Zoo:
-    def __init__(s,name,cs,w=256):
-        s.n=name;s.parts={};s.piv={};s.items=[];s.w=w;LANG['entity.survival.'+name]=cs;LANG[f'item.survival.{name}_spawn_egg']='Vejce: '+cs[0].lower()+cs[1:]
+    def __init__(s,name,cs,w=128):
+        s.n=name;s.parts={};s.piv={};s.items=[];s.w=w;s.k=0;LANG['entity.survival.'+name]=cs;LANG[f'item.survival.{name}_spawn_egg']='Vejce: '+cs[0].lower()+cs[1:]
         J(A+f'models/item/{name}_spawn_egg.json',{'parent':'minecraft:item/template_spawn_egg'})
-    def part(s,n,pivot,parent=''): s.piv[n]=np.array(pivot,float); s.parts[n]={'parent':parent,'pivot':[round(float(v),3) for v in s.piv[n]-(s.piv[parent] if parent else 0)]}; s.cur=n; return s
-    def put(s,g,c,px=5.): s.items.append((s.cur,g,c,px*1.35)); return s
-    def tube(s,rows,c,px=5.,**k): return s.put(tube(rows,**k),c,px)
-    def ball(s,p,r,c,px=5.,**k): return s.put(ball(p,r,**k),c,px)
-    def pair(s,p,r,c,**k):
-        for sx in(-1,1): s.ball((p[0]*sx,p[1],p[2]),r,c,**k)
+    def part(s,n,pivot,parent=''): s.piv[n]=np.array(pivot,float); s.parts[n]={'parent':parent,'pivot':[round(float(v),3) for v in s.piv[n]-(s.piv[parent] if parent else 0)],'mesh':[]}; s.cur=n; return s
+    def box(s,x,y,z,w,hh,d,c,rot=(0,0,0),at=None,px=(),only=None):
+        """px: (strana, sloupec, řádek, barva[, odstín]); strana 's' kreslí na oba boky zrcadlově. at: střed otáčení."""
+        s.k+=1; s.items.append((s.cur,(x,y,z,w,hh,d),c if callable(c) else flat(c),rot,at or (x+w/2,y+hh/2,z+d/2),px,s.k,only)); return s
+    def mid(s,y,z,w,hh,d,c,**k): return s.box(-w/2,y,z,w,hh,d,c,**k)
+    def two(s,x,y,z,w,hh,d,c,rot=(0,0,0),at=None,name=None,pivot=None,parent='',**k):
+        """Dvojice vlevo a vpravo; x je vnitřní hrana pravého kusu."""
+        for i,g in((0,-1),(1,1)):
+            if name: s.part(f'{name}{i}',(pivot[0]*g,*pivot[1:]),parent)
+            s.box(x if g>0 else -x-w,y,z,w,hh,d,c,rot=(rot[0],rot[1]*g,rot[2]*g),at=(at[0]*g,*at[1:]) if at else None,**k)
         return s
-    def two(s,rows,c,name=None,pivot=None,parent='',**k):
-        for i,sx in((0,-1),(1,1)):
-            if name: s.part(f'{name}{i}',(pivot[0]*sx,*pivot[1:]),parent)
-            s.tube([(r[0]*sx,*r[1:]) for r in rows],c,**k)
-        return s
-    def legs(s,x,zf,zb,top,w,c,foot='hoof',bend=1.,inn=.3):
-        """Čtyři nohy s ramenem, kolenem a hlezenem."""
-        H=24-top
-        for i,(sx,z,hind) in enumerate(((-1,zf,0),(1,zf,0),(-1,zb,1),(1,zb,1))):
-            Y=lambda t:top+H*t; X=lambda q:sx*(x-inn*q)
-            if hind: rows=[(X(3.2),Y(-.5),z,.7*w,1.3*w),(X(2),Y(-.2),z-.15*w,1.35*w,2.4*w),(X(.6),Y(.08),z-.2*w,1.3*w,1.95*w),(X(0),Y(.32),z+.5*w*bend,.85*w,1.15*w),(X(0),Y(.46),z+1.25*w*bend,.68*w,.9*w),(X(0),Y(.62),z+.95*w*bend,.6*w,.68*w),(X(0),Y(.86),z+.25*w,.56*w,.62*w)]
-            else: rows=[(X(3.2),Y(-.5),z+.2*w,.7*w,1.1*w),(X(2),Y(-.2),z+.1*w,1.25*w,1.9*w),(X(.6),Y(.08),z-.05*w,1.1*w,1.45*w),(X(0),Y(.36),z-.1*w,.78*w,.9*w),(X(0),Y(.46),z-.15*w,.8*w,.92*w),(X(0),Y(.6),z-.05*w,.58*w,.64*w),(X(0),Y(.86),z,.55*w,.6*w)]
-            if foot=='hoof': rows+=[(X(0),Y(.93),z-.25*w,.72*w,.8*w),(X(0),24,z-.5*w,.82*w,1.05*w)]
-            else: rows+=[(X(0),24-.75*w,z-.1*w,.7*w,.75*w)]
-            s.part(f'leg{i}',(sx*x,top,z)).tube(rows,c,hint=(0,0,1),seg=9,sub=2,cap=(.4,None),px=4.5)
-            if foot!='hoof':
-                s.put(ball((sx*x,24-.45*w,z-.45*w),(.92*w,.72*w,1.25*w),seg=10,rings=7,flat=-9),c,5)
-                for q in(-.62,-.21,.21,.62): s.ball((sx*x+q*w,24-.36*w,z-(1.5 if abs(q)<.5 else 1.3)*w),(.27*w,.34*w,.42*w),c,seg=6,rings=5)
+    def legs(s,x,zf,zb,y,up,lo,c,c2,foot=None,step=.5):
+        """Nohy: stehno, holeň posunutá v kloubu a chodidlo. up/lo = (šířka, výška, hloubka)."""
+        for i,(g,z,hind) in enumerate(((-1,zf,0),(1,zf,0),(-1,zb,1),(1,zb,1))):
+            s.part(f'leg{i}',(g*x,y,z)); u=(up[0],up[1],up[2]+(1 if hind and up[2]>2 else 0)); top=24-lo[1]-(foot[1] if foot else 0); dz=step if hind else 0
+            s.box(g*x-u[0]/2,top-u[1]+.5,z-u[2]/2,*u,c).box(g*x-lo[0]/2,top,z-lo[2]/2+dz,*lo,c2)
+            if foot: s.box(g*x-foot[0]/2,24-foot[1],z-foot[2]+lo[2]/2+dz,*foot[:3],foot[3],px=[('f',q,foot[1]-1,foot[4]) for q in range(0,int(foot[0]),2)] if len(foot)>4 else ())
         return s
     def save(s):
-        pad=2; rects=[]; x=y=row=0
-        for _,g,_,px in s.items:
-            circ=np.linalg.norm(np.diff(g.P,axis=1),axis=-1).sum(1).max(); ln=np.linalg.norm(np.diff(g.P,axis=0),axis=-1).sum(0).mean(); ww=int(min(s.w-2*pad,max(8,circ*px))); hh=int(max(8,ln*px)); rects.append([ww,hh])
-        order=sorted(range(len(rects)),key=lambda i:-rects[i][1])
-        for i in order:
-            ww,hh=rects[i]
-            if x+ww+2*pad>s.w: x=0;y+=row;row=0
-            rects[i]+=[x+pad,y+pad]; x+=ww+2*pad; row=max(row,hh+2*pad)
-        h_=64
-        while h_<y+row: h_*=2
-        im=np.zeros((h_,s.w,4)); rng=np.random.default_rng(len(s.n)*7); s.q=[]
-        for (pn,g,c,px),(ww,hh,rx,ry) in zip(s.items,rects):
-            P,N=g.sample(hh,ww); col,fur=c(P,N)
-            if fur:
-                st=rng.random((hh//4+3,ww)); yy=np.linspace(0,hh//4+1,hh); i=yy.astype(int); t=(yy-i)[:,None]; st=st[i]*(1-t)+st[i+1]*t; st=.65*st+.35*rng.random((hh,ww)); col=col*(1+fur*(st-.5)*2)[...,None]
-            col=col*(1-.16*np.clip(N[...,1],0,1))[...,None]; col=np.clip(np.pad(col,((pad,pad),(pad,pad),(0,0)),'edge'),0,255)
-            im[ry-pad:ry+hh+pad,rx-pad:rx+ww+pad,:3]=col; im[ry-pad:ry+hh+pad,rx-pad:rx+ww+pad,3]=255
-            n,m,_=g.P.shape; q=g.quads(lambda i,j:((rx+.5+(ww-1)*j/(m-1))/s.w,(ry+.5+(hh-1)*i/(n-1))/h_)); s.q+=[(k,'t') for k in q]
-            s.parts[pn].setdefault('mesh',[]).extend(round(float(v),4 if a==1 else 2) for k in q for vert in k for a,vec in((0,vert[0]-s.piv[pn]),(1,vert[1]),(2,vert[2])) for v in vec)
+        F=[]
+        for pn,(x,y,z,w,hh,d),c,rot,at,px,k,only in s.items:
+            for sd,(a,b) in {'f':(w,hh),'b':(w,hh),'r':(d,hh),'l':(d,hh),'u':(w,d),'d':(w,d)}.items():
+                if only and sd not in only: continue
+                F.append((pn,(x,y,z,w,hh,d),c,rot,at,px,k,sd,max(1,round(a)),max(1,round(b))))
+        F.sort(key=lambda f:-f[9]); X=Y=row=0; P=[]
+        for f in F:
+            if X+f[8]>s.w: X=0;Y+=row;row=0
+            P.append((X,Y)); X+=f[8]; row=max(row,f[9])
+        H=32
+        while H<Y+row: H*=2
+        im=np.zeros((H,s.w,4)); s.q=[]
+        for (pn,(x,y,z,w,hh,d),c,rot,at,px,k,sd,a,b),(u,v) in zip(F,P):
+            for q in range(a):
+                for r_ in range(b):
+                    col=c(sd,q,r_,a,b,k); e=0
+                    if isinstance(col[1],(int,float)): col,e=col
+                    im[v+r_,u+q]=(*sh(col,e+{'u':9,'d':-20,'b':-5}.get(sd,0)),255)
+            for p_ in px:
+                if p_[0]==sd or p_[0]=='s' and sd in'rl':
+                    if 0<=p_[1]<a and 0<=p_[2]<b: im[v+p_[2],u+p_[1]]=(*sh(p_[3],p_[4] if len(p_)>4 else 0),255)
+            g_=.004+(k*7%17)*.004; x,y,z,w,hh,d=x-g_,y-g_,z-g_,w+2*g_,hh+2*g_,d+2*g_   # drobný rozdíl velikosti, ať se překryté stěny neperou
+            x1,y1,z1=x+w,y+hh,z+d
+            # rohy: levý horní, levý dolní, pravý dolní, pravý horní podle textury
+            V={'f':[(x,y,z),(x,y1,z),(x1,y1,z),(x1,y,z)],'b':[(x,y,z1),(x,y1,z1),(x1,y1,z1),(x1,y,z1)],'r':[(x,y,z),(x,y1,z),(x,y1,z1),(x,y,z1)],'l':[(x1,y,z),(x1,y1,z),(x1,y1,z1),(x1,y,z1)],'u':[(x,y,z),(x,y,z1),(x1,y,z1),(x1,y,z)],'d':[(x,y1,z),(x,y1,z1),(x1,y1,z1),(x1,y1,z)]}[sd]
+            N=np.array({'f':(0,0,-1),'b':(0,0,1),'r':(-1,0,0),'l':(1,0,0),'u':(0,-1,0),'d':(0,1,0)}[sd],float); t=.02; T4=[(u+t,v+t),(u+t,v+b-t),(u+a-t,v+b-t),(u+a-t,v+t)]
+            rx,ry,rz=rot; R_=np.array([[math.cos(rz),-math.sin(rz),0],[math.sin(rz),math.cos(rz),0],[0,0,1]])@np.array([[math.cos(ry),0,math.sin(ry)],[0,1,0],[-math.sin(ry),0,math.cos(ry)]])@np.array([[1,0,0],[0,math.cos(rx),-math.sin(rx)],[0,math.sin(rx),math.cos(rx)]]); o=np.array(at,float)
+            Q=[(R_@(np.array(p,float)-o)+o,(tx/s.w,ty/H),R_@N) for p,(tx,ty) in zip(V,T4)]
+            if np.cross(Q[1][0]-Q[0][0],Q[2][0]-Q[1][0])@Q[0][2]<0: Q=Q[::-1]
+            s.q.append((Q,'t')); s.parts[pn]['mesh'].extend(round(float(g_),4) for p,uv,n_ in Q for vec in(p-s.piv[pn],uv,n_) for g_ in vec)
         J(A+f'critters/{s.n}.json',{'parts':s.parts}); s.im=Image.fromarray(im.astype(np.uint8),'RGBA'); p=A+f'textures/entity/{s.n}.png'; os.makedirs(os.path.dirname(p),exist_ok=True); s.im.save(p); ZOO[s.n]=s
-ZOO={}
-def sock(col,y,base_soft=1.2): return lambda P,N,c:lerp(c,col,smooth(y-base_soft,y+base_soft*.4,P[...,1]))
+ZOO={}; BK='14100e'; WH='f4f1ea'
+def eye(q,r_,iris=None): return [('s',q,r_,BK),('s',q+1,r_,iris or WH)] if iris is None else [('s',q,r_,BK),('s',q+1,r_,iris)]
 # --- jelen ---
-z=Zoo('deer','Jelen',384); br,bl,bk='a06e40','d9c3a2','7c5230'
-fur_=coat(br,bl,bk,dabs=[((0,6.5,11),(3,3.4,2.2),'efe6d4')]); leg_=coat(br,None,None,mark=lambda P,N,c:lerp(lerp(c,'7a5232',smooth(16,20,P[...,1])),'1d1612',smooth(22.5,22.9,P[...,1])))
-z.part('body',(0,9,0)).tube([(0,8.6,-9.2,2.2,2.9),(0,8.9,-7,3.1,4.1),(0,9.2,-3.5,3.5,4.4),(0,9.1,.5,3.5,4.1),(0,8.6,4.5,3.4,3.8),(0,8.3,7.5,3.,3.5),(0,8,9.3,1.9,2.4)],fur_,seg=16)
-z.part('neck',(0,6,-8)).tube([(0,8.8,-6.5,2.5,3.6),(0,6.3,-8.8,2.1,2.9),(0,3,-10.4,1.65,2.2),(0,0,-11.5,1.4,1.8),(0,-1.8,-12,1.35,1.6)],coat('946238',bl,bk,low=.35),seg=12)
-hd=coat(br,bl,'86592f',low=.45,dabs=[((0,-1.4,-20),(1.2,.75,.9),'17110e',.1),((1.5,-2.6,-14.9),(.45,.6,.75),'c8ab84'),((0,-.4,-19.2),(1.5,.55,1.4),'e6d8c0')])
-z.part('head',(0,-1.6,-12),'neck').tube([(0,-2.3,-10.9,1.3,1.4),(0,-2.6,-12.6,1.7,1.8),(0,-2.2,-14.6,1.55,1.65),(0,-1.5,-17,1.05,1.15),(0,-1.1,-19,.9,.9),(0,-1.05,-19.9,.75,.7)],hd,seg=12)
-z.pair((1.4,-2.75,-14.7),(.36,.45,.5),eye(),seg=8,rings=6)
-z.two([(1.2,-3.6,-12,.5,.35),(2.5,-4.6,-11.8,1.05,.4),(3.9,-5.5,-11.6,.95,.3),(5.1,-6.2,-11.5,.15,.1)],coat('8e5f36',mark=lambda P,N,c:lerp(c,'e8d2b8',smooth(.3,.8,-N[...,2]))),'ear',(1.2,-3.6,-12),'head',hint=(0,0,1),seg=8)
-z.part('antlers',(0,-3.8,-12.5),'head'); an=lambda P,N:(lerp(np.broadcast_to(rgb('8a6a48'),P.shape),'eadfc6',smooth(-7,-13,P[...,1]))*(.85+.3*noise3(P,2.2,8))[...,None],.12)
-z.two([(.8,-3.6,-12.6,.55,.55),(1.7,-6,-11.8,.42,.42),(3.4,-8.6,-11.2,.38,.38),(4.6,-11.4,-11.6,.32,.32),(4.7,-14,-12.6,.05,.05)],an,hint=(0,0,1),seg=6)
-for rows in([(1.2,-4.8,-12.4,.3,.3),(1.7,-5.6,-14.6,.24,.24),(1.9,-7.2,-16,.04,.04)],[(2.4,-7.2,-11.5,.3,.3),(3,-8.2,-13.6,.22,.22),(3.1,-9.8,-14.6,.04,.04)],[(4.1,-10,-11.2,.28,.28),(5.6,-11.4,-10.6,.2,.2),(6.3,-13,-10.8,.04,.04)],[(4.6,-11.6,-11.7,.26,.26),(3.7,-13,-11.2,.18,.18),(3.3,-14.4,-11.3,.04,.04)]): z.two(rows,an,hint=(0,0,1),seg=5)
-z.legs(2.3,-6.2,6.6,12,1.,leg_); z.part('tail',(0,6,9.2)).tube([(0,6,9.3,.8,.6),(0,7.4,10.3,1,.6),(0,9.2,10.5,.4,.3)],coat('f0e8d8',mark=lambda P,N,c:lerp(c,bk,smooth(.2,.7,N[...,2]))),hint=(0,0,1),seg=8); z.save()
+z=Zoo('deer','Jelen'); br,bk,bl='a56b3c','7f4d2a','dcc4a0'; f_=fur(br,bk,bl)
+z.part('body',(0,9,0)).mid(4,-9,7,9,8,f_).mid(4.5,-1,6,8,6,f_).mid(4,5,7,8,5,f_,px=[('b',q,r_,WH) for q in range(1,6) for r_ in range(1,5)])
+z.part('neck',(0,6,-8)).mid(-3,-10.5,4,12,5,f_,rot=(.5,0,0),at=(0,8,-8)).mid(1.5,-12.2,3,7,2,fur(bl,amp=9),rot=(.5,0,0),at=(0,7,-9))
+z.part('head',(0,-1.6,-12),'neck').mid(-6,-16,5,5,6,fur(br,bk,bl),px=eye(1,2)+[('s',1,1,bl),('s',2,1,bl)]).mid(-4,-20,3,3,4,fur(br,bk,bl),px=[('f',q,0,BK) for q in range(3)]+[('f',1,1,BK),('u',0,0,BK),('u',1,0,BK),('u',2,0,BK)])
+z.two(2,-6.5,-11.6,4,2,1,br,rot=(0,.3,-.35),at=(2,-5.5,-11),name='ear',pivot=(2,-5,-11.5),parent='head',px=[('f',q,r_,'e6c9ae') for q in(1,2) for r_ in(0,1)])
+z.part('antlers',(0,-6,-12.5),'head'); an=flat('dccaa2',12)
+z.two(1,-11,-13,1,5,1,an,rot=(0,0,.25),at=(1.5,-6,-12.5)).two(2.6,-15,-13,1,5,1,an,rot=(0,0,.2),at=(2.7,-10,-12.5)).two(1.6,-10,-16,1,1,3,an).two(1.6,-12,-16,1,2,1,an).two(3,-10,-13,3,1,1,an).two(5.4,-13,-13,1,4,1,an).two(3.4,-14,-15,1,1,2,an).two(3.4,-16,-15,1,2,1,an)
+z.legs(2.4,-6.4,6.8,12,(3,6,4),(2,8,2),f_,fur(br,sock=('2b1f18',2)),step=.8); z.part('tail',(0,5,10)).mid(4.6,9.6,3,5,1,fur(bk),rot=(.35,0,0),at=(0,4.6,9.6),px=[('b',q,4,WH) for q in range(3)]); z.save()
 # --- medvěd ---
-z=Zoo('bear','Medvěd',384); br='5c3f2a'; fur_=coat(br,'46301f','71523a',fur=.24,vary=.2)
-z.part('body',(0,10,0)).tube([(0,9.6,-10.6,3.6,3.8),(0,9,-8,5.6,6.2),(0,8.6,-5,6.4,7.4),(0,9.6,0,6.6,7),(0,9.6,5,6.8,7),(0,9.8,8.6,5.8,6),(0,10.2,10.8,3.6,3.8)],fur_,seg=18)
-z.part('head',(0,8,-10)).tube([(0,8.6,-8,4,4.3),(0,7.6,-10.8,3.9,4.2),(0,7,-13.4,3.8,3.9),(0,7.6,-15.6,2.9,2.9),(0,8.6,-17.6,1.9,1.9),(0,8.9,-19.8,1.6,1.5)],coat(br,'4c3524','6b4c34',fur=.22,dabs=[((0,9.6,-19.4),(2.4,2.,3.),'a88460',.4),((0,8,-21),(1.05,.85,1.1),'120d0b',.12)]),seg=14)
-z.pair((1.95,6.1,-16.1),(.4,.45,.4),eye(),seg=8,rings=6)
-z.two([(2.6,4.4,-12.6,1.1,.6),(3.4,2.7,-12.6,1.45,.6),(3.8,1.7,-12.6,.9,.4)],coat(br,mark=lambda P,N,c:lerp(c,'8d6a4a',smooth(.5,.9,-N[...,2])*.8)),'ear',(3,4.4,-12.6),'head',hint=(0,0,1),seg=9)
-z.legs(4.2,-6.8,7.2,14,2.2,coat('51361f'[:6],None,'5c3f2a',fur=.22,mark=sock('2e1f15',21)),'paw',.5,.6); z.part('tail',(0,6.5,11)).ball((0,7,11.6),(1.3,1.4,1.2),fur_); z.save()
+z=Zoo('bear','Medvěd'); br,bk,bl='5d3d27','4a2f1d','7a5536'; f_=fur(br,bk,None,amp=9)
+z.part('body',(0,10,0)).mid(2.5,-10,13,13,10,f_).mid(1,-8,8,2,6,fur('6b4830',amp=9)).mid(4,0,14,12,10,f_).mid(5,10,10,8,2,f_)
+z.part('head',(0,8,-10)).mid(3.5,-13,8,8,4,f_).mid(3,-18,9,8,6,fur(br,bk),px=eye(1,3)).mid(6.5,-22,5,4,4,fur('a98258',bl),px=[('f',q,r_,BK) for q in(1,2,3) for r_ in(0,1)]+[('u',q,0,BK) for q in(1,2,3)]+[('s',0,3,'6a4a32'),('s',1,3,'6a4a32')])
+z.two(2.5,1,-15,3,3,1,br,name='ear',pivot=(3.5,3.5,-14.5),parent='head',px=[('f',1,1,'9a7350'),('f',1,2,'9a7350')])
+z.legs(4.3,-6.8,7,14,(6,7,6),(5,5,5),f_,fur(bk,amp=7),foot=(6,2,7,fur('3a2417',amp=7),'d8cdb4'),step=0); z.part('tail',(0,6,12)).mid(5.5,11.6,3,3,2,bk); z.save()
 # --- veverka ---
-z=Zoo('squirrel','Veverka',256); br='b5582a'; f_=coat(br,'f2e6d2','8e3f1c',fur=.18)
-z.part('body',(0,21,0)).tube([(0,20.2,-3.4,1.05,1.1),(0,20.6,-1.8,1.4,1.5),(0,20.9,.6,1.7,1.8),(0,21.1,2.4,1.4,1.5),(0,21.1,3.3,.8,.8)],f_,seg=12,px=9)
-z.part('head',(0,19,-3)).tube([(0,19.4,-2.4,1.05,1.05),(0,18.8,-3.6,1.35,1.35),(0,19,-4.8,1.,1),(0,19.5,-5.8,.5,.5)],coat(br,'f2e6d2','a04a22',low=.2,dabs=[((0,19.3,-6.2),(.35,.3,.35),'2a1712',.1),((1.1,18.5,-4.3),(.6,.62,.75),'ecd2b0',.3)]),seg=12,px=9)
-z.pair((1.02,18.5,-4.3),(.3,.36,.38),eye(),seg=8,rings=6,px=8)
-z.two([(.75,17.8,-3.3,.4,.22),(.95,16.8,-3.2,.42,.2),(1.05,15.6,-3.1,.06,.05)],coat('9a4420',mark=lambda P,N,c:lerp(c,'4a2012',smooth(17,16,P[...,1]))),'ear',(.8,17.8,-3.3),'head',hint=(0,0,1),seg=6,px=9)
-z.legs(1.,-2,2,22,.62,coat(br,None,None,mark=sock('8e4420',23.5,.8)),'paw',1.); tl=coat('c4662f',None,None,fur=.42,mark=lambda P,N,c:lerp(c,'7e3416',smooth(-.2,.7,N[...,2]*-1)))
-z.part('tail',(0,20.6,3)).tube([(0,21,2.8,.5,.5),(0,20.6,4.6,1.,1.1),(0,18.4,5.6,1.5,1.5),(0,16,5.6,1.65,1.5)],tl,hint=(0,0,1),seg=12,px=9); z.part('tail2',(0,16,5.6),'tail').tube([(0,16.2,5.6,1.6,1.5),(0,14,5.4,1.6,1.45),(0,12.4,6.3,1.3,1.2),(0,12.2,7.6,.6,.6)],tl,hint=(0,0,1),seg=12,px=9); z.save()
+z=Zoo('squirrel','Veverka',64); br,bk,bl='c0602c','9a4319','f3e7d3'; f_=fur(br,bk,bl)
+z.part('body',(0,21,0)).mid(18.6,-3,3,4,3,f_,px=[('f',1,r_,bl) for r_ in range(1,4)]).mid(18.4,-.5,4,4,4,f_)
+z.part('head',(0,19,-3)).mid(16,-6,4,4,4,fur(br,bk,bl),px=[('s',1,1,BK),('s',2,1,bl),('s',1,2,bl),('f',0,3,bl),('f',3,3,bl)]).mid(18,-7,2,2,1,bl,px=[('f',0,0,'4a2a1c'),('f',1,0,'4a2a1c')])
+z.two(.8,13,-3.5,1,3,1,fur('8a3a18'),name='ear',pivot=(1.2,16,-3),parent='head',px=[('f',0,0,'4a1c0c'),('s',0,0,'4a1c0c')])
+z.legs(1.3,-2,2.2,22,(1,2,2),(1,1,1),f_,br,foot=(1,1,2,fur('8a3f1c'))); tl=fur('cf6d34','e08a4c',amp=16)
+z.part('tail',(0,20.6,3)).mid(19.6,3,2,2,2,tl).mid(14,4,4,7,3,tl); z.part('tail2',(0,14.5,5.5),'tail').mid(10.5,4.4,4,4,4,fur('d87a40','eba065',amp=16)).mid(11.5,8,3,3,2,fur('e08a4c',amp=14)); z.save()
 # --- divočák ---
-z=Zoo('boar','Divoké prase',384); br='4b3d33'; f_=coat(br,'5c4a3e','2c221c',fur=.34,vary=.2)
-z.part('body',(0,12,0)).tube([(0,12,-9,3.4,3.9),(0,11.4,-6.5,4.6,5.6),(0,11.3,-3,5,6.1),(0,12,1.5,4.7,5.3),(0,12.3,5.5,4.4,4.8),(0,12.4,8,3,3.4)],f_,seg=16)
-rng_=np.random.default_rng(4)
-for k in range(60):
-    zz=-9+k*.25; yb=5.9+max(0,(zz+3)*.22)+max(0,-zz-6)*.5; x=rng_.normal(0,.25); z.tube([(x,yb+.5,zz,.34,.16),(x*1.5,yb-.55-.6*rng_.random(),zz+1.5,.03,.03)],plain('1d1612',.2),hint=(1,0,0),seg=4,sub=1,cap=(None,None))
-z.part('head',(0,12,-8)).tube([(0,11.8,-7,3.7,4.6),(0,11.8,-9.6,3.6,4.2),(0,12.4,-12,2.8,3.2),(0,13.5,-15,1.9,2.2),(0,14.2,-17.6,1.55,1.6),(0,14.3,-18.4,1.6,1.65)],coat(br,'57463a','332720',fur=.3,dabs=[((0,14.2,-19),(2.1,2.1,.75),'a07a6c',.12),((.65,14.2,-19),(.4,.55,1.2),'2a1a16',.15)]),seg=14,cap=(.6,None))
-z.pair((2.45,11.3,-12.4),(.34,.36,.4),eye(),seg=8,rings=6)
-z.two([(2.3,8.9,-9.6,1.1,.5),(3.2,7,-9.8,1.3,.4),(3.9,5.2,-10.3,.1,.08)],coat('3f322a',fur=.3),'ear',(2.6,8.9,-9.6),'head',hint=(0,0,1),seg=8)
-for sx in(-1,1): z.part('tusk'+str(sx),(sx*1.6,15.2,-16),'head').tube([(sx*1.5,15.5,-15.6,.35,.35),(sx*2.3,14.8,-16.4,.3,.3),(sx*2.5,13.2,-16.6,.05,.05)],plain('efe6cf'),hint=(0,0,1),seg=6)
-z.legs(2.8,-5.2,5.2,16,1.25,coat('40332a',mark=lambda P,N,c:lerp(c,'17110e',smooth(20,22.8,P[...,1])),fur=.25)); z.part('tail',(0,10,8.4)).tube([(0,10,8.4,.4,.4),(0,12,9.4,.3,.3),(0,14.4,9.3,.5,.4)],plain('2c221c',.3),hint=(0,0,1),seg=6); z.save()
+z=Zoo('boar','Divoké prase'); br,bk,bl='52423a','2f2520','6b584c'; f_=fur(br,bk,None,amp=13)
+z.part('body',(0,12,0)).mid(5,-8,10,12,8,f_).mid(7,0,9,9,8,f_)
+for a,b,d in((3,-8,6),(4,-2,5),(5.6,3,4)): z.mid(a,b,2,2 if d>4 else 1.6,d,fur('221a16',amp=14),px=[('s',q,0,'4a3a30') for q in range(0,d,2)])
+z.part('head',(0,12,-8)).mid(7.5,-13,8,8,5,fur(br,bk),px=eye(1,3)+[('s',1,2,bk),('s',2,2,bk)]).mid(9,-16,6,6,3,fur(br,bk)).mid(10.5,-20,4,4,4,fur(bl,br),px=[('f',q,r_,'b58474') for q in range(4) for r_ in range(4)]+[('f',0,1,'4a2c26'),('f',3,1,'4a2c26'),('f',0,2,'4a2c26'),('f',3,2,'4a2c26')]).mid(14.5,-18,3,1,3,br)
+z.two(2.6,3.6,-11,3,4,1,fur(bk),rot=(-.15,0,.4),at=(3.5,7.6,-10.5),name='ear',pivot=(3,7.6,-10.5),parent='head',px=[('f',1,1,'9a6e62'),('f',1,2,'9a6e62')])
+for g in(-1,1): z.part('tusk'+str(g),(g*2.5,14,-17),'head').box(2 if g>0 else -3,13.6,-18.4,1,1,1,'efe5cc').box(2.4 if g>0 else -3.4,11,-18.6,1,3,1,flat('f7f0dc'))
+z.legs(3,-5,5,16,(4,5,4),(3,4,3),f_,fur(bk,sock=('17110e',2),amp=8),step=.4); z.part('tail',(0,8,8)).mid(8,8,1,5,1,bk).mid(12.5,7.6,2,3,2,fur('1c1512')); z.save()
 # --- bobr ---
-z=Zoo('beaver','Bobr',320); br='6e4828'; f_=coat(br,'8f683f','543519',fur=.28)
-z.part('body',(0,18,0)).tube([(0,18.4,-5.4,2.6,2.7),(0,18,-2.6,3.7,3.7),(0,17.8,1,4.4,4.4),(0,18.2,4,4,4),(0,19,6,2.2,2.4)],f_,seg=16,px=6)
-z.part('head',(0,16.6,-5)).tube([(0,17.2,-4,2.7,2.7),(0,16.6,-6.4,2.8,2.7),(0,16.8,-8.6,2.3,2.2),(0,17.4,-10.2,1.6,1.5)],coat(br,'9a7248','5e3c20',fur=.24,dabs=[((0,16.8,-11.3),(.85,.6,.6),'17100d',.12)]),seg=14,px=6)
-z.pair((2.1,15.7,-8.4),(.28,.32,.3),eye(),seg=8,rings=6,px=7).pair((2.2,14.6,-6),(.7,.75,.4),plain('4a2f1a',.2),seg=8,rings=6)
-for sx in(-.42,.42): z.tube([(sx*.85,18.2,-10.9,.34,.2),(sx*.85,19.2,-11.1,.3,.14)],plain('e08a2c'),hint=(0,0,1),seg=6,sub=1,cap=(None,None))
-z.legs(2.7,-3,4,21,1.35,coat('4a3020'),'paw',.4); sc=lambda P,N:(lerp(np.broadcast_to(rgb('2c2420'),P.shape),'5a4c42',smooth(.55,.95,np.abs(np.sin(P[...,0]*2.6+P[...,2]*2.6))*np.abs(np.sin(P[...,0]*2.6-P[...,2]*2.6)))),.05)
-z.part('tail',(0,20.4,6)).tube([(0,20,5,1.3,1.2),(0,20.8,7,1.4,.8),(0,21.3,9.5,2.5,.5),(0,21.6,13,2.9,.42),(0,21.7,15.5,1.8,.3)],sc,seg=14,px=7); z.save()
+z=Zoo('beaver','Bobr'); br,bk,bl='7a4e2b','5c381d','9c6f45'; f_=fur(br,bk,bl)
+z.part('body',(0,18,0)).mid(14,-5,7,8,4,f_).mid(13,-1,9,9,7,f_).mid(16,6,6,5,1,f_)
+z.part('head',(0,16.6,-5)).mid(12.5,-10,7,6,6,fur(br,bk,bl),px=eye(1,2)).mid(15,-12,5,4,2,fur(bl,br),px=[('f',q,0,BK) for q in(1,2,3)]+[('f',2,1,BK),('u',1,0,BK),('u',2,0,BK),('u',3,0,BK)]).mid(18.6,-11.6,2,2,1,flat('f09a2e',8),px=[('f',0,1,'c8701a')])
+z.two(2.4,11.6,-6,2,2,1,bk,name='ear',pivot=(2.6,12.6,-5.6),parent='head')
+z.legs(3,-3,4,21,(3,3,3),(2,1,2),f_,bk,foot=(3,1,4,fur('3d2a1e')),step=0)
+z.part('tail',(0,20.4,6)).mid(20.6,6.5,4,2,2,br).mid(21.6,8,6,1,9,lambda s,q,r_,w,hh,k:('6a564a' if (q+r_)%3==0 else '3a2d27',0)); z.save()
 # --- ježek ---
-z=Zoo('hedgehog','Ježek',256); f_=coat('6b543d','d2b794','4a3826',low=.1)
-z.part('body',(0,21,0)).ball((0,21.2,.2),(2.5,2.2,3.3),f_,seg=14,rings=10,px=8)
-G=1.618034
-for k in range(230):
-    t=k/230; yy=1-1.32*t; r_=math.sqrt(max(0,1-yy*yy)); a=k*2*math.pi/G; d=np.array([math.cos(a)*r_,-yy,math.sin(a)*r_])
-    if d[2]<-.78: continue
-    p=np.array([0,21.2,.2])+d*np.array([2.45,2.15,3.2]); tip=p+unit(d+np.array([0,-.05,.85]))*(1.05+.3*rng_.random()); z.tube([(*p,.12,.12),(*(p*.35+tip*.65),.09,.09),(*tip,.01,.01)],lambda P,N,p=p:(lerp(lerp(np.broadcast_to(rgb('3a2a1c'),P.shape),'e6d6b4',smooth(.35,.7,np.linalg.norm(P-p,axis=-1))),'2a1e14',smooth(1.,1.35,np.linalg.norm(P-p,axis=-1))),0),hint=(1,0,0) if abs(d[0])<.7 else (0,1,0),seg=3,sub=1,cap=(None,None),px=5)
-z.part('head',(0,21.6,-3)).tube([(0,21.6,-2.2,1.6,1.6),(0,21.9,-3.6,1.2,1.2),(0,22.4,-5,.6,.6),(0,22.5,-5.8,.32,.32)],coat('b8977a','d8c0a0','96765a',low=.1),seg=12,px=9).ball((0,22.4,-6.1),.36,plain('100c0a',0),seg=8,rings=6)
-z.pair((.95,21.5,-4.1),.24,eye(),seg=8,rings=6,px=9).pair((1.35,20.5,-2.9),(.5,.55,.2),plain('8a6a50'),seg=8,rings=5)
-z.legs(1.4,-1.9,2,22.4,.5,plain('8a6a50',.15),'paw',.3); z.save()
+z=Zoo('hedgehog','Ježek',64); sp=lambda s,q,r_,w,hh,k:(('e4d3b0','8a6c4a','3a2a1c','5c4530')[(q*3+r_*2+k)%4],0)
+z.part('body',(0,21,0)).mid(18,-2.5,6,5,6,sp).mid(17,-1.5,4,1,5,sp).mid(22.4,-3,4,1,6,'cbab84')
+for a in(-2.5,-.5,1.5):
+    for y,q in((16.2,-1.5),(16,1),(17,3.4)): z.box(a,y,q,1,2,1,sp,rot=(-.6,0,a*.12))
+    z.two(2.6,18.4+abs(a)*.3,a,1,1,1,sp,rot=(0,0,.4)); z.two(2.8,20.4,a+.6,1,1,1,sp,rot=(0,0,.3))
+z.part('head',(0,21.6,-3)).mid(19.6,-5,4,4,3,fur('d6b892','a98560'),px=[('s',1,1,BK)]).mid(21.6,-7,2,2,2,fur('c9a880'),px=[('f',q,0,BK) for q in(0,1)]+[('u',0,0,BK),('u',1,0,BK)]).two(1.4,18.8,-3.6,1.5,1.5,1,'8a6a4c')
+z.legs(1.6,-1.8,2,22.4,(1,1,1),(1,1,1),'a98560','a98560',foot=(1,1,2,flat('8a6446'))); z.save()
 # --- jezevec ---
-z=Zoo('badger','Jezevec',320); f_=coat('85837c','24211f','a3a098',fur=.32,low=.0)
-def stripe_(P,N,c):
-    x=np.abs(P[...,0]); m=smooth(.55,.75,x)*(1-smooth(1.7,1.95,x))*smooth(.15,.45,-N[...,1]+.35)*smooth(-13.8,-12.6,P[...,2]); return lerp(c,'171412',m)
-z.part('body',(0,18,0)).tube([(0,17.6,-6.8,2.5,2.6),(0,17.4,-4,3.6,3.5),(0,17.2,0,4.2,4),(0,17.4,4,4,3.8),(0,17.8,6.6,2.6,2.6)],f_,seg=16,px=6)
-z.part('head',(0,17,-6)).tube([(0,17,-5.4,2.6,2.6),(0,16.8,-7.6,2.5,2.4),(0,17.2,-9.8,1.8,1.7),(0,17.9,-12,1.15,1.05),(0,18,-13.4,.85,.8)],coat('efebe0','2a2522',None,low=.45,mark=stripe_,dabs=[((0,17.7,-14.1),(.75,.6,.6),'0f0c0b',.12)]),seg=16,px=7)
-z.pair((1.45,16.5,-10.2),(.26,.28,.28),eye(),seg=8,rings=6,px=8).pair((2.1,15,-7),(.6,.65,.35),coat('26221f',mark=lambda P,N,c:lerp(c,'f2eee4',smooth(15,14.6,P[...,1]))),seg=8,rings=6)
-z.legs(2.7,-4,4.4,20.2,1.2,plain('1f1b19',.3),'paw',.4); z.part('tail',(0,17,7)).tube([(0,17.2,6.8,1,1),(0,18.6,9,1.1,1),(0,20,10.6,.3,.3)],plain('b0ada4',.35),seg=9); z.save()
+z=Zoo('badger','Jezevec'); gr,bk='8d8a83','231f1d'; f_=fur(gr,'a8a59d',bk,amp=15)
+z.part('body',(0,18,0)).mid(14,-6,7,7,5,f_).mid(13.4,-1,8,7.6,8,f_).mid(20.4,-5,6,1,11,bk)
+hd=lambda s,q,r_,w,hh,k:(('231f1d' if w>4 and q in(1,2,w-3,w-2) or w<=3 and 0 else WH),0) if s in'uf' else (('231f1d' if r_ in(1,2) else WH if r_<4 else bk),0)
+z.part('head',(0,17,-6)).mid(13.6,-11,7,6,6,hd,px=[('s',1,2,'000000'),('s',2,2,'e8e4da')]).mid(16,-14,3,3,3,fur(WH,amp=5),px=[('f',q,0,BK) for q in range(3)]+[('u',q,0,BK) for q in range(3)]+[('s',q,2,bk) for q in range(3)])
+z.two(2.4,12.6,-7.4,2,2,1,bk,name='ear',pivot=(2.6,13.6,-7),parent='head',px=[('f',0,0,WH),('f',1,0,WH)])
+z.legs(2.8,-4,5,20.2,(3,3,3),(3,2,3),bk,bk,foot=(3,1,4,fur('17130f'),'cfc6b4'),step=0); z.part('tail',(0,16,7)).mid(15.4,6.6,3,3,4,fur('c2bfb6',amp=16),rot=(-.5,0,0)); z.save()
 # --- sova ---
-z=Zoo('owl','Sova',320); bk_=feather('6e4f33','8d6a48','3c2a1a',1.15,1); 
-def breast(P,N):
-    c,_=bk_(P,N); b=lerp(np.broadcast_to(rgb('e9dabd'),P.shape),'70502f',smooth(.62,.8,noise3(P*np.array([2.6,.75,1]),1.,5))); return lerp(c,b,smooth(.1,.45,-N[...,2])),.08
-z.part('body',(0,18,0)).tube([(0,14.4,-.2,2.5,2.2),(0,16.5,0,3.2,2.9),(0,19,.3,3.1,2.8),(0,21.2,.8,2.1,2),(0,22.4,1.2,1.1,1.1)],breast,hint=(0,0,1),seg=16,px=8)
-def disk(P,N):
-    c=lerp(np.broadcast_to(rgb('7a5a3c'),P.shape),'4a3320',smooth(.55,.75,noise3(P,2.2,6))); x=np.abs(P[...,0]); q=np.sqrt((x-1.35)**2+(P[...,1]-11.6)**2); front=smooth(-1.2,-1.9,P[...,2]); ringed=lerp(np.broadcast_to(rgb('f0e4cc'),P.shape),'b89468',.5+.5*np.sin(q*7)); ringed=lerp(ringed,'2c1e12',smooth(1.75,2.,q)*(1-smooth(2.15,2.4,q))); return lerp(c,ringed,front*(1-smooth(2.2,2.4,q))),.1
-z.part('head',(0,14,0)).ball((0,11.4,0),(3.7,3.1,3.),disk,seg=18,rings=13,px=9).pair((1.4,11.4,-2.55),(.82,.82,.42),lambda P,N:(np.where((np.hypot(np.abs(P[...,0])-1.36,P[...,1]-11.4)<.42)[...,None],rgb('0a0806'),lerp(np.broadcast_to(rgb('ffb42a'),P.shape),'c86a10',smooth(.5,.85,np.hypot(np.abs(P[...,0])-1.4,P[...,1]-11.4)))),0),seg=12,rings=9,px=14)
-z.tube([(0,12,-2.8,.42,.4),(0,12.9,-3.6,.3,.34),(0,13.8,-3.3,.05,.05)],plain('2e261e',.05),hint=(0,0,1),seg=7)
-z.two([(1.7,9.6,-1.4,.9,.5),(2.5,8.3,-1.3,.6,.4),(3.1,7.3,-1,.05,.05)],plain('523a24',.3),'ear',(2.2,9.3,-1.4),'head',hint=(0,0,1),seg=6)
-z.two([(3.1,14.2,.2,.5,1.7),(3.5,16.5,.4,.5,2.5),(3.4,19.4,1.3,.42,2.1),(3.,22.2,2.6,.2,.7)],feather('5c4028','856240','2e1f12',1.5,1),'wing',(3.1,14.5,0),hint=(0,0,1),seg=12,px=8)
-for i,sx in((0,-1),(1,1)):
-    z.part(f'leg{i}',(sx*1.4,22,.4)).tube([(sx*1.3,21,.5,.95,.95),(sx*1.4,23.2,.2,.6,.6)],plain('dccbaa',.25),hint=(0,0,1),seg=8)
-    for q in(-.55,0,.55): z.tube([(sx*1.4+q*.5,23.4,.1,.26,.26),(sx*1.4+q*1.2,23.6,-1.2,.24,.24),(sx*1.4+q*1.4,23.95,-1.9,.04,.04)],lambda P,N:(lerp(np.broadcast_to(rgb('cbb68c'),P.shape),'1c1712',smooth(-1.2,-1.5,P[...,2])),0),seg=5,sub=1)
-z.part('tail',(0,20.6,2)).tube([(0,20,1.6,1.4,.7),(0,22,2.6,1.8,.35),(0,24,3.4,1.5,.15)],feather('5c4028','856240','2e1f12',1.1,1),hint=(0,0,1),seg=10,px=8); z.save()
+z=Zoo('owl','Sova'); br,bk,cr='7d5937','513722','ead9b8'
+bar=lambda s,q,r_,w,hh,k:((bk if (r_+q//2)%3==0 and _n(q,r_,k,2)>.35 else br),(_n(q,r_,k,4)-.5)*14); ch=lambda s,q,r_,w,hh,k:(('8a6238' if (r_%2 and (q+r_//2)%3==1) else cr),(_n(q,r_,k,4)-.5)*10) if s=='f' else bar(s,q,r_,w,hh,k)
+z.part('body',(0,18,0)).mid(14,-2.5,6,8,5,ch).mid(21,-1.5,4,1.6,4,cr)
+F=[('f',q,r_,cr) for q in range(1,7) for r_ in range(1,5)]+[('f',q,5,cr) for q in(2,3,4,5)]+[('f',q,2,c) for q,c in((1,'f7a81e'),(2,BK),(5,BK),(6,'f7a81e'))]+[('f',q,3,'f7a81e') for q in(1,2,5,6)]+[('f',q,1,'6a4326') for q in(1,2,5,6)]+[('f',3,0,cr),('f',4,0,cr)]
+z.part('head',(0,14,0)).mid(8,-3.5,8,6,6,bar,px=F).mid(11,-4.5,2,2,1,flat('3a322a'),px=[('f',0,1,'5a5046')]).mid(8,-4.1,8,1,1,bk)
+z.two(2,5.4,-2.6,2,3,1,bk,rot=(-.1,0,.3),at=(3,8.4,-2),name='ear',pivot=(2.6,8.4,-2),parent='head')
+wg=lambda s,q,r_,w,hh,k:((bk if r_>=hh-2 or (r_%3==2 and q%2) else '6b4a2d' if r_%3==0 else br),(_n(q,r_,k,4)-.5)*12)
+z.two(3,14.2,-2,1,6,5,wg,name='wing',pivot=(3.1,14.4,.5)); 
+z.items+= [(f'wing{i}',(3 if g>0 else -4,20,-.5,1,2,4),wg,(0,0,0),(3.5*g,21,1.5),(),90+i,None) for i,g in((0,-1),(1,1))]
+z.two(.6,22,-.6,2,1,2,cr,name='leg',pivot=(1.5,22,.4)); z.items+=[(f'leg{i}',(.6 if g>0 else -2.6,23,-2,2,1,3),flat('d9a441'),(0,0,0),(1.6*g,23,0),[('f',0,0,BK),('f',1,0,BK),('u',0,0,BK),('u',1,0,BK)],95+i,None) for i,g in((0,-1),(1,1))]
+z.part('tail',(0,20.6,2)).mid(20,2,4,5,1,wg,rot=(.35,0,0),at=(0,20,2.4)); z.save()
 # --- kachna ---
-z=Zoo('duck','Divoká kachna',320)
-def drake(P,N):
-    c,_=feather('a49c90','c8c2b8','7a7268',.9)(P,N); c=lerp(c,'5e3420',smooth(-2.2,-3.1,P[...,2]+(P[...,1]-20)*-.25)); return lerp(c,'161a18',smooth(3.6,4.2,P[...,2])),.06
-z.part('body',(0,20,0)).tube([(0,19.6,-4.4,1.4,1.5),(0,20,-2.6,2.4,2.2),(0,20.1,0,2.8,2.35),(0,19.9,2.6,2.3,1.8),(0,19.2,4.8,1.,.75)],drake,seg=16,px=9)
-hg=lambda P,N:(lerp(lerp(np.broadcast_to(rgb('14563a'),P.shape),'2fa06a',smooth(.0,.9,-N[...,1])*.8),'f4f2ea',smooth(18,18.25,P[...,1])*(1-smooth(18.75,18.95,P[...,1]))),.07)
-def hg2(P,N): c,f=hg(P,N); return lerp(c,'5e3420',smooth(18.75,18.95,P[...,1])),f
-z.part('neck',(0,19.5,-3.5)).tube([(0,20,-3.4,1.5,1.5),(0,18.4,-4.1,1,1),(0,16.4,-4.4,.85,.9),(0,15.4,-4.5,.9,1)],hg2,hint=(0,0,1),seg=12,px=9)
-z.part('head',(0,16,-3.9),'neck').tube([(0,15.2,-3.6,1.1,1.1),(0,14.8,-4.8,1.4,1.4),(0,15,-6,1.05,1.05)],hg,seg=14,px=9).tube([(0,15.2,-6.4,.75,.6),(0,15.6,-7.7,.7,.32),(0,15.7,-9,.85,.22),(0,15.8,-9.6,.6,.15)],coat('d9b23a',fur=.04,dabs=[((0,15.7,-9.8),(.4,.3,.35),'2a2418',.2)]),seg=10,px=9)
-z.pair((1.15,14.5,-5.3),(.24,.28,.28),eye(),seg=8,rings=6,px=9)
-def dw(P,N): c,_=feather('7f766a','a89f92','4c463e',1.2)(P,N); q=smooth(20.2,20.4,P[...,1])*(1-smooth(21.2,21.4,P[...,1]))*smooth(.2,.5,P[...,2])*(1-smooth(2.8,3.1,P[...,2])); return lerp(c,'2f55c8',q),.05
-z.two([(2.1,19.6,-2.8,.25,.6),(2.65,19.9,-1.2,.35,1.5),(2.7,20,1,.35,1.5),(2.1,19.6,3.2,.25,.9),(1.3,19,5,.1,.2)],dw,'wing',(2.4,18.6,-1),hint=(0,1,0),seg=10,px=9)
-for i,sx in((0,-1),(1,1)): z.part(f'leg{i}',(sx*1.2,21.8,.3)).tube([(sx*1.2,21.6,.3,.4,.4),(sx*1.2,23.6,.2,.26,.26)],plain('e0762a'),hint=(0,0,1),seg=6,sub=1).tube([(sx*1.2,23.5,.3,.3,.2),(sx*1.2,23.75,-.8,.75,.14),(sx*1.2,23.85,-1.8,1.05,.08)],plain('e8842e'),seg=8,sub=1)
-z.part('tail',(0,19.4,4.2)).tube([(0,19.3,4,.9,.5),(0,18.7,5.8,.9,.2),(0,18.3,6.8,.5,.08)],coat('ebe6dc',None,'14181a'),seg=8).tube([(0,18.9,4.6,.25,.2),(0,18,5.4,.22,.18),(0,17.5,4.9,.05,.05)],plain('101412'),hint=(1,0,0),seg=5); z.save()
+z=Zoo('duck','Divoká kachna',64); gr='a89f92'; f_=lambda s,q,r_,w,hh,k:(('c6beb2' if (q+r_*2)%4==0 else '8d8478' if (q+r_)%5==0 else gr),(_n(q,r_,k,4)-.5)*8)
+z.part('body',(0,20,0)).mid(18,-4,5,4,3,fur('6b3a22','7d4a2e'),px=()).mid(18,-1,5,4,5,f_).mid(18.4,4,3,2,2,'1c1f1d')
+gn=fur('1f7a4a','2fa468',amp=12)
+z.part('neck',(0,19.5,-3.5)).mid(14.6,-4.6,2,4.4,2,gn,px=[(s_,q,3,WH) for s_ in'frlb' for q in(0,1)]); z.part('head',(0,16,-3.9),'neck').mid(11.6,-6,3,3.6,3.6,gn,px=[('s',1,1,BK),('s',2,1,'5ad090')]).mid(13.6,-9,3,1,3,fur('e6b23a',amp=7),px=[('u',1,0,'5a4418'),('u',0,2,'c08a24'),('u',2,2,'c08a24')])
+dw=lambda s,q,r_,w,hh,k:(('2f5fd8' if s in'rl' and r_==2 and 2<=q<=4 else WH if s in'rl' and r_==2 and q in(1,5) else '6d655b' if r_==hh-1 or q%3==2 else '918779'),(_n(q,r_,k,4)-.5)*8)
+z.two(2.4,18.2,-2,1,3,6,dw,name='wing',pivot=(2.4,18.6,-1))
+z.two(.5,22,.2,1,1,1,'e07a26',name='leg',pivot=(1.2,21.8,.3)); z.items+=[(f'leg{i}',(.2 if g>0 else -2.2,23,-1.4,2,1,3),flat('ee8a2c'),(0,0,0),(1.2*g,23,0),(),95+i,None) for i,g in((0,-1),(1,1))]
+z.part('tail',(0,19.4,4.2)).mid(17.6,5,4,1,3,WH,rot=(.35,0,0)).mid(16.6,5,1,1,1,'141816'); z.save()
 # --- volavka ---
-z=Zoo('heron','Volavka',384); g_='8e9cab'
-z.part('body',(0,11,0)).tube([(0,9.4,-4.4,1.3,1.6),(0,10,-2.4,2.3,2.6),(0,11,.6,2.5,2.7),(0,12,3.6,2,2),(0,13,6.2,.9,.9)],feather('8593a2','a5b2bf','66727f',1.5,2,'eef1f2'),seg=14,px=7)
-def nk(P,N): c=np.broadcast_to(rgb('e9edee'),P.shape); s=smooth(.55,.8,-N[...,2])*smooth(.5,.62,noise3(P*np.array([2.5,1.3,1]),1.,4)); return lerp(c,'22262c',s*smooth(-1,1,P[...,1])),.08
-z.part('neck',(0,9,-3.5)).tube([(0,10.4,-3,1.6,1.9),(0,7.8,-5.2,1.05,1.2),(0,5,-5,.8,.9),(0,2.4,-3.9,.72,.8),(0,.2,-4,.7,.8),(0,-1.2,-4.8,.8,.9)],nk,hint=(0,0,1),seg=12,sub=3,px=8)
-crown=lambda P,N,c:lerp(c,'171a20',smooth(-2.05,-2.3,P[...,1]+(P[...,2]+5)*-.06)*smooth(.35,.6,np.abs(P[...,0])+(P[...,2]>-4.6)))
-z.part('head',(0,-1,-4.6),'neck').tube([(0,-1.6,-3.8,.85,.9),(0,-1.9,-5.2,1.15,1.1),(0,-1.6,-6.8,.75,.7),(0,-1.4,-7.6,.5,.45)],coat('f2f4f4',mark=crown,fur=.05),seg=12,px=9).tube([(0,-1.4,-7.2,.5,.42),(0,-1.2,-9.6,.32,.28),(0,-.9,-13,.05,.05)],coat('e2a63a',None,'b8802a',fur=.03),seg=8).pair((.92,-1.9,-6.1),(.24,.27,.27),eye('f2d02a'),seg=8,rings=6,px=9)
-for q in(-.25,.25): z.tube([(q,-2.4,-4,.2,.14),(q*1.6,-1.8,-1.6,.18,.1),(q*2.2,-.6,.4,.03,.03)],plain('171a20'),seg=5)
-def hw(P,N): c,_=feather('8593a2','a5b2bf','5c6875',1.6)(P,N); return lerp(c,'262c36',smooth(4.6,5.6,P[...,2]+(P[...,1]-11)*.6)),.05
-z.two([(1.9,9,-3,.4,1),(2.5,10,-1,.45,2.1),(2.6,11,2,.42,2.2),(2,12.4,5.4,.3,1.4),(1.1,13.6,8,.1,.3)],hw,'wing',(2.2,9,-2),hint=(0,1,0),seg=12,px=7)
-for i,sx in((0,-1),(1,1)):
-    z.part(f'leg{i}',(sx*1.1,13,1)).tube([(sx*1.1,12.6,1,.85,.95),(sx*1.1,15,1.2,.42,.45),(sx*1.1,18,1.7,.32,.34),(sx*1.1,18.6,1.7,.4,.42),(sx*1.1,19.4,1.5,.27,.28),(sx*1.1,23.5,.9,.25,.26)],coat('b8a070',mark=lambda P,N,c:lerp(np.broadcast_to(rgb('dfe5e8'),P.shape),c,smooth(14,15,P[...,1]))),hint=(0,0,1),seg=7)
-    for q,l in((-.7,2.4),(0,2.8),(.7,2.4)): z.tube([(sx*1.1,23.5,.9,.2,.2),(sx*1.1+q*1.2,23.8,.9-l*.6,.15,.15),(sx*1.1+q*1.9,23.95,.9-l,.03,.03)],plain('a48c5e'),seg=5,sub=1)
-z.part('tail',(0,12.6,5.4)).tube([(0,12.6,5,1.2,.6),(0,13.4,7.6,1.3,.25),(0,14,9,.7,.1)],feather('7a8796','95a2b0','55606c',1.2),seg=8); z.save()
+z=Zoo('heron','Volavka'); gr,dk='93a3b3','5f6d7c'; f_=lambda s,q,r_,w,hh,k:((dk if (q+r_*2)%5==0 else gr),(_n(q,r_,k,4)-.5)*9) if s!='d' else ('e8ecee',0)
+z.part('body',(0,11,0)).mid(8,-4,5,5,9,f_,rot=(-.25,0,0),at=(0,11,0)).mid(11,-4.6,3,4,2,fur('e4e8ea'),rot=(-.25,0,0),at=(0,11,0))
+nk=lambda s,q,r_,w,hh,k:(('2a2f36' if s=='f' and r_%3 and (q+r_//3)%2 else 'eef1f2'),(_n(q,r_,k,4)-.5)*7)
+z.part('neck',(0,9,-3.5)).mid(4,-6.4,3,6,3,nk,rot=(.45,0,0),at=(0,9,-4)).mid(-1,-5.6,2,7,2,nk,rot=(-.12,0,0)).mid(-3,-5.6,2,3,2,nk)
+z.part('head',(0,-1.6,-4.6),'neck').mid(-5,-8,3,3,5,fur('f2f4f4',amp=5),px=[('s',q,0,'1b1f26') for q in range(2,5)]+[('s',3,1,'1b1f26'),('s',4,1,'1b1f26')]+[('u',q,r_,'1b1f26') for q in(0,2) for r_ in range(5)]+[('s',1,1,'f4cf2c'),('s',2,1,BK)]).mid(-3.5,-14,1,1,6,flat('e6a838',8),px=[('u',0,0,'7a5418')]).mid(-4,-10,1,1,2,'c98a28').mid(-4.8,-3.4,1,1,4,'1b1f26',rot=(-.35,0,0)).mid(-3.8,-3.4,1,1,3,'1b1f26',rot=(-.6,0,0))
+hw=lambda s,q,r_,w,hh,k:(('2b323d' if q>=w-3 or r_==hh-1 and q>3 else dk if (q+r_)%3==0 else gr),(_n(q,r_,k,4)-.5)*9)
+z.two(2.4,8.4,-3,1,4,9,hw,rot=(-.25,0,0),at=(2.5,10,0),name='wing',pivot=(2.2,9,-2))
+z.two(.7,13,.5,1,5,1,flat('c9a45c',8),name='leg',pivot=(1.1,13,1)); z.items+=[(f'leg{i}',b_,flat('b48e48',8),(0,0,0),(1.2*g,20,1),(),95+i,None) for i,g in((0,-1),(1,1)) for b_ in((.7 if g>0 else -1.7,18,1,1,5,1),(.2 if g>0 else -2.2,23,-1.6,2,1,3),(.7 if g>0 else -1.7,23,1.4,1,1,2))]
+z.part('tail',(0,12.6,5.4)).mid(12,4.6,3,1.6,4,fur(dk),rot=(-.3,0,0)); z.save()
 # --- mlok ---
-z=Zoo('salamander','Mlok',256)
-def sk(P,N): q=np.stack([np.abs(P[...,0])*1.1,P[...,1]*.5,P[...,2]],-1); return lerp(np.broadcast_to(rgb('141214'),P.shape),'f6c417',smooth(.56,.6,noise3(q,.95,12))*smooth(-.1,.25,-N[...,1])),.03
-z.part('body',(0,22,0)).tube([(0,22.2,-3.6,1.1,.8),(0,22.1,-2.2,1.35,1),(0,22.1,0,1.45,1.05),(0,22.2,2.2,1.25,.95),(0,22.3,3.6,.9,.8)],sk,seg=12,px=10)
-z.part('head',(0,22,-3.5)).tube([(0,22.2,-3.2,1.1,.8),(0,22,-4.8,1.45,.85),(0,22.2,-6.2,1.1,.65),(0,22.3,-6.9,.6,.45)],sk,seg=12,px=10).pair((.95,21.5,-5.3),(.36,.36,.4),eye(),seg=8,rings=6)
-for i,(sx,zz) in enumerate(((-1,-2.5),(1,-2.5),(-1,2.5),(1,2.5))):
-    z.part(f'leg{i}',(sx*1.1,22.4,zz)).tube([(sx*.9,22.4,zz,.42,.4),(sx*2.3,22.7,zz-.2,.34,.32),(sx*2.7,23.7,zz-.4,.32,.3)],sk,hint=(0,0,1),seg=7,px=9)
-    for q in(-.5,0,.5): z.tube([(sx*2.7,23.7,zz-.4,.18,.14),(sx*(3.4-abs(q)*.3),23.9,zz-.6+q,.08,.06)],plain('1c181a'),seg=5,sub=1)
-z.part('tail',(0,22,3.5)).tube([(0,22.3,3.2,.85,.8),(0,22.5,5.4,.7,.7),(0,22.7,7.6,.5,.52)],sk,seg=10,px=10); z.part('tail2',(0,22.7,7.5),'tail').tube([(0,22.7,7.4,.5,.52),(0,23,9.4,.32,.35),(0,23.2,11.4,.06,.06)],sk,seg=9,px=10); z.save()
+z=Zoo('salamander','Mlok',64); ye='f7c61c'; sk=lambda s,q,r_,w,hh,k:((ye if s!='d' and _n(q//2+r_//2*5,(q+r_)//3,k,21)>.6 else '1b181b'),(_n(q,r_,k,4)-.5)*8)
+z.part('body',(0,22,0)).mid(21,-4,3,2,8,sk).mid(20.8,-2,4,2,4,sk)
+z.part('head',(0,22,-3.5)).mid(20.6,-8,4,2.4,4,lambda s,q,r_,w,hh,k:((ye if s=='u' and q in(0,3) or s in'rl' and r_==0 and q>1 else '1b181b'),0),px=[('s',1,0,BK),('u',0,1,BK),('u',3,1,BK)]).two(1.1,20,-6.4,1,1,1,flat('0b090b'),px=[('s',0,0,'3a3438')])
+for i,(g,zz) in enumerate(((-1,-3),(1,-3),(-1,3),(1,3))): z.part(f'leg{i}',(g*1.4,22.4,zz)).box(1.2 if g>0 else -3.2,22,zz-.5,2,1,1,'1b181b').box(2.6 if g>0 else -3.6,22.4,zz-.8,1,1.6,1.6,flat('2a2428'),px=[('u',0,0,ye)])
+z.part('tail',(0,22,4)).mid(21.2,4,2,2,4,sk); z.part('tail2',(0,22.4,8),'tail').mid(21.8,8,1,1.6,4,sk); z.save()
 # --- rak ---
-z=Zoo('crayfish','Rak',256); sh_=lambda sc:lambda P,N:(lerp(lerp(np.broadcast_to(rgb('6e4128'),P.shape),'a4683c',smooth(.4,.75,noise3(P,2.4,3))),'2e1a10',smooth(.82,.97,np.abs(np.sin(P[...,2]*sc)))*.8*smooth(-.2,.3,-N[...,1])),.05); r_=sh_(.0)
-z.part('body',(0,22.5,0)).tube([(0,22.3,-3.4,.5,.5),(0,22.1,-2.4,1.1,1),(0,22,-.4,1.45,1.25),(0,22.1,1.8,1.25,1.1)],r_,seg=12,px=10)
-z.part('tail',(0,22.3,2)).tube([(0,22.2,1.6,1.2,1.05),(0,22.4,3.4,1.05,.9),(0,22.7,5,.85,.65)],sh_(3.4),seg=12,px=10); z.part('tail2',(0,22.7,5),'tail').tube([(0,22.8,4.8,.6,.35),(0,23,7,.7,.16)],r_,seg=8,px=9)
-for q in(-1.,-.5,.5,1.): z.tube([(q*.4,22.9,5.2,.35,.22),(q*1.5,23,6.6,.55,.12),(q*1.8,23.1,7.3,.4,.06)],r_,seg=7,sub=1,px=9)
-z.part('head',(0,21.5,-3)).tube([(0,21.8,-2.6,.55,.45),(0,21.7,-4,.08,.08)],r_,seg=6,sub=1).pair((.6,21.4,-3.2),.28,eye(),seg=8,rings=6)
-for sx in(-1,1): z.tube([(sx*.5,21.9,-3,.1,.1),(sx*1.4,20.6,-5.4,.07,.07),(sx*2.6,20.2,-8,.02,.02)],plain('8a4a2c'),seg=4).tube([(sx*.3,21.9,-3,.08,.08),(sx*.8,21.2,-4.6,.03,.03)],plain('8a4a2c'),seg=4,sub=1)
-for i,sx in((0,-1),(1,1)): z.part(f'claw{i}',(sx*1.2,22.5,-2.3)).tube([(sx*1,22.4,-2,.36,.36),(sx*2.2,22.3,-3.4,.4,.42),(sx*2.1,22.4,-4.8,.45,.45)],r_,seg=8,px=9).tube([(sx*2.1,22.4,-4.6,.5,.4),(sx*2.3,22.3,-5.9,.95,.6),(sx*2.7,22.3,-7.4,.45,.35),(sx*2.4,22.3,-8.8,.05,.05)],r_,seg=10,px=9).tube([(sx*1.8,22.4,-5.6,.35,.32),(sx*1.45,22.4,-7,.3,.26),(sx*1.8,22.4,-8.5,.04,.04)],r_,seg=7,px=9)
-for i,(sx,zz) in enumerate(((-1,-1),(1,-1),(-1,1),(1,1))):
-    z.part(f'leg{i}',(sx*1.1,22.6,zz))
-    for q in(-.4,.45): z.tube([(sx*1,22.6,zz+q*.6,.2,.2),(sx*2.4,22,zz+q*1.4,.16,.16),(sx*3.4,24,zz+q*2,.03,.03)],r_,hint=(0,0,1),seg=5,px=7)
+z=Zoo('crayfish','Rak',64); r1,r2,r3='9a5230','6e3520','c47a48'; sh_=lambda s,q,r_,w,hh,k:((r2 if s in'u' and r_%2 or s in'rl' and q%2 else r3 if _n(q,r_,k,3)>.8 else r1),(_n(q,r_,k,4)-.5)*8); c_=fur(r1,r3,r2)
+z.part('body',(0,22.5,0)).mid(20.8,-3,3,2.2,5,c_,px=[('u',1,r_,r2) for r_ in range(5)]); z.part('tail',(0,22.3,2)).mid(21.2,2,3,2,2,sh_).mid(21.6,4,2,1.6,2,sh_); z.part('tail2',(0,22.4,6),'tail').mid(22.4,6,2,1,2,c_).two(.8,22.5,5.8,2,1,2,c_,rot=(0,.5,0))
+z.part('head',(0,21.5,-3)).mid(21,-4,2,1.4,1.2,c_).two(.6,20.2,-3.8,1,1,1,flat('15100e'),px=[('s',0,0,'4a4440')]).two(.6,21,-8,.4,.4,5,flat('d08a58'),rot=(-.35,.3,0),at=(.6,21,-3.6))
+for i,g in((0,-1),(1,1)): z.part(f'claw{i}',(g*1.4,22.5,-2.3)).box(1 if g>0 else -2,22,-4.6,1,1,3,r1).box(.8 if g>0 else -2.8,21.4,-7,2,2,3,c_).box(.6 if g>0 else -1.6,21.6,-9,1,1.4,2.4,r3).box(1.9 if g>0 else -2.9,21.6,-9.4,1,1.4,2.8,r1)
+for i,(g,zz) in enumerate(((-1,-1.4),(1,-1.4),(-1,1),(1,1))):
+    z.part(f'leg{i}',(g*1.4,22.6,zz)); [z.box(1.4 if g>0 else -4.4,22.4,zz-.4+o,3,.6,.6,r2,rot=(0,0,g*.42),at=(g*1.4,22.4,zz)) for o in(-.5,.7)]
 z.save()
 # --- vážka ---
-z=Zoo('dragonfly','Vážka',256); db=lambda P,N:(lerp(np.broadcast_to(rgb('1f7fa0'),P.shape),'58d8e8',smooth(.1,.9,-N[...,1])),0)
-z.part('body',(0,21,0)).ball((0,21,0),(.95,1,1.5),db,seg=12,rings=8,px=9); z.part('head',(0,20.7,-1.5),'body').ball((0,20.8,-1.8),(.6,.6,.5),plain('20404a'),seg=8,rings=6).pair((.55,20.6,-2),(.62,.68,.6),lambda P,N:(lerp(np.broadcast_to(rgb('5a1a3a'),P.shape),'e86a9a',smooth(.2,1,-N[...,1])),0),seg=9,rings=7,px=9)
-z.part('tail',(0,21,1.5),'body').tube([(0,21,1,.6,.6),(0,20.9,3,.36,.36),(0,20.9,6,.33,.33),(0,21,8.4,.42,.34)],lambda P,N:(lerp(np.broadcast_to(rgb('3fc4dc'),P.shape),'0f2a38',smooth(.75,.95,np.abs(np.sin(P[...,2]*1.9)))),0),seg=8,px=9)
-def wg(P,N): v=np.maximum(smooth(.86,.98,np.abs(np.sin(P[...,0]*3.3))),smooth(.86,.98,np.abs(np.sin(P[...,2]*5.5)))); c=lerp(np.broadcast_to(rgb('dff3f8'),P.shape),'6c98a8',v*.8); return lerp(c,'20303a',smooth(5.6,5.8,np.abs(P[...,0]))*(1-smooth(6.3,6.5,np.abs(P[...,0])))*(P[...,2]<P[...,2].mean())),0
-for i,(sx,zz) in enumerate(((-1,-.7),(1,-.7),(-1,.7),(1,.7))): z.part(f'wing{i}',(sx*.6,20.2,zz),'body').tube([(sx*.5,20.2,zz,.25,.04),(sx*2.6,20.1,zz,.72 if i>1 else .5,.03),(sx*5.4,20,zz-.1,.7,.03),(sx*7,20,zz,.3,.02)],wg,hint=(0,1,0),seg=8,px=9)
+z=Zoo('dragonfly','Vážka',64)
+z.part('body',(0,21,0)).mid(20,-1.5,2,2,3,fur('1f86a8','52d0e4')); z.part('head',(0,20.7,-1.5),'body').mid(20.2,-3,1,1.4,1.5,'1a3a48').two(.3,19.8,-3.2,1.4,1.7,1.6,flat('b0305e',14),px=[('s',0,0,'f08ab0'),('f',0,0,'f08ab0')])
+z.part('tail',(0,21,1.5),'body').mid(20.4,1.5,1,1,7,lambda s,q,r_,w,hh,k:(('123848' if (r_ if s in'ud' else q)%3==2 else '46c6dc'),0)).mid(20.2,8,1.4,1.2,1.4,'123848')
+wg=lambda s,q,r_,w,hh,k:(('24343e' if s in'ud' and q in(0,w-1) and r_==0 else '7fb0c0' if (q+r_)%3==0 or q%4==3 else 'e2f5fa'),0)
+for i,(g,zz) in enumerate(((-1,-.9),(1,-.9),(-1,.9),(1,.9))): z.part(f'wing{i}',(g*.6,20,zz),'body').box(.5 if g>0 else -7.5,19.9,zz-1,7,.1,2,wg,rot=(0,g*(.12 if i<2 else -.12),0),at=(0,20,zz))
 z.save()
 # --- rys ---
-z=Zoo('lynx','Rys',384); br='c49c6a'; sp=('5e4228',.62,.6); f_=coat(br,'f1e6d0','a87e50',blotch=sp)
-z.part('body',(0,14,0)).tube([(0,13.4,-7.8,2.2,2.6),(0,13.4,-5,2.9,3.6),(0,13.6,-1,2.9,3.4),(0,13.4,3.5,2.9,3.3),(0,13,6.4,2.5,2.9),(0,12.8,7.6,1.5,1.8)],f_,seg=16,px=6)
-fc=coat(br,'f4ecdc','ad8455',low=.3,dabs=[((0,12.8,-13.8),(1.5,1.1,1.5),'f6f0e4'),((0,11.9,-14.1),(.5,.35,.6),'b86a5c',.12),((1.4,10.5,-12.4),(.85,.85,1.),'f4ecdc',.3),((1.7,10.1,-11.2),(.18,.9,.8),'3a2818',.4)])
-z.part('head',(0,11,-7)).tube([(0,12.6,-6.6,2.3,2.7),(0,11.4,-8.8,2.7,2.7),(0,11,-10.8,2.75,2.55),(0,11.6,-12.6,1.8,1.75),(0,12.2,-13.8,1.1,1)],fc,seg=16,px=7).pair((1.5,10.5,-12.75),(.5,.46,.45),eye('b8c83a'),seg=10,rings=8,px=12)
-z.two([(1.7,12,-10,.8,.8),(2.3,13.4,-9.8,.8,.8),(2.5,14.6,-9.7,.1,.1)],coat('eee2ca',blotch=('4a3420',.9,.6),fur=.3),hint=(0,0,1),seg=8)
-z.two([(1.6,9.2,-9.6,1,.5),(2.2,7.4,-9.6,.85,.35),(2.6,5.9,-9.5,.18,.12),(2.8,4.2,-9.3,.03,.03)],coat(br,mark=lambda P,N,c:lerp(lerp(c,'f2e6d2',smooth(.3,.7,-N[...,2])),'120d0a',smooth(6.9,6.2,P[...,1]))),'ear',(1.8,9.2,-9.6),'head',hint=(0,0,1),seg=8)
-z.legs(1.9,-5,5.4,16,1.15,coat(br,None,None,blotch=('5e4228',.8,.62),mark=sock('e8dac0',22)),'paw',.9); z.part('tail',(0,11.6,7.4)).tube([(0,11.8,7.4,.8,.8),(0,13,9.2,.85,.85),(0,14.4,10.2,.6,.6)],coat(br,mark=lambda P,N,c:lerp(c,'120d0a',smooth(12.9,13.3,P[...,1]))),seg=9); z.save()
+z=Zoo('lynx','Rys'); br,bk,bl='c89a62','a57842','f3e8d4'; sp='6a4626'; f_=fur(br,bk,bl,spots=sp)
+z.part('body',(0,14,0)).mid(9.4,-7,6,8,7,f_).mid(10,0,5,7,3,f_).mid(9,3,6,8,5,f_)
+z.part('head',(0,11,-7)).mid(7,-12,7,6,5,fur(br,bk,bl),px=eye(0,2,'b9cf3a')+[('f',1,2,'b9cf3a'),('f',5,2,'b9cf3a'),('f',1,1,bl),('f',5,1,bl),('f',3,0,sp),('f',2,0,sp),('f',4,0,sp),('s',2,3,sp),('s',3,3,sp)]).mid(10,-14,3,3,2,fur(bl,br,amp=6),px=[('f',1,0,'c4705e'),('u',1,0,'c4705e'),('f',1,1,'5a3a2a')])
+z.two(3.2,10,-10.5,1,5,3,fur(bl,amp=12),px=[('s',0,2,sp),('s',2,3,sp),('s',1,4,sp)]).two(2.8,14,-10,1,2,2,bl)
+z.two(1.6,4,-9.4,2,3,1,fur(br),name='ear',pivot=(2.4,7,-9),parent='head',px=[('f',0,1,bl),('f',0,2,bl),('b',0,1,BK),('b',1,1,BK)]); z.items+=[(f'ear{i}',(2.2 if g>0 else -3.2,1.4,-9.4,1,3,1),flat(BK,4),(0,0,0),(2.7*g,3,-9),(),95+i,None) for i,g in((0,-1),(1,1))]
+z.legs(1.9,-5,5.4,16,(3,5,4),(2,5,2),f_,fur(br,spots=sp),foot=(3,2,4,fur(bl,amp=7),'8a6a4c'),step=.6); z.part('tail',(0,11.6,7.4)).mid(9.6,7.6,2,5,2,fur(br,sock=(BK,2)),rot=(.45,0,0),at=(0,9.6,8)); z.save()
 # --- kořist ---
 LOOTING=lambda a,b:{'function':'minecraft:enchanted_count_increase','enchantment':'minecraft:looting','count':uni(a,b)}
 FIRE={'function':'minecraft:furnace_smelt','conditions':[{'condition':'minecraft:entity_properties','entity':'this','predicate':{'flags':{'is_on_fire':True}}}]}

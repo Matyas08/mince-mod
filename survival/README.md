@@ -2,9 +2,9 @@
 
 Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně pro **Minecraft 1.21.1** s **Forge** (Java 21).
 
-**[⬇ Stáhnout survival-1.21.1-1.1.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.1.0.jar)**
+**[⬇ Stáhnout survival-1.21.1-1.2.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.2.0.jar)**
 
-![Zvířata, houby, keře, krystaly a pařezy](../docs/survival.jpg)
+![Zvířata a rostliny z modu (náhled modelů)](../docs/survival.jpg)
 
 ## Instalace
 
@@ -18,7 +18,7 @@ Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně pro 
 
 ## Shadery (Complementary Unbound)
 
-Zvířata, houby, kameny, krystaly a další věci mají hladké 3D tvary a podrobné textury. Mod v sobě nese i nastavení pro shadery **Complementary Unbound** a **Reimagined**: listí a květiny se mají vlnit ve větru, krystaly a jeskynní rostliny svítit a kovy lesknout.
+Zvířata jsou hranatá, složená z mnoha kostek, aby ladila s Minecraftem. Rostliny, houby a krystaly mají podrobnější tvary a výrazné stíny. Mod v sobě nese i nastavení pro shadery **Complementary Unbound** a **Reimagined**: listí a květiny se mají vlnit ve větru, krystaly a jeskynní rostliny svítit a kovy lesknout.
 
 - Nastavení čte **OptiFine**. V jiném modu na shadery (Oculus, Iris) se nové věci zobrazí, ale bez těchto efektů.
 - Shader si každý hráč dává jen k sobě do hry, na server nepatří.

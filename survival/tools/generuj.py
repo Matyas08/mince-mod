@@ -605,6 +605,7 @@ for p in('zvirata.py','svet.py'):
     p=os.path.join(os.path.dirname(os.path.abspath(__file__)),p)
     if os.path.exists(p): exec(open(p).read())
 im_=render(ZOO['crayfish'].q,{'t':np.asarray(ZOO['crayfish'].im)},64,150,42,down=True); im_.save(A+'textures/item/crayfish_meat.png'); a_=np.asarray(im_).astype(float); a_[...,:3]=a_[...,:3].mean(-1,keepdims=True)*np.array([2.3,.75,.4])+8; Image.fromarray(np.clip(a_,0,255).astype(np.uint8)).save(A+'textures/item/cooked_crayfish.png')
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'stiny.py')).read())
 open(A+'models/obj/vse.mtl','w').write(''.join(f'newmtl {m}\nmap_Kd #{m}\n' for m in sorted(MATS)))
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'shadery.py')).read())
 for (k,n),v in TAGS.items():
