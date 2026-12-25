@@ -428,9 +428,11 @@ def orelay(n,cs,base,ov,dr,lvl):
     if lvl: tag('block',NEED[lvl],n)
     tag('block','minecraft:mineable/'+('shovel' if lvl==0 else 'pickaxe'),n)
 for i,(n,cs,cols,kind,dr,lvl) in enumerate(ORES):
-    tb(n+'_overlay',ore(320+i,cols,7 if kind else 5)); o=n+'_overlay'
-    if kind==1: orelay(n,cs,'minecraft:block/stone',o,dr,lvl); orelay('deepslate_'+n,'Hlubinná '+cs[0].lower()+cs[1:],'minecraft:block/deepslate',o,dr,lvl)
-    elif kind==0: orelay('deepslate_'+n,cs,'minecraft:block/deepslate',o,dr,lvl)
+    o=n+'_overlay'; od='deepslate_'+o; on=n[:-4]
+    if kind!=0: tb(o,ore(on,'stone' if kind==1 else 'dirt'))
+    if kind in(0,1): tb(od,ore(on,'deepslate'))
+    if kind==1: orelay(n,cs,'minecraft:block/stone',o,dr,lvl); orelay('deepslate_'+n,'Hlubinná '+cs[0].lower()+cs[1:],'minecraft:block/deepslate',od,dr,lvl)
+    elif kind==0: orelay('deepslate_'+n,cs,'minecraft:block/deepslate',od,dr,lvl)
     else: orelay(n,cs,'minecraft:block/dirt',o,dr,lvl)
 for i,(n,cs,g,col) in enumerate(METALS):
     item('raw_'+n,f'Surov{"é" if n=="silver" else "ý"} {cs.lower()}'); ti('raw_'+n,raw(330+i,col)); item_flat('raw_'+n)

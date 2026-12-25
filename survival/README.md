@@ -2,7 +2,7 @@
 
 Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně pro **Minecraft 1.21.1** s **Forge** (Java 21).
 
-**[⬇ Stáhnout survival-1.21.1-1.4.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.4.0.jar)**
+**[⬇ Stáhnout survival-1.21.1-1.5.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.5.0.jar)**
 
 ![Zvířata a rostliny z modu (náhled modelů)](../docs/survival.jpg)
 

@@ -102,18 +102,30 @@ def leafy(seed,cs,kind='beech',n=0):
         for (j,q),ch in px.items(): a,b=(y0+j)%N,(x0+q)%N; g[a,b]=np.array(sh(c,base+{'a':20,'b':5,'c':-7,'d':-20}[ch])); al[a,b]=255
     # hustá koruna: většinu děr vyplní temné listí
     m=_n(seed+5,10,10,2); fill=(al==0)&(m<np.percentile(m,58)); g[fill]=np.array(sh(cs[2],-52)); al[fill]=255; return _t(g,al)
-def ore(seed,cols,n=6):
-    """Zrna rudy: broušené shluky s odleskem, tmavou spárou a stínem v kameni."""
-    r=random.Random(seed); g=np.zeros((N,N,3)); al=np.zeros((N,N)); lt,md,dk=cols[0],cols[len(cols)//2],cols[-1]; yy,xx=np.mgrid[0:N,0:N]
-    for (cy,cx) in [(6,7),(5,22),(16,14),(17,26),(25,6),(26,20),(13,3)][:n]:
-        cy+=r.uniform(-1.5,1.5); cx+=r.uniform(-1.5,1.5); parts=[(cy,cx,r.uniform(2.3,3.1))]+[(cy+r.uniform(-3,3),cx+r.choice((-3.4,3.4)),r.uniform(1.2,1.8)) for _ in range(r.choice((1,2)))]
-        for py,px,q in parts:
-            t=r.uniform(-.5,.5); u=(xx-px)+(yy-py)*t; v=(yy-py)*1.1-(xx-px)*t*.4; d=np.maximum(np.abs(u)*.92,np.abs(v))*.6+(np.abs(u)+np.abs(v))*.42
-            rim=(d<q+.8)&(al!=255); g[rim]=np.array(sh(dk,-24)); al[rim]=254; core=d<=q; s=(-u*.55-v*.85)/q; L=np.where(s>.45,3,np.where(s>-.1,2,np.where(s>-.62,1,0)))
-            C_=np.array([sh(dk,-10),sh(md,-10),md if isinstance(md,tuple) else rgb(md),lt if isinstance(lt,tuple) else rgb(lt)],float); g[core]=C_[L][core]; al[core]=255
-            a,b=int(round(py-q*.45)),int(round(px-q*.3)); 
-            if 0<=a<N and 0<=b<N: g[a,b]=np.array(sh(lt,46))
-    return _t(g,np.where(al>0,255.,0))
+# Zrna rud kreslená po bodech (16×16): W odlesk, a světlá, b základ, c tmavá, d obrys; (řádek, sloupec, tvar)
+ORE={
+ 'tin':(['ffffff','d3e0df','a9bcbd','748b90','4b5e66'],[(1,2,['.Wab.','abbcd','.cdd.']),(2,10,['Wab.','abcd']),(6,5,['.Wa..','abbbc','bcccd','.dd..']),(7,12,['Wab','bcd']),(11,1,['.Wab','abcd','cdd.']),(12,8,['Waab.','bbccd','.ddd.']),(14,14,['Wb','cd'])]),
+ 'silver':(['ffffff','e6edf8','bcc8dc','8290ae','545f7e'],[(1,9,['..Wa','.Wab','abcd','bcd.']),(2,2,['.Wa','Wbc','bcd']),(6,1,['.a','Wc']),(7,5,['..Wab','.Wabc','abbcd','bcdd.']),(8,12,['.Wa','abd','cd.']),(12,2,['.Wab','abcd','cd..']),(12,10,['.Wa.','Wabc','bcd.'])]),
+ 'titanium':(['f2faff','a9c4dc','7391b4','4a6488','2f4260'],[(1,2,['Waaab','bcccd']),(1,11,['Wa.','bab','.cd']),(5,5,['WaabW..','bccdba.','...bccd']),(6,0,['Wa','cd']),(9,11,['Waab','bccd','cd..']),(11,2,['.Waa','Wbcd','bcd.']),(13,8,['Waab','cccd'])]),
+ 'ruby':(['ffd9df','ff6b7f','e0243f','a00f2c','5f0a20'],[(1,3,['.Wa.','Wabc','abbd','.cd.']),(2,11,['.W.','abc','.d.']),(6,8,['.Waa.','Wabbc','abbcd','bbccd','.cdd.']),(7,1,['.W.','abc','bcd','.d.']),(12,3,['.Wa.','abcd','.cd.']),(12,13,['.W.','abc','.d.'])]),
+ 'sapphire':(['e2f0ff','7db2ff','2f6cf0','1c43b4','122a74'],[(1,2,['..W..','.Wab.','Wabcd','.bcd.','..d..']),(1,11,['.W.','abd','.c.']),(6,10,['..W..','.Wab.','Wabcd','abbcd','.bcd.','..d..']),(8,2,['.W.','Wbc','abd','.d.']),(12,6,['.Wa.','abcd','.cd.']),(13,1,['W.','bd'])]),
+ 'topaz':(['fffbd6','ffe26a','f7b32a','c67a12','7d480e'],[(1,4,['.W..','.ab.','Wabc','abbd','abcd','.cd.']),(1,12,['W.','ab','bd','cd']),(6,9,['..W.','W.ab','abbc','abcd','bbcd','.cd.']),(8,2,['W.','ab','bc','bd']),(12,5,['.W.','abc','bcd']),(13,12,['Wa','bc','cd'])]),
+ 'amber':(['fff0b8','ffc04a','ee8d1c','b3590f','6c330c'],[(1,2,['.aa.','aWbc','abbd','.cd.']),(2,10,['.a.','aWb','bcd']),(6,6,['.aaa.','aWWbc','aWbbc','bbbcd','.cdd.']),(8,12,['aa','Wc','cd']),(11,1,['.aa.','aWbc','bbcd','.dd.']),(13,11,['aab','bcd'])])}
+STIN={'stone':'7d7d7d','deepslate':'504f53','dirt':'86613f'}
+def ore(name,base):
+    """Vrstva se zrny a stínem zapuštěným do dané horniny; samotná hornina je z původní hry."""
+    P,L=ORE[name]; g=np.zeros((16,16,3)); al=np.zeros((16,16)); M_={}; k_=np.ones((16,16)); r=random.Random(name+base)
+    for y,x,s in L:
+        for j,l in enumerate(s):
+            for i,ch in enumerate(l):
+                if ch!='.' and y+j<16 and x+i<16: M_[y+j,x+i]=ch
+    for (y,x) in M_:
+        for dy,dx,k in((1,0,.62),(0,1,.74),(1,1,.8)):
+            q=(y+dy,x+dx)
+            if q not in M_ and q[0]<16 and q[1]<16: k_[q]=min(k_[q],k)
+    for q in zip(*np.where(k_<1)): g[q]=np.array(rgb(STIN[base]))*k_[q]+r.randint(-5,5); al[q]=255
+    for q,ch in M_.items(): g[q]=rgb(P['Wabcd'.index(ch)]); al[q]=255
+    return T(np.kron(g,np.ones((4,4,1))),np.kron(al,np.ones((4,4))))
 def crystal(seed,col,*_,**__):
     e,i,dx,dy,v=M.cells(seed,11,ax=1.6,ay=.7,warp=0); s=slice(None,None,2); e,i,dx,dy=e[s,s],i[s,s],dx[s,s],dy[s,s]; a=v[i]*6.283; L=.36+.3*v[(i*7+3)%len(v)]+(dx*np.cos(a)+dy*np.sin(a))/26+.07*(_n(seed+1,16,16)-.5)
     E=e<1.7; up=np.roll(E,1,0)|np.roll(E,1,1); L=np.where(E,L-.13,np.where(up,L+.14,L)); g=_tones(L,col,-46,50,10); r=random.Random(seed)
