@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "PDP",
+    "PPP"
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:poppy"
+    },
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "D": {
+      "item": "minecraft:dirt"
+    }
+  },
+  "result": {
+    "id": "mince:flower_box",
+    "count": 2
+  }
+}

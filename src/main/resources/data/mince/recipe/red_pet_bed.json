@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "W W",
+    "WPW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:red_wool"
+    },
+    "P": {
+      "item": "minecraft:white_wool"
+    }
+  },
+  "result": {
+    "id": "mince:red_pet_bed",
+    "count": 1
+  }
+}

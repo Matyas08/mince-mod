@@ -14,6 +14,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import cz.mince.pets.FoodBowlBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
@@ -37,13 +43,14 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Postaví středověké městečko 65×65 s velkým kolem štěstí a chrámem voidu. Souřadnice jsou od středu, y = 0 je úroveň dlažby. */
-final class SpawnBuilder {
-    static final int RADIUS = 32;
+/** Postaví středověké městečko 83×83 s velkým kolem štěstí a chrámem voidu. Souřadnice jsou od středu, y = 0 je úroveň dlažby. */
+final class SpawnBuilder extends Canvas {
+    static final int RADIUS = 41;
     static final int BELOW = 8;
     static final int ABOVE = 34;
     static final int PLAZA = 14;
-    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    /** Vnější líc hradeb od středu. */
+    private static final int WALL = 39;
 
     // velké kolo: střed kotouče a 16 lamp po obvodu, po směru hodin odshora
     private static final int WHEEL_Y = 11;
@@ -51,14 +58,12 @@ final class SpawnBuilder {
     // chrám voidu
     private static final int TEMPLE_Z = -20;
 
-    private final ServerLevel level;
-    private final BlockPos center;
-    private final RandomSource random;
+    /** Kudy se jde na náměstí; na té straně je u brány cedule. */
+    private final Direction exit;
 
-    SpawnBuilder(ServerLevel level, BlockPos center) {
-        this.level = level;
-        this.center = center;
-        this.random = RandomSource.create(center.asLong());
+    SpawnBuilder(ServerLevel level, BlockPos center, Direction exit) {
+        super(level, center, RADIUS, Rotation.NONE);
+        this.exit = exit;
     }
 
     static BlockPos wheelControl(BlockPos center) {
@@ -81,50 +86,47 @@ final class SpawnBuilder {
         return wires;
     }
 
-    void build() {
-        clearAndLevel();
+    void build(int top) {
+        clearAndLevel(top, BELOW);
         ground();
         wall();
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
-                tower(sx * 28, sz * 28);
+                tower(sx * 37, sz * 37);
                 lamp(sx * 11, sz * 11);
                 lamp(sx * 5, sz * 16);
                 lamp(sx * 16, sz * 5);
-                lamp(sx * 24, sz * 5);
+                lamp(sx * 26, sz * 5);
+                lamp(sx * 5, sz * 28);
+                lamp(sx * 23, sz * 10);
+                garden(sx * 20, sz * 8);
+                garden(sx * 32, sz * 8);
+                tree(sx * 13, sz * 32, sz > 0);
+                tree(sx * 34, sz * 29, sz < 0);
             }
-            tree(sx * 7, 21, false);
-            tree(sx * 25, 10, true);
-            tree(sx * 24, -9, true);
-            tree(sx * 11, -26, false);
-            fountain(sx * 10, 6);
-            garden(sx * 20, 9);
-            garden(sx * 18, -9);
+            tree(sx * 27, -31, false);
+            fountain(sx * 10, 6, 2, Blocks.POLISHED_ANDESITE, 3);
+            bench(sx * 5, 12, Direction.NORTH);
         }
-        house(-19, -18, Blocks.WHITE_TERRACOTTA, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS, true);
-        house(19, -18, Blocks.OAK_PLANKS, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES, false);
-        for (Merchants.Stall stall : Merchants.STALLS) stall(stall);
+        within(-17, -19, Direction.SOUTH, () -> house(Blocks.WHITE_TERRACOTTA, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS, this::tavern));
+        within(17, -19, Direction.SOUTH, () -> house(Blocks.OAK_PLANKS, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES, this::library));
+        within(-30, -19, Direction.SOUTH, () -> house(Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_PLANKS, () -> home("green")));
+        within(30, -19, Direction.SOUTH, () -> house(Blocks.WHITE_TERRACOTTA, Blocks.BRICK_STAIRS, Blocks.BRICKS, () -> home("blue")));
+        within(-17, 20, Direction.NORTH, this::postOffice);
+        within(-31, 21, Direction.NORTH, this::treasureHut);
+        within(17, 21, Direction.NORTH, this::wizardTower);
+        within(30, 20, Direction.NORTH, () -> house(Blocks.YELLOW_TERRACOTTA, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS, () -> home("red")));
+        pond(-24, 32);
+        gazebo(24, 32);
+        within(8, 14, Direction.NORTH, this::noticeBoard);
         wheel();
         temple();
-        benches();
-        connect();
+        signpost();
+        connect(-RADIUS, RADIUS, -RADIUS, RADIUS, 1, ABOVE);
+        labels();
     }
 
     // --- terén ---
-
-    private void clearAndLevel() {
-        for (int x = -RADIUS; x <= RADIUS; x++) {
-            for (int z = -RADIUS; z <= RADIUS; z++) {
-                for (int y = ABOVE; y >= 1; y--) set(x, y, z, Blocks.AIR);
-                set(x, 0, z, Blocks.GRASS_BLOCK);
-                for (int y = -1; y >= -BELOW; y--) {
-                    BlockState old = level.getBlockState(at(x, y, z));
-                    if (y < -2 && old.isSolidRender(level, at(x, y, z))) break;
-                    set(x, y, z, y > -3 ? Blocks.DIRT : Blocks.STONE);
-                }
-            }
-        }
-    }
 
     private void ground() {
         for (int x = -RADIUS; x <= RADIUS; x++) {
@@ -141,11 +143,12 @@ final class SpawnBuilder {
                     set(x, 0, z, b);
                 } else if (side <= 3 && (ax > az || z > 0 || z > TEMPLE_Z)) {
                     set(x, 0, z, side == 3 ? Blocks.POLISHED_ANDESITE : pick(Blocks.COBBLESTONE, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.STONE_BRICKS, Blocks.GRAVEL));
-                } else if (z >= 13 && z <= 25 && ax >= 10 && ax <= 24) {
-                    set(x, 0, z, pick(Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.GRAVEL, Blocks.PACKED_MUD));
-                } else if (z == -12 && ax >= 8 && ax <= 20 || z == -13 && ax >= 18 && ax <= 20) {
-                    set(x, 0, z, pick(Blocks.DIRT_PATH, Blocks.COBBLESTONE, Blocks.GRAVEL));
-                } else if (ax < 26 && az < 26) {
+                } else if (az >= 12 && az <= 13 && ax <= 33 || az == 14 && (ax >= 16 && ax <= 18 || ax >= 29 && ax <= 31) || ax >= 24 && ax <= 25 && az <= 12) {
+                    // příčné ulice k domům
+                    set(x, 0, z, pick(Blocks.STONE_BRICKS, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.ANDESITE));
+                } else if (z >= 26 && ax >= 4 && ax <= 30 && z <= 27) {
+                    set(x, 0, z, pick(Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.GRAVEL));
+                } else if (ax < 35 && az < 35) {
                     if (random.nextInt(9) == 0) set(x, 0, z, Blocks.MOSS_BLOCK);
                     if (random.nextInt(5) == 0) set(x, 1, z, pick(Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.FERN, Blocks.POPPY, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.ALLIUM, Blocks.AZURE_BLUET));
                 }
@@ -166,41 +169,41 @@ final class SpawnBuilder {
         for (Direction out : Direction.Plane.HORIZONTAL) {
             Direction along = out.getClockWise();
             boolean road = out != Direction.NORTH; // na severu stojí chrám
-            for (int i = -26; i <= 26; i++) {
+            for (int i = -35; i <= 35; i++) {
                 int a = Math.abs(i);
                 boolean gate = road && a <= 3;
-                for (int depth = 29; depth <= 30; depth++) {
+                for (int depth = WALL - 1; depth <= WALL; depth++) {
                     for (int y = gate ? 6 : 1; y <= 7; y++) wallSet(out, along, i, depth, y, stone(y));
                 }
                 if (gate) {
-                    if (a == 3) for (int depth = 29; depth <= 30; depth++) wallSet(out, along, i, depth, 5, stairs(Blocks.STONE_BRICK_STAIRS, i > 0 ? along : along.getOpposite(), Half.TOP));
-                    wallSet(out, along, i, 30, 5 - (a == 3 ? 5 : 0), a == 3 ? Blocks.POLISHED_ANDESITE.defaultBlockState() : Blocks.IRON_BARS.defaultBlockState());
-                    for (int y = 8; y <= 9; y++) wallSet(out, along, i, 30, y, stone(y));
-                    if (a % 2 == 1) wallSet(out, along, i, 30, 10, Blocks.STONE_BRICK_WALL.defaultBlockState());
-                    if (i == 0) wallSet(out, along, i, 29, 5, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+                    if (a == 3) for (int depth = WALL - 1; depth <= WALL; depth++) wallSet(out, along, i, depth, 5, stairs(Blocks.STONE_BRICK_STAIRS, i > 0 ? along : along.getOpposite(), Half.TOP));
+                    wallSet(out, along, i, WALL, 5 - (a == 3 ? 5 : 0), a == 3 ? Blocks.POLISHED_ANDESITE.defaultBlockState() : Blocks.IRON_BARS.defaultBlockState());
+                    for (int y = 8; y <= 9; y++) wallSet(out, along, i, WALL, y, stone(y));
+                    if (a % 2 == 1) wallSet(out, along, i, WALL, 10, Blocks.STONE_BRICK_WALL.defaultBlockState());
+                    if (i == 0) wallSet(out, along, i, WALL - 1, 5, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
                     continue;
                 }
                 // ochoz: zábradlí a cimbuří venku
-                wallSet(out, along, i, 31, 7, stairs(Blocks.STONE_BRICK_STAIRS, out.getOpposite(), Half.TOP));
-                wallSet(out, along, i, 31, 8, stone(8));
-                if (a % 3 != 0) wallSet(out, along, i, 31, 9, Blocks.STONE_BRICKS.defaultBlockState());
+                wallSet(out, along, i, WALL + 1, 7, stairs(Blocks.STONE_BRICK_STAIRS, out.getOpposite(), Half.TOP));
+                wallSet(out, along, i, WALL + 1, 8, stone(8));
+                if (a % 3 != 0) wallSet(out, along, i, WALL + 1, 9, Blocks.STONE_BRICKS.defaultBlockState());
                 if (a % 6 == 4) {
                     // opěrný pilíř s korouhví a lucernou
-                    for (int y = 1; y <= 5; y++) wallSet(out, along, i, 28, y, y == 1 ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : stone(y));
-                    wallSet(out, along, i, 28, 6, stairs(Blocks.STONE_BRICK_STAIRS, out, Half.BOTTOM));
-                    wallSet(out, along, i, 29, 8, Blocks.LANTERN.defaultBlockState());
+                    for (int y = 1; y <= 5; y++) wallSet(out, along, i, WALL - 2, y, y == 1 ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : stone(y));
+                    wallSet(out, along, i, WALL - 2, 6, stairs(Blocks.STONE_BRICK_STAIRS, out, Half.BOTTOM));
+                    wallSet(out, along, i, WALL - 1, 8, Blocks.LANTERN.defaultBlockState());
                 } else if (a % 6 == 1 && a > 4) {
-                    wallSet(out, along, i, 28, 5, Blocks.RED_WALL_BANNER.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, out.getOpposite()));
+                    wallSet(out, along, i, WALL - 2, 5, Blocks.RED_WALL_BANNER.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, out.getOpposite()));
                 }
             }
             if (road) {
                 for (int s : new int[]{-1, 1}) {
                     for (int y = 1; y <= 11; y++) {
-                        for (int depth = 28; depth <= 31; depth++) for (int w = 4; w <= 5; w++) wallSet(out, along, s * w, depth, y, y == 6 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : stone(y));
+                        for (int depth = WALL - 2; depth <= WALL + 1; depth++) for (int w = 4; w <= 5; w++) wallSet(out, along, s * w, depth, y, y == 6 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : stone(y));
                     }
-                    for (int depth = 28; depth <= 31; depth++) for (int w = 4; w <= 5; w++) wallSet(out, along, s * w, depth, 12, Blocks.STONE_BRICK_WALL.defaultBlockState());
-                    wallSet(out, along, s * 4, 28, 13, Blocks.LANTERN.defaultBlockState());
-                    wallSet(out, along, s * 4, 27, 8, Blocks.RED_WALL_BANNER.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, out.getOpposite()));
+                    for (int depth = WALL - 2; depth <= WALL + 1; depth++) for (int w = 4; w <= 5; w++) wallSet(out, along, s * w, depth, 12, Blocks.STONE_BRICK_WALL.defaultBlockState());
+                    wallSet(out, along, s * 4, WALL - 2, 13, Blocks.LANTERN.defaultBlockState());
+                    wallSet(out, along, s * 4, WALL - 3, 8, Blocks.RED_WALL_BANNER.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, out.getOpposite()));
                 }
             }
         }
@@ -377,7 +380,7 @@ final class SpawnBuilder {
     }
 
     private void hang(int x, int z) {
-        for (int y = 7; y <= 14 && level.isEmptyBlock(at(x, y, TEMPLE_Z + z)); y++) set(x, y, TEMPLE_Z + z, Blocks.CHAIN);
+        for (int y = 7; y <= 14 && empty(x, y, TEMPLE_Z + z); y++) set(x, y, TEMPLE_Z + z, Blocks.CHAIN);
         set(x, 6, TEMPLE_Z + z, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
 
@@ -396,108 +399,24 @@ final class SpawnBuilder {
         }
     }
 
-    /** Vznášející se popisky nad kolem a stroji. */
-    static void labels(ServerLevel level, BlockPos center) {
-        label(level, center.offset(0, 4, 4), 0.2, "mince.label.wheel", "gold", 1.4f);
-        label(level, center.offset(-5, 3, TEMPLE_Z), 0, "mince.label.iron", "white", 1);
-        label(level, center.offset(5, 3, TEMPLE_Z), 0, "mince.label.gold", "yellow", 1);
-        label(level, center.offset(0, 3, TEMPLE_Z - 5), 0, "mince.label.diamond", "aqua", 1);
-        label(level, center.offset(0, 6, TEMPLE_Z + 10), 0.5, "mince.label.temple", "light_purple", 1.6f);
+    private void labels() {
+        label(0, 4.2, 4, "mince.label.wheel", "gold", 1.4f);
+        label(-5, 4.3, TEMPLE_Z, "mince.label.iron", "white", 1);
+        label(5, 4.3, TEMPLE_Z, "mince.label.gold", "yellow", 1);
+        label(0, 4.3, TEMPLE_Z - 5, "mince.label.diamond", "aqua", 1);
+        label(0, 6.5, TEMPLE_Z + 10, "mince.label.temple", "light_purple", 1.6f);
+        label(-17, 6.2, 14, "mince.label.post", "aqua", 1.4f);
+        label(-31, 6.2, 14, "mince.label.hut", "yellow", 1.4f);
+        label(17, 6.2, 14, "mince.label.wizard", "light_purple", 1.4f);
     }
 
-    private static void label(ServerLevel level, BlockPos pos, double up, String key, String color, float scale) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("id", "minecraft:text_display");
-        tag.putString("text", "{\"translate\":\"" + key + "\",\"color\":\"" + color + "\"}");
-        tag.putString("billboard", "center");
-        tag.putString("alignment", "center");
-        CompoundTag transform = new CompoundTag();
-        transform.put("translation", floats(0, 0, 0));
-        transform.put("scale", floats(scale, scale, scale));
-        transform.put("left_rotation", floats(0, 0, 0, 1));
-        transform.put("right_rotation", floats(0, 0, 0, 1));
-        tag.put("transformation", transform);
-        Entity e = EntityType.loadEntityRecursive(tag, level, x -> x);
-        if (e == null) return;
-        e.moveTo(pos.getX() + 0.5, pos.getY() + up, pos.getZ() + 0.5, 0, 0);
-        e.addTag(Merchants.TAG);
-        level.addFreshEntity(e);
-    }
+    // --- domy: 11×9, dveře na místní jih; souřadnice jsou od středu domu ---
 
-    private static ListTag floats(float... values) {
-        ListTag list = new ListTag();
-        for (float v : values) list.add(FloatTag.valueOf(v));
-        return list;
-    }
-
-    // --- náměstí a zeleň ---
-
-    private void lamp(int x, int z) {
-        set(x, 1, z, Blocks.POLISHED_ANDESITE);
-        set(x, 2, z, Blocks.STONE_BRICK_WALL);
-        for (int y = 3; y <= 5; y++) set(x, y, z, Blocks.DARK_OAK_FENCE);
-        for (int s : new int[]{-1, 1}) {
-            set(x + s, 5, z, Blocks.DARK_OAK_FENCE);
-            set(x + s, 4, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-        }
-        set(x, 6, z, Blocks.DARK_OAK_SLAB);
-    }
-
-    private void benches() {
-        for (int s : new int[]{-1, 1}) {
-            for (int i = 4; i <= 6; i++) set(s * i, 1, 12, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.BOTTOM));
-            set(s * 3, 1, 12, Blocks.POTTED_RED_TULIP);
-            set(s * 7, 1, 12, Blocks.POTTED_FERN);
-        }
-    }
-
-    private void fountain(int cx, int cz) {
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -2; z <= 2; z++) {
-                boolean corner = Math.abs(x) == 2 && Math.abs(z) == 2, rim = Math.abs(x) == 2 || Math.abs(z) == 2;
-                if (corner) continue;
-                set(cx + x, 0, cz + z, Blocks.PRISMARINE_BRICKS);
-                set(cx + x, 1, cz + z, rim ? Blocks.POLISHED_ANDESITE : Blocks.WATER);
-            }
-        }
-        set(cx, 1, cz, Blocks.SEA_LANTERN);
-        set(cx, 2, cz, Blocks.STONE_BRICK_WALL);
-        set(cx, 3, cz, Blocks.CHISELED_STONE_BRICKS);
-        set(cx, 4, cz, Blocks.LANTERN);
-    }
-
-    private void garden(int cx, int cz) {
-        for (int x = -3; x <= 3; x++) {
-            for (int z = -1; z <= 1; z++) {
-                boolean rim = Math.abs(x) == 3 || z != 0;
-                set(cx + x, 0, cz + z, Blocks.GRASS_BLOCK);
-                if (rim && (x != 0)) set(cx + x, 1, cz + z, pick(Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
-                else set(cx + x, 1, cz + z, pick(Blocks.RED_TULIP, Blocks.PINK_TULIP, Blocks.WHITE_TULIP, Blocks.ORANGE_TULIP, Blocks.LILY_OF_THE_VALLEY));
-            }
-        }
-    }
-
-    private void tree(int x, int z, boolean cherry) {
-        int h = 6 + random.nextInt(2);
-        for (int y = 1; y <= h; y++) set(x, y, z, cherry ? Blocks.CHERRY_LOG : Blocks.OAK_LOG);
-        BlockState leaves = (cherry ? Blocks.CHERRY_LEAVES : Blocks.OAK_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dy = -2; dy <= 2; dy++) {
-                for (int dz = -3; dz <= 3; dz++) {
-                    double d = dx * dx + dy * dy * 2.2 + dz * dz;
-                    if (d <= 8.5 + random.nextInt(3) && level.isEmptyBlock(at(x + dx, h + dy, z + dz))) set(x + dx, h + dy, z + dz, leaves);
-                }
-            }
-        }
-    }
-
-    // --- domy: 11×9, dveře na jih k náměstí ---
-
-    private void house(int cx, int cz, Block infill, Block roofStairs, Block roofFull, boolean tavern) {
+    private void house(Block infill, Block roofStairs, Block roofFull, Runnable inside) {
         int hx = 5, hz = 4;
         for (int x = -hx; x <= hx; x++) {
             for (int z = -hz; z <= hz; z++) {
-                set(cx + x, 0, cz + z, Blocks.SPRUCE_PLANKS);
+                set(x, 0, z, Blocks.SPRUCE_PLANKS);
                 boolean ex = Math.abs(x) == hx, ez = Math.abs(z) == hz;
                 for (int y = 1; y <= 5; y++) {
                     BlockState s = Blocks.AIR.defaultBlockState();
@@ -507,7 +426,7 @@ final class SpawnBuilder {
                         boolean window = (y == 2 || y == 3) && (ez ? Math.abs(x) == 3 || Math.abs(x) == 4 : Math.abs(z) <= 1);
                         s = window ? Blocks.GLASS_PANE.defaultBlockState() : y == 1 ? stone() : infill.defaultBlockState();
                     }
-                    set(cx + x, y, cz + z, s);
+                    set(x, y, z, s);
                 }
             }
         }
@@ -516,139 +435,257 @@ final class SpawnBuilder {
             int z = hz + 1 - layer, y = 5 + layer;
             for (int x = -hx - 1; x <= hx + 1; x++) {
                 if (z == 0) {
-                    set(cx + x, y, cz, roofFull);
+                    set(x, y, 0, roofFull);
                 } else {
-                    set(cx + x, y, cz + z, stairs(roofStairs, Direction.NORTH, Half.BOTTOM));
-                    set(cx + x, y, cz - z, stairs(roofStairs, Direction.SOUTH, Half.BOTTOM));
+                    set(x, y, z, stairs(roofStairs, Direction.NORTH, Half.BOTTOM));
+                    set(x, y, -z, stairs(roofStairs, Direction.SOUTH, Half.BOTTOM));
                 }
             }
             if (layer > 0) {
                 for (int gz = -z + 1; gz <= z - 1; gz++) {
-                    for (int sx : new int[]{-hx, hx}) set(cx + sx, y, cz + gz, gz == 0 && y == 7 ? Blocks.GLASS_PANE : infill);
+                    for (int sx : new int[]{-hx, hx}) set(sx, y, gz, gz == 0 && y == 7 ? Blocks.GLASS_PANE : infill);
                 }
             }
         }
         // dveře
         BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
-        set(cx, 1, cz + hz, door);
-        set(cx, 2, cz + hz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
-        for (int sx : new int[]{-1, 1}) for (int y = 1; y <= 2; y++) set(cx + sx, y, cz + hz, infill);
+        set(0, 1, hz, door);
+        set(0, 2, hz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        for (int sx : new int[]{-1, 1}) for (int y = 1; y <= 2; y++) set(sx, y, hz, infill);
         // komín
-        for (int y = 1; y <= 12; y++) set(cx + 4, y, cz - 3, Blocks.BRICKS);
-        set(cx + 4, 13, cz - 3, Blocks.CAMPFIRE);
+        for (int y = 1; y <= 12; y++) set(4, y, -3, Blocks.BRICKS);
+        set(4, 13, -3, Blocks.CAMPFIRE);
         // okenice a truhlíky s květinami
         for (int sx : new int[]{-1, 1}) {
             for (int x : new int[]{3, 4}) {
-                set(cx + sx * x, 1, cz + hz + 1, pick(Blocks.FLOWERING_AZALEA_LEAVES, Blocks.AZALEA_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+                set(sx * x, 1, hz + 1, pick(Blocks.FLOWERING_AZALEA_LEAVES, Blocks.AZALEA_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
             }
             for (int y = 2; y <= 3; y++) {
                 for (int x : new int[]{2, 5}) {
-                    set(cx + sx * x, y, cz + hz + 1, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, Direction.SOUTH).setValue(TrapDoorBlock.OPEN, true));
+                    set(sx * x, y, hz + 1, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, Direction.SOUTH).setValue(TrapDoorBlock.OPEN, true));
                 }
             }
-            set(cx + sx, 3, cz + hz + 1, Blocks.WALL_TORCH.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
+            set(sx, 3, hz + 1, Blocks.WALL_TORCH.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
         }
         // vnitřek
         for (int x : new int[]{-3, 0, 3}) {
-            set(cx + x, 5, cz, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
-            set(cx + x, 4, cz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            set(x, 5, 0, Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+            set(x, 4, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
-        if (tavern) {
-            // kuchyň podél zadní zdi
-            String[] kitchen = {"kitchen_counter", "stove", "kitchen_sink", "kitchen_counter", "fridge"};
-            for (int i = 0; i < kitchen.length; i++) furniture(cx - 4 + i, 1, cz - 3, kitchen[i], Direction.SOUTH);
-            set(cx, 2, cz - 3, level.getBlockState(at(cx, 1, cz - 3)).setValue(FridgeBlock.HALF, DoubleBlockHalf.UPPER));
-            furniture(cx - 4, 3, cz - 3, "kitchen_cabinet", Direction.SOUTH);
-            furniture(cx - 1, 3, cz - 3, "kitchen_cabinet", Direction.SOUTH);
-            // jídelní stůl
-            set(cx - 3, 1, cz + 1, Furniture.get("spruce_table"));
-            set(cx - 2, 1, cz + 1, Furniture.get("spruce_table"));
-            furniture(cx - 4, 1, cz + 1, "spruce_chair", Direction.EAST);
-            furniture(cx - 1, 1, cz + 1, "spruce_chair", Direction.WEST);
-            // posezení
-            for (int z = -1; z <= 1; z++) furniture(cx + 4, 1, cz + z, "red_sofa", Direction.WEST);
-            set(cx + 2, 1, cz, Furniture.get("dark_oak_coffee_table"));
-            furniture(cx + 4, 1, cz + 2, "nightstand", Direction.WEST);
-            set(cx + 4, 2, cz + 2, Furniture.get("lamp").defaultBlockState().setValue(SwitchBlock.LIT, true));
-        } else {
-            for (int x = -4; x <= 2; x++) for (int y = 1; y <= 3; y++) set(cx + x, y, cz - 3, Blocks.BOOKSHELF);
-            set(cx - 4, 1, cz + 2, Blocks.CRAFTING_TABLE);
-            set(cx - 4, 1, cz + 1, Blocks.STONECUTTER);
-            set(cx, 1, cz - 1, Blocks.ENCHANTING_TABLE);
-        }
+        inside.run();
     }
 
-    // --- tržiště: pult je na sever k náměstí ---
+    private void tavern() {
+        // kuchyň podél zadní zdi
+        String[] kitchen = {"kitchen_counter", "stove", "kitchen_sink", "kitchen_counter", "fridge"};
+        for (int i = 0; i < kitchen.length; i++) furniture(-4 + i, 1, -3, kitchen[i], Direction.SOUTH);
+        set(0, 2, -3, facing(Furniture.get("fridge"), Direction.SOUTH).setValue(FridgeBlock.HALF, DoubleBlockHalf.UPPER));
+        furniture(-4, 3, -3, "kitchen_cabinet", Direction.SOUTH);
+        furniture(-1, 3, -3, "kitchen_cabinet", Direction.SOUTH);
+        set(-3, 1, 1, Furniture.get("spruce_table"));
+        set(-2, 1, 1, Furniture.get("spruce_table"));
+        furniture(-4, 1, 1, "spruce_chair", Direction.EAST);
+        furniture(-1, 1, 1, "spruce_chair", Direction.WEST);
+        lounge("red");
+    }
 
-    private void stall(Merchants.Stall stall) {
-        int cx = stall.x(), cz = stall.z();
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -1; z <= 1; z++) {
-                set(cx + x, 0, cz + z, Blocks.SPRUCE_PLANKS);
-                if (Math.abs(x) == 2) {
-                    for (int y = 1; y <= 3; y++) if (z != 0 || y == 1) set(cx + x, y, cz + z, Blocks.SPRUCE_FENCE);
-                } else if (z == -1) {
-                    set(cx + x, 1, cz + z, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
-                } else if (z == 1) {
-                    for (int y = 1; y <= 3; y++) set(cx + x, y, cz + z, Blocks.SPRUCE_PLANKS);
+    private void lounge(String color) {
+        for (int z = -1; z <= 1; z++) furniture(4, 1, z, color + "_sofa", Direction.WEST);
+        set(2, 1, 0, Furniture.get("dark_oak_coffee_table"));
+        furniture(4, 1, 2, "nightstand", Direction.WEST);
+        set(4, 2, 2, Furniture.get("lamp").defaultBlockState().setValue(SwitchBlock.LIT, true));
+    }
+
+    private void library() {
+        for (int x = -4; x <= 2; x++) for (int y = 1; y <= 3; y++) set(x, y, -3, Blocks.BOOKSHELF);
+        set(-4, 1, 2, Blocks.CRAFTING_TABLE);
+        set(-4, 1, 1, Blocks.STONECUTTER);
+        set(0, 1, -1, Blocks.ENCHANTING_TABLE);
+        furniture(3, 1, 0, "globe", Direction.WEST);
+        furniture(3, 2, -2, "wall_clock", Direction.SOUTH);
+    }
+
+    private void home(String color) {
+        lounge(color);
+        for (int z = -3; z <= -2; z++) set(-4, 1, z, Blocks.WHITE_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH).setValue(BedBlock.PART, z == -3 ? BedPart.HEAD : BedPart.FOOT));
+        furniture(-3, 1, -3, "nightstand", Direction.SOUTH);
+        furniture(-1, 1, -3, color + "_pet_bed", Direction.SOUTH);
+        set(0, 1, -3, Furniture.get("food_bowl").defaultBlockState().setValue(FoodBowlBlock.FOOD, 3));
+        set(-4, 1, 2, Furniture.get("oak_table"));
+        furniture(-3, 1, 2, "oak_chair", Direction.WEST);
+        set(-4, 2, 2, Furniture.get("jar"));
+    }
+
+    // --- zvláštní domy ---
+
+    private void postOffice() {
+        house(Blocks.WHITE_TERRACOTTA, Blocks.WARPED_STAIRS, Blocks.WARPED_PLANKS, () -> {
+            // přepážka přes celou místnost, za ní pošťák a regály
+            for (int x = -4; x <= 4; x++) {
+                if (Math.abs(x) > 1) set(x, 1, -1, Blocks.DARK_OAK_PLANKS);
+                else furniture(x, 1, -1, "post_counter", Direction.SOUTH);
+                if (Math.abs(x) > 1) set(x, 2, -1, Blocks.IRON_BARS);
+            }
+            person(0, -2, Direction.SOUTH, Merchants.Role.POSTMASTER);
+            for (int x = -4; x <= 3; x++) for (int y = 1; y <= 3; y++) if (x < -1 || x > 1 || y > 2) set(x, y, -3, x % 2 == 0 ? Blocks.BARREL : Blocks.CHISELED_BOOKSHELF);
+            for (int z = 0; z <= 2; z++) furniture(-4, 1, z, "mailbox", Direction.EAST);
+            furniture(4, 1, 1, "white_sofa", Direction.WEST);
+            furniture(4, 1, 2, "white_sofa", Direction.WEST);
+        });
+        for (int s : new int[]{-1, 1}) set(s * 2, 4, 5, facing(Blocks.BLUE_WALL_BANNER, Direction.SOUTH));
+        furniture(2, 1, 6, "mailbox", Direction.SOUTH);
+        set(0, 11, 0, Blocks.DARK_OAK_FENCE);
+        furniture(0, 12, 0, "weathervane", Direction.EAST);
+    }
+
+    /** Domek s poklady: převrácený vrak lodi s vlajkou. */
+    private void treasureHut() {
+        for (int z = -6; z <= 5; z++) {
+            int half = z == -6 ? 1 : 4;
+            for (int x = -half; x <= half; x++) {
+                set(x, 0, z, (x & 1) == 0 ? Blocks.SPRUCE_PLANKS : Blocks.STRIPPED_SPRUCE_WOOD);
+                boolean end = z == -6 || z == 5 || z == -5;
+                for (int y = 1; y <= 7; y++) {
+                    int w = y <= 3 ? half : half - (y - 3);
+                    if (w < 0 || Math.abs(x) > w) continue;
+                    boolean shell = Math.abs(x) == w || y == 7 || w == 0;
+                    boolean rib = Math.floorMod(z, 3) == 0;
+                    if (shell || end) {
+                        Block b = rib ? Blocks.DARK_OAK_WOOD : pick(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_SPRUCE_WOOD);
+                        if (y == 2 && Math.abs(x) == half && Math.floorMod(z, 3) == 1 && !end) b = Blocks.LIGHT_BLUE_STAINED_GLASS;
+                        set(x, y, z, b);
+                    } else set(x, y, z, Blocks.AIR);
                 }
             }
-            for (int z = -2; z <= 1; z++) {
-                Block wool = (x & 1) == 0 ? stall.color() : Blocks.WHITE_WOOL;
-                set(cx + x, z == -2 ? 3 : 4, cz + z, wool);
-            }
         }
-        set(cx + 1, 1, cz, stall.workstation());
-        set(cx - 1, 1, cz, Blocks.HAY_BLOCK);
-        set(cx - 1, 3, cz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        // kýl po hřebeni
+        for (int z = -7; z <= 6; z++) set(0, 8, z, Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
+        // vchod s lucernami a lebkou
+        for (int x = -1; x <= 1; x++) for (int y = 1; y <= 3; y++) set(x, y, 5, y == 3 && x != 0 ? stairs(Blocks.DARK_OAK_STAIRS, x > 0 ? Direction.EAST : Direction.WEST, Half.TOP) : Blocks.AIR.defaultBlockState());
+        for (int s : new int[]{-1, 1}) {
+            set(s * 2, 1, 6, Blocks.BARREL);
+            set(s * 2, 2, 6, Blocks.LANTERN);
+            set(s * 3, 1, 6, Furniture.get("sack"));
+        }
+        set(0, 5, 6, facing(Blocks.SKELETON_WALL_SKULL, Direction.SOUTH));
+        for (int y = 9; y <= 13; y++) set(0, y, -1, Blocks.DARK_OAK_FENCE);
+        for (int x = 1; x <= 3; x++) for (int y = 11; y <= 13; y++) set(x, y, -1, x == 2 && y == 12 ? Blocks.WHITE_WOOL : Blocks.BLACK_WOOL);
+        // vnitřek: stůl s mapami, truhly a zlato
+        set(-1, 1, -1, Blocks.CARTOGRAPHY_TABLE);
+        set(1, 1, -1, topSlab(Blocks.DARK_OAK_SLAB));
+        set(0, 1, -1, topSlab(Blocks.DARK_OAK_SLAB));
+        person(0, -2, Direction.SOUTH, Merchants.Role.CAPTAIN);
+        set(-2, 1, -4, facing(Blocks.CHEST, Direction.SOUTH));
+        set(0, 1, -4, Blocks.GOLD_BLOCK);
+        set(1, 1, -4, Blocks.RAW_GOLD_BLOCK);
+        set(0, 2, -4, Blocks.GOLD_BLOCK);
+        set(2, 1, -4, facing(Blocks.CHEST, Direction.SOUTH));
+        furniture(3, 1, 0, "globe", Direction.WEST);
+        for (int s : new int[]{-1, 1}) set(s * 3, 1, 2, Blocks.BARREL);
+        for (int z : new int[]{-3, 1}) {
+            set(0, 6, z, Blocks.CHAIN);
+            set(0, 5, z, hanging(Blocks.LANTERN));
+        }
     }
 
-    /** Ploty, zdi a okna se napojí na sousedy až nakonec, kdy už všechno stojí. */
-    private void connect() {
-        for (int x = -RADIUS; x <= RADIUS; x++) {
-            for (int z = -RADIUS; z <= RADIUS; z++) {
-                for (int y = 1; y <= ABOVE; y++) {
-                    BlockPos pos = at(x, y, z);
-                    BlockState s = level.getBlockState(pos);
-                    if (s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock
-                            || s.getBlock() instanceof TableBlock || s.getBlock() instanceof SofaBlock) {
-                        level.setBlock(pos, Block.updateFromNeighbourShapes(s, level, pos), FLAGS);
+    /** Kouzelnická věž se začátečnickou truhlou. */
+    private void wizardTower() {
+        for (int x = -6; x <= 6; x++) {
+            for (int z = -6; z <= 6; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d <= 5.5) {
+                    boolean shell = d > 4.5;
+                    set(x, 0, z, shell ? Blocks.DEEPSLATE_BRICKS : d < 1.5 ? Blocks.AMETHYST_BLOCK : (x + z & 1) == 0 ? Blocks.PURPLE_TERRACOTTA : Blocks.POLISHED_DEEPSLATE);
+                    for (int y = 1; y <= 11; y++) {
+                        if (shell) {
+                            boolean window = (x == 0 || z == 0) && (y == 7 || y == 8 || y == 3 && z <= 0);
+                            set(x, y, z, window ? Blocks.MAGENTA_STAINED_GLASS : y <= 1 ? Blocks.DEEPSLATE_BRICKS : y % 5 == 0 ? Blocks.PURPUR_BLOCK : pick(Blocks.CALCITE, Blocks.DIORITE, Blocks.CALCITE, Blocks.POLISHED_DIORITE));
+                        } else set(x, y, z, y == 5 ? Blocks.DARK_OAK_PLANKS : Blocks.AIR);
                     }
                 }
-                // voda a láva u kraje ať se začnou chovat normálně
-                BlockPos edge = at(x, 0, z);
-                if (Math.max(Math.abs(x), Math.abs(z)) == RADIUS) level.updateNeighborsAt(edge, level.getBlockState(edge).getBlock());
+                for (int y = 12; y <= 23; y++) {
+                    // klobouk: široká krempa a zahnutá špička
+                    double r = y == 12 ? 6.4 : 5.4 - (y - 13) * 0.55;
+                    int bend = y >= 21 ? y - 20 : 0;
+                    double e = Math.sqrt((x - bend) * (x - bend) + z * z);
+                    if (r > 0 && e <= r) set(x, y, z, y == 13 && e > r - 1.2 ? Blocks.GOLD_BLOCK : random.nextInt(14) == 0 && e > r - 1.2 ? Blocks.SEA_LANTERN : y == 12 ? Blocks.PURPLE_WOOL : pick(Blocks.PURPLE_WOOL, Blocks.PURPLE_WOOL, Blocks.PURPLE_CONCRETE));
+                }
             }
         }
+        // vchod
+        for (int z = 4; z <= 6; z++) for (int x = -1; x <= 1; x++) for (int y = 1; y <= 3; y++) if (z < 6 && (y < 3 || x == 0)) set(x, y, z, Blocks.AIR);
+        for (int s : new int[]{-1, 1}) {
+            set(s * 2, 1, 6, Blocks.AMETHYST_BLOCK);
+            set(s * 2, 2, 6, Blocks.SOUL_LANTERN);
+        }
+        // truhla, kouzelník a jeho nádobíčko
+        furniture(0, 1, -1, "starter_chest", Direction.SOUTH);
+        person(0, -3, Direction.SOUTH, Merchants.Role.WIZARD);
+        set(-2, 1, -3, Blocks.ENCHANTING_TABLE);
+        set(2, 1, -3, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+        for (int z = -1; z <= 1; z++) for (int y = 1; y <= 3; y++) for (int s : new int[]{-1, 1}) if (y < 3 || z == 0) set(s * 4, y, z, Blocks.BOOKSHELF);
+        set(-3, 1, 2, Blocks.BREWING_STAND);
+        furniture(3, 1, 2, "globe", Direction.WEST);
+        set(-3, 1, -1, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 4).setValue(CandleBlock.LIT, true));
+        for (int s : new int[]{-1, 1}) set(s * 2, 4, 0, hanging(Blocks.SOUL_LANTERN));
+        set(0, 6, 0, Blocks.AMETHYST_CLUSTER);
+        set(0, 11, 0, Blocks.SEA_LANTERN);
     }
 
-    // --- pomocné ---
+    // --- park ---
 
-    private void furniture(int x, int y, int z, String name, Direction facing) {
-        set(x, y, z, Furniture.get(name).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing));
+    private void pond(int cx, int cz) {
+        for (int x = -6; x <= 6; x++) {
+            for (int z = -3; z <= 3; z++) {
+                double d = x * x / 36.0 + z * z / 9.0;
+                if (d > 1.05) continue;
+                set(cx + x, 1, cz + z, Blocks.AIR);
+                set(cx + x, 0, cz + z, d > 0.7 ? pick(Blocks.SAND, Blocks.GRAVEL, Blocks.MOSS_BLOCK) : Blocks.WATER);
+                if (d <= 0.7) {
+                    set(cx + x, -1, cz + z, d < 0.3 ? Blocks.WATER : Blocks.CLAY);
+                    set(cx + x, -2, cz + z, Blocks.CLAY);
+                    if (random.nextInt(7) == 0) set(cx + x, 1, cz + z, Blocks.LILY_PAD);
+                }
+            }
+        }
+        bench(cx + 9, cz, Direction.WEST);
     }
 
-    private static BlockState stairs(Block block, Direction facing, Half half) {
-        return block.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, half);
+    private void gazebo(int cx, int cz) {
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                int ax = Math.abs(x), az = Math.abs(z);
+                if (ax + az > 5) continue;
+                set(cx + x, 0, cz + z, Blocks.SPRUCE_PLANKS);
+                boolean edge = ax == 3 || az == 3 || ax + az == 5;
+                set(cx + x, 1, cz + z, edge && !(ax <= 1) ? Blocks.SPRUCE_FENCE : Blocks.AIR);
+                if (ax + az == 5) for (int y = 1; y <= 3; y++) set(cx + x, y, cz + z, Blocks.STRIPPED_SPRUCE_LOG);
+                if (ax + az >= 4) set(cx + x, 4, cz + z, Blocks.DARK_OAK_SLAB);
+                if (ax + az <= 4) set(cx + x, 4, cz + z, topSlab(Blocks.DARK_OAK_SLAB));
+                if (ax + az <= 2) set(cx + x, 5, cz + z, Blocks.DARK_OAK_SLAB);
+            }
+        }
+        set(cx, 3, cz, hanging(Blocks.LANTERN));
+        set(cx, 1, cz, Furniture.get("oak_table"));
+        furniture(cx - 1, 1, cz, "oak_chair", Direction.EAST);
+        furniture(cx + 1, 1, cz, "oak_chair", Direction.WEST);
     }
 
-    private BlockState stone() {
-        return pick(Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS).defaultBlockState();
+    private void noticeBoard() {
+        for (int s : new int[]{-1, 1}) for (int y = 1; y <= 3; y++) set(s, y, 0, Blocks.STRIPPED_SPRUCE_LOG);
+        set(0, 1, 0, Blocks.SPRUCE_FENCE);
+        set(0, 2, 0, Blocks.SPRUCE_PLANKS);
+        set(0, 3, 0, Blocks.SPRUCE_PLANKS);
+        for (int x = -1; x <= 1; x++) set(x, 4, 0, Blocks.DARK_OAK_SLAB);
+        furniture(0, 2, 1, "notice_board", Direction.SOUTH);
     }
 
-    private Block pick(Block... blocks) {
-        return blocks[random.nextInt(blocks.length)];
-    }
-
-    private BlockPos at(int x, int y, int z) {
-        return center.offset(x, y, z);
-    }
-
-    private void set(int x, int y, int z, Block block) {
-        set(x, y, z, block.defaultBlockState());
-    }
-
-    private void set(int x, int y, int z, BlockState state) {
-        if (Math.max(Math.abs(x), Math.abs(z)) <= RADIUS) level.setBlock(at(x, y, z), state, FLAGS);
+    /** Ukazatel na náměstí u správné brány. */
+    private void signpost() {
+        BlockPos p = BlockPos.ZERO.relative(exit, 19).relative(exit.getClockWise(), 5);
+        int x = p.getX(), z = p.getZ();
+        for (int y = 1; y <= 3; y++) set(x, y, z, Blocks.STRIPPED_DARK_OAK_LOG);
+        set(x, 4, z, Blocks.LANTERN);
+        label(x, 5.4, z, "mince.label.to_market", "gold", 1.2f);
     }
 }

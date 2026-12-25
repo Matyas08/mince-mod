@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mince:block/wall_clock"
+    },
+    "facing=east": {
+      "model": "mince:block/wall_clock",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mince:block/wall_clock",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mince:block/wall_clock",
+      "y": 270
+    }
+  }
+}

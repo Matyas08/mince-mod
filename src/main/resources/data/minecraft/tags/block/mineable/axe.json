@@ -19,6 +19,11 @@
     "mince:kitchen_sink",
     "mince:kitchen_cabinet",
     "mince:nightstand",
-    "mince:lamp"
+    "mince:lamp",
+    "mince:sack",
+    "mince:globe",
+    "mince:wall_clock",
+    "mince:flower_box",
+    "mince:notice_board"
   ]
 }

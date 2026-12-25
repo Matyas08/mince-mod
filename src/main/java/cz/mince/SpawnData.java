@@ -16,6 +16,8 @@ public final class SpawnData extends SavedData {
     @Nullable BlockPos center;
     /** Spawny z verzí před 1.4 mají poloměr 25 a tento údaj uložený nemají. */
     int radius = 25;
+    /** Střed náměstí; spawny z verzí před 1.5 ho nemají. */
+    @Nullable BlockPos market;
     BlockPos oldSpawn = BlockPos.ZERO;
     float oldAngle;
     int oldRadius;
@@ -24,19 +26,36 @@ public final class SpawnData extends SavedData {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, "mince_spawn");
     }
 
-    /** Je místo uvnitř spawnu? Chráněný je celý sloupec od podloží po oblohu. */
+    /** Je místo na spawnu, na cestě nebo na náměstí? Chráněný je celý sloupec od podloží po oblohu. */
     public static boolean isProtected(ServerLevel level, BlockPos pos, int margin) {
         if (level != level.getServer().overworld()) return false;
         SpawnData data = get(level);
-        BlockPos c = data.center;
-        int r = data.radius + margin;
-        return c != null && Math.abs(pos.getX() - c.getX()) <= r && Math.abs(pos.getZ() - c.getZ()) <= r;
+        BlockPos c = data.center, m = data.market;
+        if (c == null) return false;
+        if (near(pos, c, c, data.radius + margin)) return true;
+        return m != null && (near(pos, m, m, MarketBuilder.RADIUS + margin) || near(pos, c, m, 5 + margin));
+    }
+
+    private static boolean near(BlockPos p, BlockPos a, BlockPos b, int r) {
+        return p.getX() >= Math.min(a.getX(), b.getX()) - r && p.getX() <= Math.max(a.getX(), b.getX()) + r
+                && p.getZ() >= Math.min(a.getZ(), b.getZ()) - r && p.getZ() <= Math.max(a.getZ(), b.getZ()) + r;
+    }
+
+    @Nullable
+    public BlockPos center() {
+        return center;
+    }
+
+    @Nullable
+    public BlockPos market() {
+        return market;
     }
 
     private static SpawnData load(CompoundTag tag, HolderLookup.Provider registries) {
         SpawnData data = new SpawnData();
         if (tag.contains("stred")) data.center = BlockPos.of(tag.getLong("stred"));
         if (tag.contains("polomer")) data.radius = tag.getInt("polomer");
+        if (tag.contains("namesti")) data.market = BlockPos.of(tag.getLong("namesti"));
         data.oldSpawn = BlockPos.of(tag.getLong("puvodniSpawn"));
         data.oldAngle = tag.getFloat("puvodniUhel");
         data.oldRadius = tag.getInt("puvodniRozptyl");
@@ -47,6 +66,7 @@ public final class SpawnData extends SavedData {
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         if (center != null) tag.putLong("stred", center.asLong());
         tag.putInt("polomer", radius);
+        if (market != null) tag.putLong("namesti", market.asLong());
         tag.putLong("puvodniSpawn", oldSpawn.asLong());
         tag.putFloat("puvodniUhel", oldAngle);
         tag.putInt("puvodniRozptyl", oldRadius);

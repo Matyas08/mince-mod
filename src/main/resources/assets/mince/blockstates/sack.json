@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mince:block/sack"
+    },
+    "facing=east": {
+      "model": "mince:block/sack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mince:block/sack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mince:block/sack",
+      "y": 270
+    }
+  }
+}

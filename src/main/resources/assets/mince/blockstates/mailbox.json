@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mince:block/mailbox"
+    },
+    "facing=east": {
+      "model": "mince:block/mailbox",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mince:block/mailbox",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mince:block/mailbox",
+      "y": 270
+    }
+  }
+}

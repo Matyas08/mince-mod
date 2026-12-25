@@ -45,6 +45,8 @@ public final class FurnitureTests {
     public static void furnitureRecipesAndDrops(GameTestHelper h) {
         for (var e : Furniture.ALL.entrySet()) {
             Block block = e.getValue().get();
+            // Truhla kouzelníka a poštovní pult patří jen ke spawnu, vyrobit nejdou
+            if (e.getKey().equals("starter_chest") || e.getKey().equals("post_counter")) continue;
             h.assertTrue(h.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("mince", e.getKey())).isPresent(), "chybi recept " + e.getKey());
             var drops = Block.getDrops(block.defaultBlockState(), h.getLevel(), h.absolutePos(P), null);
             h.assertTrue(drops.size() == 1 && drops.get(0).is(block.asItem()), "spatny drop " + e.getKey());

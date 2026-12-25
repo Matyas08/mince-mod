@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "food=0": {
+      "model": "mince:block/food_bowl_0"
+    },
+    "food=1": {
+      "model": "mince:block/food_bowl_1"
+    },
+    "food=2": {
+      "model": "mince:block/food_bowl_2"
+    },
+    "food=3": {
+      "model": "mince:block/food_bowl_3"
+    },
+    "food=4": {
+      "model": "mince:block/food_bowl_4"
+    }
+  }
+}

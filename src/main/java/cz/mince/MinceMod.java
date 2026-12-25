@@ -1,7 +1,9 @@
 package cz.mince;
 
+import com.google.common.collect.ImmutableSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -38,14 +40,34 @@ public final class MinceMod {
     public static final RegistryObject<Item> FORTUNE_WHEEL_ITEM = ITEMS.register("fortune_wheel",
             () -> new BlockItem(FORTUNE_WHEEL.get(), new Item.Properties()));
 
-    public static final RegistryObject<Block> VOID_IRON = machine("iron", () -> net.minecraft.world.item.Items.IRON_INGOT);
-    public static final RegistryObject<Block> VOID_GOLD = machine("gold", () -> net.minecraft.world.item.Items.GOLD_INGOT);
-    public static final RegistryObject<Block> VOID_DIAMOND = machine("diamond", () -> net.minecraft.world.item.Items.DIAMOND);
+    public static final RegistryObject<Block> VOID_IRON = machine("iron", () -> net.minecraft.world.item.Items.IRON_INGOT, 2);
+    public static final RegistryObject<Block> VOID_GOLD = machine("gold", () -> net.minecraft.world.item.Items.GOLD_INGOT, 4);
+    public static final RegistryObject<Block> VOID_DIAMOND = machine("diamond", () -> net.minecraft.world.item.Items.DIAMOND_BLOCK, 1);
 
-    private static RegistryObject<Block> machine(String tier, java.util.function.Supplier<Item> input) {
+    public static final RegistryObject<Item> WIZARD_HAT = ITEMS.register("wizard_hat", HatItem::new);
+    public static final RegistryObject<Item> CAPTAIN_HAT = ITEMS.register("captain_hat", HatItem::new);
+    public static final RegistryObject<Item> POSTMAN_CAP = ITEMS.register("postman_cap", HatItem::new);
+    public static final RegistryObject<Item> SEALED_MAP = ITEMS.register("sealed_map", SealedMapItem::new);
+    public static final RegistryObject<Item> PET_FOOD = ITEMS.register("pet_food", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> PUPPY = ITEMS.register("puppy_adoption", () -> new cz.mince.pets.AdoptionItem(() -> net.minecraft.world.entity.EntityType.WOLF));
+    public static final RegistryObject<Item> KITTEN = ITEMS.register("kitten_adoption", () -> new cz.mince.pets.AdoptionItem(() -> net.minecraft.world.entity.EntityType.CAT));
+
+    private static final DeferredRegister<VillagerProfession> PROFESSIONS = DeferredRegister.create(ForgeRegistries.VILLAGER_PROFESSIONS, MODID);
+    public static final RegistryObject<VillagerProfession> WIZARD = profession("wizard");
+    public static final RegistryObject<VillagerProfession> POSTMASTER = profession("postmaster");
+    public static final RegistryObject<VillagerProfession> CAPTAIN = profession("captain");
+    public static final RegistryObject<VillagerProfession> GOLDSMITH = profession("goldsmith");
+    public static final RegistryObject<VillagerProfession> PETKEEPER = profession("petkeeper");
+
+    /** Povolání jen kvůli vzhledu; obyčejný vesničan ho nikdy nezíská. */
+    private static RegistryObject<VillagerProfession> profession(String name) {
+        return PROFESSIONS.register(name, () -> new VillagerProfession(name, p -> false, p -> false, ImmutableSet.of(), ImmutableSet.of(), null));
+    }
+
+    private static RegistryObject<Block> machine(String tier, java.util.function.Supplier<Item> input, int count) {
         String name = "void_machine_" + tier;
         RegistryObject<Block> block = BLOCKS.register(name, () -> new VoidMachineBlock(
-                BlockBehaviour.Properties.of().strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(VoidMachineBlock.ACTIVE) ? 14 : 7), tier, input));
+                BlockBehaviour.Properties.of().strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.NETHERITE_BLOCK).lightLevel(s -> s.getValue(VoidMachineBlock.ACTIVE) ? 14 : 7), tier, input, count));
         ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         return block;
     }
@@ -62,16 +84,29 @@ public final class MinceMod {
                 output.accept(VOID_IRON.get());
                 output.accept(VOID_GOLD.get());
                 output.accept(VOID_DIAMOND.get());
+                output.accept(SEALED_MAP.get());
+                output.accept(PET_FOOD.get());
+                output.accept(PUPPY.get());
+                output.accept(KITTEN.get());
+                output.accept(WIZARD_HAT.get());
+                output.accept(CAPTAIN_HAT.get());
+                output.accept(POSTMAN_CAP.get());
             }).build());
 
     public MinceMod(FMLJavaModLoadingContext context) {
         BLOCKS.register(context.getModEventBus());
         ITEMS.register(context.getModEventBus());
         TABS.register(context.getModEventBus());
+        PROFESSIONS.register(context.getModEventBus());
         cz.mince.furniture.Furniture.register(context.getModEventBus());
         MinecraftForge.EVENT_BUS.register(TradeEvents.class);
         MinecraftForge.EVENT_BUS.register(WheelSpins.class);
         MinecraftForge.EVENT_BUS.register(SpawnProtection.class);
+        MinecraftForge.EVENT_BUS.register(Merchants.class);
+        MinecraftForge.EVENT_BUS.register(Homes.class);
+        MinecraftForge.EVENT_BUS.register(Quests.class);
+        MinecraftForge.EVENT_BUS.register(PostOffice.class);
+        MinecraftForge.EVENT_BUS.register(cz.mince.pets.PetEvents.class);
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 }

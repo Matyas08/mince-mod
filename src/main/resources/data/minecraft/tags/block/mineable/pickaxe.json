@@ -1,6 +1,10 @@
 {
   "values": [
     "mince:stove",
-    "mince:fridge"
+    "mince:fridge",
+    "mince:pedestal",
+    "mince:weathervane",
+    "mince:mailbox",
+    "mince:food_bowl"
   ]
 }

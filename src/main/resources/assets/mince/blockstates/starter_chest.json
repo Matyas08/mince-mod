@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mince:block/starter_chest"
+    },
+    "facing=east": {
+      "model": "mince:block/starter_chest",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mince:block/starter_chest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mince:block/starter_chest",
+      "y": 270
+    }
+  }
+}

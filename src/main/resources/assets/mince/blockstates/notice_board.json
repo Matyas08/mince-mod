@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mince:block/notice_board"
+    },
+    "facing=east": {
+      "model": "mince:block/notice_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mince:block/notice_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mince:block/notice_board",
+      "y": 270
+    }
+  }
+}

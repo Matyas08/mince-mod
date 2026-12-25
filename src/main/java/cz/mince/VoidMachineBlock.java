@@ -56,11 +56,14 @@ public final class VoidMachineBlock extends Block {
     private static final Map<BlockPos, UUID> OWNERS = new HashMap<>();
 
     private final Supplier<Item> input;
+    /** Kolik kusů stojí jeden pokus. */
+    private final int count;
     private final ResourceKey<net.minecraft.world.level.storage.loot.LootTable> loot;
 
-    public VoidMachineBlock(Properties properties, String tier, Supplier<Item> input) {
+    public VoidMachineBlock(Properties properties, String tier, Supplier<Item> input, int count) {
         super(properties);
         this.input = input;
+        this.count = count;
         this.loot = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(MinceMod.MODID, "void/" + tier));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false));
     }
@@ -84,9 +87,13 @@ public final class VoidMachineBlock extends Block {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (level instanceof ServerLevel server && entity instanceof ItemEntity item && item.isAlive() && !state.getValue(ACTIVE)
                 && item.getItem().is(input.get()) && !item.getPersistentData().getBoolean(PRIZE)) {
+            if (item.getItem().getCount() < count) {
+                if (item.tickCount % 40 == 0 && item.getOwner() instanceof Player p) tellCost(p);
+                return;
+            }
             // Kopie, aby se změna počtu poslala i klientům
             ItemStack rest = item.getItem().copy();
-            rest.shrink(1);
+            rest.shrink(count);
             if (rest.isEmpty()) item.discard();
             else item.setItem(rest);
             start(server, pos, state, item.getOwner() instanceof Player p ? p : null);
@@ -95,16 +102,20 @@ public final class VoidMachineBlock extends Block {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(input.get())) {
-            if (!level.isClientSide()) player.displayClientMessage(Component.translatable("mince.void.wants", input.get().getDescription()), true);
+        if (!stack.is(input.get()) || stack.getCount() < count) {
+            if (!level.isClientSide()) tellCost(player);
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         if (state.getValue(ACTIVE)) return ItemInteractionResult.CONSUME;
         if (level instanceof ServerLevel server) {
-            stack.consume(1, player);
+            stack.consume(count, player);
             start(server, pos, state, player);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    private void tellCost(Player player) {
+        player.displayClientMessage(Component.translatable("mince.void.wants", count, input.get().getDescription()), true);
     }
 
     private void start(ServerLevel level, BlockPos pos, BlockState state, Player owner) {

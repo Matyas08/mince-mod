@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import java.time.LocalDate;
 
 /** Denní počítadla hráče. Ukládají se s hráčem a přežijí i smrt. */
-final class PlayerStore {
+public final class PlayerStore {
     private static final String PERSISTED = "PlayerPersisted"; // tuto část Forge kopíruje při oživení
 
     private PlayerStore() {}
@@ -36,6 +36,11 @@ final class PlayerStore {
 
     static void setWheelReadyAt(Player player, long time) {
         child(player.getPersistentData(), PERSISTED).putLong("mince_kolo", time);
+    }
+
+    /** Trvalá data hráče (domov, výbava, odměny), neresetují se. */
+    static CompoundTag forever(Player player) {
+        return child(child(player.getPersistentData(), PERSISTED), "mince_data");
     }
 
     static int get(Player player, String key) {

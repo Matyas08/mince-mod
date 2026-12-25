@@ -13,6 +13,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import cz.mince.PostOffice;
+import cz.mince.Quests;
+import cz.mince.StarterKit;
+import cz.mince.pets.FoodBowlBlock;
+import cz.mince.pets.PetBedBlock;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -54,7 +59,33 @@ public final class Furniture {
         storage("nightstand", () -> new StorageBlock(wood(), Block.box(1, 0, 1, 15, 14, 16)));
         add("lamp", () -> new SwitchBlock(wood().lightLevel(s -> s.getValue(SwitchBlock.LIT) ? 14 : 0),
                 Shapes.or(Block.box(5, 0, 5, 11, 7, 11), Block.box(3, 7, 3, 13, 15, 13)), false, SoundEvents.LEVER_CLICK));
+
+        // drobnosti a dekorace
+        VoxelShape pedestal = Shapes.or(Block.box(2, 0, 2, 14, 3, 14), Block.box(4, 3, 4, 12, 11, 12), Block.box(2, 11, 2, 14, 14, 14));
+        add("pedestal", () -> new DisplayBlock(Properties.of().strength(1.5f, 6).sound(SoundType.STONE).noOcclusion(), pedestal, false));
+        add("jar", () -> new DisplayBlock(Properties.of().strength(0.3f).sound(SoundType.GLASS).noOcclusion(),
+                Shapes.or(Block.box(3, 0, 3, 13, 12, 13), Block.box(5, 12, 5, 11, 15, 11)), true));
+        storage("sack", () -> new StorageBlock(wood().sound(SoundType.WOOL), Block.box(2, 0, 2, 14, 13, 14)));
+        gadget("globe", wood(), Shapes.or(Block.box(5, 0, 5, 11, 2, 11), Block.box(3, 3, 3, 13, 13, 13)), GadgetBlock.Kind.GLOBE, null);
+        gadget("weathervane", metal(), Shapes.or(Block.box(7, 0, 7, 9, 12, 9), Block.box(6, 9, 1, 10, 16, 15)), GadgetBlock.Kind.WEATHERVANE, null);
+        gadget("wall_clock", wood(), Block.box(2, 2, 14, 14, 14, 16), GadgetBlock.Kind.CLOCK, null);
+        add("flower_box", () -> new FurnitureBlock(wood(), Block.box(0, 0, 8, 16, 7, 16), 0));
+        gadget("notice_board", wood(), Block.box(0, 1, 13, 16, 15, 16), GadgetBlock.Kind.MENU, Quests::open);
+        gadget("mailbox", metal(), Shapes.or(Block.box(6, 0, 6, 10, 8, 10), Block.box(4, 8, 2, 12, 16, 14)), GadgetBlock.Kind.MENU, PostOffice::collect);
+
+        // mazlíčci
+        for (String c : COLORS) add(c + "_pet_bed", () -> new PetBedBlock(wood().strength(0.8f).sound(SoundType.WOOL)));
+        add("food_bowl", () -> new FoodBowlBlock(Properties.of().strength(0.6f).sound(SoundType.STONE).noOcclusion()));
+
+        // jen pro spawn, bez receptu a nerozbitné
+        gadget("starter_chest", Properties.of().strength(-1, 3600000).noLootTable().sound(SoundType.WOOD).noOcclusion().lightLevel(s -> 9),
+                Block.box(1, 0, 2, 15, 13, 14), GadgetBlock.Kind.MENU, StarterKit::open);
+        gadget("post_counter", Properties.of().strength(-1, 3600000).noLootTable().sound(SoundType.WOOD).noOcclusion(),
+                Shapes.block(), GadgetBlock.Kind.MENU, PostOffice::open);
     }
+
+    public static final RegistryObject<BlockEntityType<DisplayBlockEntity>> DISPLAY = BLOCK_ENTITIES.register("display", () ->
+            BlockEntityType.Builder.of(DisplayBlockEntity::new, get("pedestal"), get("jar")).build(null));
 
     public static final RegistryObject<BlockEntityType<StorageBlockEntity>> STORAGE = BLOCK_ENTITIES.register("storage", () ->
             BlockEntityType.Builder.of(StorageBlockEntity::new, STORAGE_BLOCKS.stream().map(RegistryObject::get).toArray(Block[]::new)).build(null));
@@ -89,6 +120,10 @@ public final class Furniture {
         ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         ALL.put(name, block);
         return block;
+    }
+
+    private static void gadget(String name, Properties properties, VoxelShape shape, GadgetBlock.Kind kind, java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> menu) {
+        add(name, () -> new GadgetBlock(properties, shape, kind, menu));
     }
 
     private static void storage(String name, Supplier<Block> factory) {

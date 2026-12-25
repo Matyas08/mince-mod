@@ -9,6 +9,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.core.BlockPos;
+import cz.mince.furniture.DisplayBlock;
+import cz.mince.pets.FoodBowlBlock;
+import net.minecraft.world.level.block.AbstractCauldronBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.DiodeBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.EntityMobGriefingEvent;
 import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
@@ -20,7 +29,7 @@ import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** Na spawnu mohou stavět a bourat jen operátoři. */
+/** Na spawnu, náměstí a v okolí podle nastavení mohou stavět a bourat jen operátoři. */
 public final class SpawnProtection {
     private SpawnProtection() {}
 
@@ -43,7 +52,7 @@ public final class SpawnProtection {
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
-        if (denied(event.getPlayer(), event.getPos(), 0)) {
+        if (denied(event.getPlayer(), event.getPos(), Config.PROTECTION.get())) {
             event.setCanceled(true);
             tell(event.getPlayer());
         }
@@ -51,20 +60,27 @@ public final class SpawnProtection {
 
     @SubscribeEvent
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
-        if (!inside(event.getLevel(), event.getPos(), 0)) return;
+        if (!inside(event.getLevel(), event.getPos(), Config.PROTECTION.get())) return;
         if (!(event.getEntity() instanceof Player player) || !player.hasPermissions(2)) event.setCanceled(true);
     }
 
     /** Kolo, dveře a pracovní stoly fungují dál, zakázané je jen použití předmětu na blok. */
     @SubscribeEvent
     public static void onUseOnBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!event.getItemStack().isEmpty() && denied(event.getEntity(), event.getPos(), 1)) event.setUseItem(Event.Result.DENY);
+        if (!denied(event.getEntity(), event.getPos(), Config.PROTECTION.get() + 1)) return;
+        if (!event.getItemStack().isEmpty()) event.setUseItem(Event.Result.DENY);
+        // Výzdoba by se jinak dala rozebrat holýma rukama
+        Block block = event.getLevel().getBlockState(event.getPos()).getBlock();
+        if (block instanceof DisplayBlock || block instanceof FlowerPotBlock || block instanceof DiodeBlock || block instanceof RedStoneWireBlock
+                || block instanceof CandleBlock || block instanceof AbstractCauldronBlock || block instanceof ChiseledBookShelfBlock || block instanceof FoodBowlBlock) {
+            event.setUseBlock(Event.Result.DENY);
+        }
     }
 
     @SubscribeEvent
     public static void onUseItem(PlayerInteractEvent.RightClickItem event) {
         // Kbelík míří na dálku, proto okraj navíc
-        if (event.getItemStack().getItem() instanceof BucketItem && denied(event.getEntity(), event.getEntity().blockPosition(), 6)) {
+        if (event.getItemStack().getItem() instanceof BucketItem && denied(event.getEntity(), event.getEntity().blockPosition(), Config.PROTECTION.get() + 6)) {
             event.setCanceled(true);
             tell(event.getEntity());
         }
@@ -72,13 +88,13 @@ public final class SpawnProtection {
 
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
-        event.getAffectedBlocks().removeIf(pos -> inside(event.getLevel(), pos, 0));
+        event.getAffectedBlocks().removeIf(pos -> inside(event.getLevel(), pos, Config.PROTECTION.get()));
     }
 
     @SubscribeEvent
     public static void onGriefing(EntityMobGriefingEvent event) {
         if (!(event.getEntity() instanceof Player) && event.getEntity() != null
-                && inside(event.getEntity().level(), event.getEntity().blockPosition(), 3)) event.setResult(Event.Result.DENY);
+                && inside(event.getEntity().level(), event.getEntity().blockPosition(), Config.PROTECTION.get() + 3)) event.setResult(Event.Result.DENY);
     }
 
     @SubscribeEvent
@@ -86,7 +102,7 @@ public final class SpawnProtection {
         Mob mob = event.getEntity();
         MobSpawnType type = event.getSpawnType();
         if (mob instanceof Enemy && type != MobSpawnType.COMMAND && type != MobSpawnType.SPAWN_EGG
-                && inside(mob.level(), BlockPos.containing(event.getX(), event.getY(), event.getZ()), 0)) event.setSpawnCancelled(true);
+                && inside(mob.level(), BlockPos.containing(event.getX(), event.getY(), event.getZ()), Config.PROTECTION.get())) event.setSpawnCancelled(true);
     }
 
     @SubscribeEvent

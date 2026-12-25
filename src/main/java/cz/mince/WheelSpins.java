@@ -80,8 +80,7 @@ public final class WheelSpins {
         }
         long wait = PlayerStore.wheelReadyAt(player) - System.currentTimeMillis();
         if (wait > 0) {
-            long minutes = (wait + 59_999) / 60_000;
-            message(player, Component.translatable("mince.wheel.wait", minutes / 60, minutes % 60).withStyle(ChatFormatting.YELLOW));
+            message(player, waiting(player));
             return;
         }
         int price = Config.WHEEL_PRICE.get();
@@ -102,6 +101,25 @@ public final class WheelSpins {
         level.setBlock(pos, state.setValue(FortuneWheelBlock.SPINNING, true), FLAGS);
         level.scheduleTick(pos, state.getBlock(), DURATION);
         level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.8f, 0.8f);
+    }
+
+    /** /cas kola: kolik zbývá do dalšího zatočení. */
+    @SubscribeEvent
+    public static void onCommands(net.minecraftforge.event.RegisterCommandsEvent event) {
+        com.mojang.brigadier.Command<net.minecraft.commands.CommandSourceStack> time = c -> {
+            ServerPlayer player = c.getSource().getPlayerOrException();
+            player.sendSystemMessage(waiting(player));
+            return 1;
+        };
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("cas").then(net.minecraft.commands.Commands.literal("kola").executes(time)));
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("wheel").executes(time));
+    }
+
+    public static Component waiting(ServerPlayer player) {
+        long wait = PlayerStore.wheelReadyAt(player) - System.currentTimeMillis();
+        if (wait <= 0) return Component.translatable("mince.wheel.ready").withStyle(ChatFormatting.GREEN);
+        long minutes = (wait + 59_999) / 60_000;
+        return Component.translatable("mince.wheel.wait", minutes / 60, minutes % 60).withStyle(ChatFormatting.YELLOW);
     }
 
     @SubscribeEvent

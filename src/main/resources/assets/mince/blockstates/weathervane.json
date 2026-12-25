@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mince:block/weathervane"
+    },
+    "facing=east": {
+      "model": "mince:block/weathervane",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mince:block/weathervane",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mince:block/weathervane",
+      "y": 270
+    }
+  }
+}
