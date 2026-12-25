@@ -31,15 +31,16 @@ public final class Voices {
     /** Hlášky podle role, „villager“ jsou společné pro všechny ostatní. */
     public static final Map<String, List<RegistryObject<SoundEvent>>> LINES = new HashMap<>();
 
-    /** Anglické hlasy obyčejných vesničanů. */
+    /** Hlasy obyčejných vesničanů. */
     private static final List<String> MEN = List.of("m1", "m2", "m3"), WOMEN = List.of("f1", "f2", "f3");
 
     static {
         for (Merchants.Role role : Merchants.Role.values()) add(role.name().toLowerCase(Locale.ROOT), 3);
-        add("villager", 10);
         for (Merchants.Role role : Merchants.Role.values()) add("en." + role.name().toLowerCase(Locale.ROOT), 3);
-        for (String voice : MEN) addVoice(voice);
-        for (String voice : WOMEN) addVoice(voice);
+        for (String language : List.of("", "en.")) {
+            for (String voice : MEN) addVoice(language, voice);
+            for (String voice : WOMEN) addVoice(language, voice);
+        }
     }
 
     private static final int LENGTH = 104; // nejdelší hláška trvá asi 5 sekund
@@ -58,10 +59,10 @@ public final class Voices {
         LINES.put(who, list);
     }
 
-    private static void addVoice(String voice) {
+    private static void addVoice(String language, String voice) {
         List<RegistryObject<SoundEvent>> list = new ArrayList<>();
-        for (int i = 1; i <= 10; i++) list.add(sound("en.villager_" + i + "_" + voice));
-        LINES.put("en.villager_" + voice, list);
+        for (int i = 1; i <= 10; i++) list.add(sound(language + "villager_" + i + "_" + voice));
+        LINES.put(language + "villager_" + voice, list);
     }
 
     private static RegistryObject<SoundEvent> sound(String name) {
@@ -107,9 +108,9 @@ public final class Voices {
     public static boolean speak(Mob v) {
         if (!Config.VOICES.get() || !quiet(v)) return false;
         String who = Merchants.role(v);
-        boolean english = Config.VOICE_LANGUAGE.get().equals("anglicky");
+        String language = Config.VOICE_LANGUAGE.get().equals("anglicky") ? "en." : "";
         String text = who == null ? "villager" : who;
-        List<RegistryObject<SoundEvent>> lines = LINES.get(!english ? text : who == null ? "en.villager_" + voice(v) : "en." + who);
+        List<RegistryObject<SoundEvent>> lines = LINES.get(language + (who == null ? "villager_" + voice(v) : who));
         int last = LAST.getOrDefault(v.getUUID(), -1), line = v.getRandom().nextInt(lines.size() - (last < 0 ? 0 : 1));
         if (last >= 0 && line >= last) line++;
         if (LAST.size() > 500) LAST.clear();

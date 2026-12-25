@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.9.1.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.9.1.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.9.2.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.9.2.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -108,11 +108,11 @@ Každý má jeden domov. Na pozemku 101×101 bloků kolem něj (50 na každou st
 
 ## Mluvící vesničané
 
-Vesničané místo hekání říkají vtipné hlášky. Mluví anglicky různými mužskými a ženskými hlasy a český text se ukáže nad inventářem. Každý vesničan má svůj stálý hlas.
+Vesničané místo hekání říkají vtipné hlášky. Mluví česky různými mužskými a ženskými hlasy a text se ukáže nad inventářem. Každý vesničan má svůj stálý hlas.
 
-Kdo chce raději češtinu, nastaví `vesnicane.hlas = "cesky"`. Český hlas je jen jeden, víc volně použitelných není.
+Kdo chce raději angličtinu, nastaví `vesnicane.jazykHlasu = "anglicky"`.
 
-Anglické hlasy jsou z projektu [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (licence Apache 2.0), český z projektu [Piper](https://github.com/rhasspy/piper) (hlas „jirka“, licence CC0). Vypnout to jde v nastavení: `vesnicane.mluvi = false`.
+Anglické hlasy jsou z projektu [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (licence Apache 2.0), český z projektu [Piper](https://github.com/rhasspy/piper) (hlas „jirka“, licence CC0; různé postavy vznikly úpravou jeho výšky a barvy). Vypnout to jde v nastavení: `vesnicane.mluvi = false`.
 
 ## Obraz s vlastní fotkou
 

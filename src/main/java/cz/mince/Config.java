@@ -67,8 +67,8 @@ public final class Config {
             .define("vesnicane.mluvi", true);
 
     public static final ForgeConfigSpec.ConfigValue<String> VOICE_LANGUAGE = BUILDER
-            .comment("Jakym hlasem vesnicane mluvi: anglicky (ruzne muzske a zenske hlasy, text nad inventarem zustava cesky) nebo cesky (jeden hlas).")
-            .defineInList("vesnicane.hlas", "anglicky", java.util.List.of("anglicky", "cesky"));
+            .comment("Jakym hlasem vesnicane mluvi: cesky nebo anglicky. Text nad inventarem je vzdy cesky.")
+            .defineInList("vesnicane.jazykHlasu", "cesky", java.util.List.of("cesky", "anglicky"));
 
     public static final ForgeConfigSpec.IntValue TOWNSFOLK = BUILDER
             .comment("Kolik lidi se prochazi po meste a namesti (0 = nikdo).")

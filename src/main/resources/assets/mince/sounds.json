@@ -272,76 +272,6 @@
       "mince:voice/captain_3"
     ]
   },
-  "voice.villager_1": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_1",
-    "sounds": [
-      "mince:voice/villager_1"
-    ]
-  },
-  "voice.villager_2": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_2",
-    "sounds": [
-      "mince:voice/villager_2"
-    ]
-  },
-  "voice.villager_3": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_3",
-    "sounds": [
-      "mince:voice/villager_3"
-    ]
-  },
-  "voice.villager_4": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_4",
-    "sounds": [
-      "mince:voice/villager_4"
-    ]
-  },
-  "voice.villager_5": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_5",
-    "sounds": [
-      "mince:voice/villager_5"
-    ]
-  },
-  "voice.villager_6": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_6",
-    "sounds": [
-      "mince:voice/villager_6"
-    ]
-  },
-  "voice.villager_7": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_7",
-    "sounds": [
-      "mince:voice/villager_7"
-    ]
-  },
-  "voice.villager_8": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_8",
-    "sounds": [
-      "mince:voice/villager_8"
-    ]
-  },
-  "voice.villager_9": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_9",
-    "sounds": [
-      "mince:voice/villager_9"
-    ]
-  },
-  "voice.villager_10": {
-    "category": "neutral",
-    "subtitle": "mince.voice.villager_10",
-    "sounds": [
-      "mince:voice/villager_10"
-    ]
-  },
   "voice.en.armorer_1": {
     "category": "neutral",
     "subtitle": "mince.voice.armorer_1",
@@ -1033,6 +963,426 @@
     "subtitle": "mince.voice.wizard_3",
     "sounds": [
       "mince:voice/en/wizard_3"
+    ]
+  },
+  "voice.villager_1_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_1",
+    "sounds": [
+      "mince:voice/villager_1_m1"
+    ]
+  },
+  "voice.villager_1_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_1",
+    "sounds": [
+      "mince:voice/villager_1_m2"
+    ]
+  },
+  "voice.villager_1_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_1",
+    "sounds": [
+      "mince:voice/villager_1_m3"
+    ]
+  },
+  "voice.villager_1_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_1",
+    "sounds": [
+      "mince:voice/villager_1_f1"
+    ]
+  },
+  "voice.villager_1_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_1",
+    "sounds": [
+      "mince:voice/villager_1_f2"
+    ]
+  },
+  "voice.villager_1_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_1",
+    "sounds": [
+      "mince:voice/villager_1_f3"
+    ]
+  },
+  "voice.villager_2_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_2",
+    "sounds": [
+      "mince:voice/villager_2_m1"
+    ]
+  },
+  "voice.villager_2_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_2",
+    "sounds": [
+      "mince:voice/villager_2_m2"
+    ]
+  },
+  "voice.villager_2_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_2",
+    "sounds": [
+      "mince:voice/villager_2_m3"
+    ]
+  },
+  "voice.villager_2_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_2",
+    "sounds": [
+      "mince:voice/villager_2_f1"
+    ]
+  },
+  "voice.villager_2_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_2",
+    "sounds": [
+      "mince:voice/villager_2_f2"
+    ]
+  },
+  "voice.villager_2_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_2",
+    "sounds": [
+      "mince:voice/villager_2_f3"
+    ]
+  },
+  "voice.villager_3_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_3",
+    "sounds": [
+      "mince:voice/villager_3_m1"
+    ]
+  },
+  "voice.villager_3_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_3",
+    "sounds": [
+      "mince:voice/villager_3_m2"
+    ]
+  },
+  "voice.villager_3_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_3",
+    "sounds": [
+      "mince:voice/villager_3_m3"
+    ]
+  },
+  "voice.villager_3_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_3",
+    "sounds": [
+      "mince:voice/villager_3_f1"
+    ]
+  },
+  "voice.villager_3_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_3",
+    "sounds": [
+      "mince:voice/villager_3_f2"
+    ]
+  },
+  "voice.villager_3_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_3",
+    "sounds": [
+      "mince:voice/villager_3_f3"
+    ]
+  },
+  "voice.villager_4_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_4",
+    "sounds": [
+      "mince:voice/villager_4_m1"
+    ]
+  },
+  "voice.villager_4_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_4",
+    "sounds": [
+      "mince:voice/villager_4_m2"
+    ]
+  },
+  "voice.villager_4_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_4",
+    "sounds": [
+      "mince:voice/villager_4_m3"
+    ]
+  },
+  "voice.villager_4_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_4",
+    "sounds": [
+      "mince:voice/villager_4_f1"
+    ]
+  },
+  "voice.villager_4_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_4",
+    "sounds": [
+      "mince:voice/villager_4_f2"
+    ]
+  },
+  "voice.villager_4_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_4",
+    "sounds": [
+      "mince:voice/villager_4_f3"
+    ]
+  },
+  "voice.villager_5_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_5",
+    "sounds": [
+      "mince:voice/villager_5_m1"
+    ]
+  },
+  "voice.villager_5_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_5",
+    "sounds": [
+      "mince:voice/villager_5_m2"
+    ]
+  },
+  "voice.villager_5_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_5",
+    "sounds": [
+      "mince:voice/villager_5_m3"
+    ]
+  },
+  "voice.villager_5_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_5",
+    "sounds": [
+      "mince:voice/villager_5_f1"
+    ]
+  },
+  "voice.villager_5_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_5",
+    "sounds": [
+      "mince:voice/villager_5_f2"
+    ]
+  },
+  "voice.villager_5_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_5",
+    "sounds": [
+      "mince:voice/villager_5_f3"
+    ]
+  },
+  "voice.villager_6_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_6",
+    "sounds": [
+      "mince:voice/villager_6_m1"
+    ]
+  },
+  "voice.villager_6_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_6",
+    "sounds": [
+      "mince:voice/villager_6_m2"
+    ]
+  },
+  "voice.villager_6_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_6",
+    "sounds": [
+      "mince:voice/villager_6_m3"
+    ]
+  },
+  "voice.villager_6_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_6",
+    "sounds": [
+      "mince:voice/villager_6_f1"
+    ]
+  },
+  "voice.villager_6_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_6",
+    "sounds": [
+      "mince:voice/villager_6_f2"
+    ]
+  },
+  "voice.villager_6_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_6",
+    "sounds": [
+      "mince:voice/villager_6_f3"
+    ]
+  },
+  "voice.villager_7_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_7",
+    "sounds": [
+      "mince:voice/villager_7_m1"
+    ]
+  },
+  "voice.villager_7_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_7",
+    "sounds": [
+      "mince:voice/villager_7_m2"
+    ]
+  },
+  "voice.villager_7_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_7",
+    "sounds": [
+      "mince:voice/villager_7_m3"
+    ]
+  },
+  "voice.villager_7_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_7",
+    "sounds": [
+      "mince:voice/villager_7_f1"
+    ]
+  },
+  "voice.villager_7_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_7",
+    "sounds": [
+      "mince:voice/villager_7_f2"
+    ]
+  },
+  "voice.villager_7_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_7",
+    "sounds": [
+      "mince:voice/villager_7_f3"
+    ]
+  },
+  "voice.villager_8_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_8",
+    "sounds": [
+      "mince:voice/villager_8_m1"
+    ]
+  },
+  "voice.villager_8_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_8",
+    "sounds": [
+      "mince:voice/villager_8_m2"
+    ]
+  },
+  "voice.villager_8_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_8",
+    "sounds": [
+      "mince:voice/villager_8_m3"
+    ]
+  },
+  "voice.villager_8_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_8",
+    "sounds": [
+      "mince:voice/villager_8_f1"
+    ]
+  },
+  "voice.villager_8_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_8",
+    "sounds": [
+      "mince:voice/villager_8_f2"
+    ]
+  },
+  "voice.villager_8_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_8",
+    "sounds": [
+      "mince:voice/villager_8_f3"
+    ]
+  },
+  "voice.villager_9_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_9",
+    "sounds": [
+      "mince:voice/villager_9_m1"
+    ]
+  },
+  "voice.villager_9_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_9",
+    "sounds": [
+      "mince:voice/villager_9_m2"
+    ]
+  },
+  "voice.villager_9_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_9",
+    "sounds": [
+      "mince:voice/villager_9_m3"
+    ]
+  },
+  "voice.villager_9_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_9",
+    "sounds": [
+      "mince:voice/villager_9_f1"
+    ]
+  },
+  "voice.villager_9_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_9",
+    "sounds": [
+      "mince:voice/villager_9_f2"
+    ]
+  },
+  "voice.villager_9_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_9",
+    "sounds": [
+      "mince:voice/villager_9_f3"
+    ]
+  },
+  "voice.villager_10_m1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_10",
+    "sounds": [
+      "mince:voice/villager_10_m1"
+    ]
+  },
+  "voice.villager_10_m2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_10",
+    "sounds": [
+      "mince:voice/villager_10_m2"
+    ]
+  },
+  "voice.villager_10_m3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_10",
+    "sounds": [
+      "mince:voice/villager_10_m3"
+    ]
+  },
+  "voice.villager_10_f1": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_10",
+    "sounds": [
+      "mince:voice/villager_10_f1"
+    ]
+  },
+  "voice.villager_10_f2": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_10",
+    "sounds": [
+      "mince:voice/villager_10_f2"
+    ]
+  },
+  "voice.villager_10_f3": {
+    "category": "neutral",
+    "subtitle": "mince.voice.villager_10",
+    "sounds": [
+      "mince:voice/villager_10_f3"
     ]
   }
 }

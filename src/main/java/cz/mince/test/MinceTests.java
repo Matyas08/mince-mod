@@ -746,7 +746,7 @@ public final class MinceTests {
                 h.assertTrue(sounds.has(id) && texts.has(sounds.getAsJsonObject(id).get("subtitle").getAsString()) && MinceMod.class.getResource("/assets/mince/sounds/" + id.replace('.', '/') + ".ogg") != null, "chybi hlaska " + id);
                 n++;
             }
-            h.assertTrue(n == sounds.size() && n == 148, "hlasek je " + n);
+            h.assertTrue(n == sounds.size() && n == 198, "hlasek je " + n);
         }
         Villager v = villager(h);
         h.assertTrue(cz.mince.Voices.speak(v) && !cz.mince.Voices.speak(v), "vesnican nemluvi nebo skace sam sobe do reci");
