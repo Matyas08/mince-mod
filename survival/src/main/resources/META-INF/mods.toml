@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[52,)"
+license="MIT"
+
+[[mods]]
+modId="survival"
+version="1.0.0"
+displayName="Survival"
+logoFile="logo.png"
+description='''Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně.'''
+
+[[dependencies.survival]]
+    modId="forge"
+    mandatory=true
+    versionRange="[52,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.survival]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"

@@ -8,6 +8,8 @@ Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mod
 
 > V tomto repozitáři je i druhý, samostatný mod **[Matyho kuchyně](matyho-kuchyne/README.md)** s jídly, také pro Minecraft 1.21.1 a Forge. Oba mody můžou běžet na serveru zároveň.
 
+> Třetí samostatný mod **[Survival](survival/README.md)** přidává kempování, 14 zvířat, nové lesy, řeky, rudy a krystalové jeskyně. Všechny tři mody můžou běžet zároveň.
+
 ## Výpravy a bossové
 
 ![Tábor banditů, zřícenina, jeskyně a Prokletý rytíř](docs/expeditions.jpg)

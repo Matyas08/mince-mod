@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"survival:reeds","conditions":[{"condition":"minecraft:block_state_property","block":"survival:reeds","properties":{"half":"lower"}}]}]}]}

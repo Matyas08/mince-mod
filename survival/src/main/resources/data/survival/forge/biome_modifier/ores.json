@@ -1,0 +1,1 @@
+{"type":"forge:add_features","biomes":"#minecraft:is_overworld","features":["survival:ore_tin","survival:ore_silver","survival:ore_titanium","survival:ore_ruby","survival:ore_sapphire","survival:ore_topaz","survival:ore_amber"],"step":"underground_ores"}

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["wlw","sci","wfw"],"key":{"w":{"tag":"minecraft:wool"},"l":{"tag":"survival:hides"},"s":{"item":"minecraft:string"},"c":{"item":"minecraft:coal"},"i":{"item":"minecraft:iron_ingot"},"f":{"tag":"minecraft:logs"}},"result":{"id":"survival:camping_pack","count":1}}

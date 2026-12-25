@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["s#s","s#s"],"key":{"#":{"item":"survival:willow_planks"},"s":{"item":"minecraft:stick"}},"result":{"id":"survival:willow_fence_gate","count":1}}

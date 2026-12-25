@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["sss","w w","wtw"],"key":{"s":{"item":"minecraft:stick"},"w":{"tag":"minecraft:wool"},"t":{"item":"minecraft:string"}},"result":{"id":"survival:tent","count":1}}
