@@ -4,3 +4,4 @@ run
 !build/
 build/*
 !build/libs/
+__pycache__
