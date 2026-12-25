@@ -78,6 +78,22 @@ public final class Config {
             .comment("Nejvetsi vzdalenost pokladu od spawnu v blocich.")
             .defineInRange("treasure.maxDistance", 700, 100, 30000);
 
+    public static final ForgeConfigSpec.DoubleValue TRIP_HOURS = BUILDER
+            .comment("Po kolika hodinach hrani se objevi dalsi vyprava s bossem (0 = samy se neobjevuji). Cas bezi, jen kdyz nekdo hraje.")
+            .defineInRange("vyprava.hodin", 2.0, 0.0, 1000.0);
+
+    public static final ForgeConfigSpec.IntValue TRIP_MINUTES = BUILDER
+            .comment("Kolik minut vyprava na hrace ceka, nez zmizi.")
+            .defineInRange("vyprava.minut", 60, 5, 10000);
+
+    public static final ForgeConfigSpec.IntValue TRIP_MIN = BUILDER
+            .comment("Nejmensi vzdalenost vypravy od spawnu v blocich.")
+            .defineInRange("vyprava.minVzdalenost", 400, 150, 20000);
+
+    public static final ForgeConfigSpec.IntValue TRIP_MAX = BUILDER
+            .comment("Nejvetsi vzdalenost vypravy od spawnu v blocich.")
+            .defineInRange("vyprava.maxVzdalenost", 1100, 200, 30000);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

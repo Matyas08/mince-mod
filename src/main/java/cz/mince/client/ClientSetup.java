@@ -20,6 +20,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(EntityType.WOLF, FluffyDog.Renderer::new);
         event.registerEntityRenderer(EntityType.CAT, FluffyCat.Renderer::new);
         event.registerEntityRenderer(cz.mince.town.TownLife.TOWNSPERSON.get(), TownspersonRenderer::new);
+        event.registerEntityRenderer(cz.mince.boss.Bosses.RAIDER.get(), RaiderRenderer::new);
+        event.registerEntityRenderer(cz.mince.boss.Bosses.BOULDER.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 3, false));
         event.registerBlockEntityRenderer(Furniture.DISPLAY.get(), DisplayRenderer::new);
     }
 
@@ -27,6 +29,10 @@ public final class ClientSetup {
     public static void onLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(FluffyDog.LAYER, FluffyDog::createLayer);
         event.registerLayerDefinition(TownspersonRenderer.LAYER, TownspersonRenderer::createLayer);
+        for (int i = 0; i < 3; i++) {
+            int family = i;
+            event.registerLayerDefinition(RaiderRenderer.LAYERS[i], () -> RaiderRenderer.createLayer(family));
+        }
         event.registerLayerDefinition(FluffyCat.LAYER, FluffyCat::createLayer);
     }
 }

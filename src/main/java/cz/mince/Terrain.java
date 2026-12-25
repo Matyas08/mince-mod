@@ -72,6 +72,10 @@ final class Terrain {
 
     /** Výška pevné země bez stromů a rostlin. */
     private int solid(int x, int z) {
+        return solid(level, x, z);
+    }
+
+    static int solid(ServerLevel level, int x, int z) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
         while (p.getY() > level.getMinBuildHeight()) {
             BlockState s = level.getBlockState(p);
@@ -167,7 +171,7 @@ final class Terrain {
                 }
             }
         }
-        fell(logs);
+        fell(level, logs, this::inside);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int i = 0; i < target.length; i++) {
             int x = corner.getX() + i % w, z = corner.getZ() + i / w, h = target[i];
@@ -197,16 +201,16 @@ final class Terrain {
     }
 
     /** Odstraní celé stromy, kterým by úprava země vzala kmen, včetně jejich listí. */
-    private void fell(ArrayDeque<BlockPos> logs) {
+    static void fell(ServerLevel level, ArrayDeque<BlockPos> logs, java.util.function.Predicate<BlockPos> inside) {
         ArrayDeque<BlockPos> leaves = new ArrayDeque<>();
         while (!logs.isEmpty()) {
             BlockPos p = logs.poll();
             if (!level.getBlockState(p).is(BlockTags.LOGS)) continue;
             level.setBlock(p, Blocks.AIR.defaultBlockState(), Canvas.FLAGS);
             for (BlockPos n : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
-                if (inside(n) && level.getBlockState(n).is(BlockTags.LOGS)) logs.add(n.immutable());
+                if (inside.test(n) && level.getBlockState(n).is(BlockTags.LOGS)) logs.add(n.immutable());
             }
-            for (Direction dir : Direction.values()) leaf(p.relative(dir), 0, leaves);
+            for (Direction dir : Direction.values()) leaf(level, inside, p.relative(dir), 0, leaves);
         }
         while (!leaves.isEmpty()) {
             BlockPos p = leaves.poll();
@@ -214,14 +218,14 @@ final class Terrain {
             if (!s.hasProperty(LeavesBlock.DISTANCE)) continue;
             int distance = s.getValue(LeavesBlock.DISTANCE);
             level.setBlock(p, Blocks.AIR.defaultBlockState(), Canvas.FLAGS);
-            for (Direction dir : Direction.values()) leaf(p.relative(dir), distance, leaves);
+            for (Direction dir : Direction.values()) leaf(level, inside, p.relative(dir), distance, leaves);
         }
     }
 
     /** Listí patří ke kmeni, od kterého jeho vzdálenost postupně roste. */
-    private void leaf(BlockPos p, int from, ArrayDeque<BlockPos> queue) {
+    private static void leaf(ServerLevel level, java.util.function.Predicate<BlockPos> inside, BlockPos p, int from, ArrayDeque<BlockPos> queue) {
         BlockState s = level.getBlockState(p);
-        if (inside(p) && s.hasProperty(LeavesBlock.DISTANCE) && !s.getValue(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.DISTANCE) == from + 1) queue.add(p);
+        if (inside.test(p) && s.hasProperty(LeavesBlock.DISTANCE) && !s.getValue(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.DISTANCE) == from + 1) queue.add(p);
     }
 
     /** Cesta s půlbloky, obrubníky, lampami a trochou zeleně kolem. */

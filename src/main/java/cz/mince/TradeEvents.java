@@ -59,10 +59,12 @@ public final class TradeEvents {
         if (mob instanceof Mob m && (m.getSpawnType() == MobSpawnType.SPAWNER || m.getSpawnType() == MobSpawnType.TRIAL_SPAWNER)) {
             return;
         }
-        if (mob.getRandom().nextDouble() >= Config.DROP_CHANCE.get()) {
+        // Šavle krále banditů vyrazí mince pokaždé a trojnásobně, denní strop ale platí dál
+        boolean saber = player.getMainHandItem().is(cz.mince.boss.Bosses.SABER.get());
+        if (!saber && mob.getRandom().nextDouble() >= Config.DROP_CHANCE.get()) {
             return;
         }
-        int count = 1 + mob.getRandom().nextInt(Config.DROP_MAX.get());
+        int count = (1 + mob.getRandom().nextInt(Config.DROP_MAX.get())) * (saber ? 3 : 1);
         int limit = Config.DROP_DAILY.get();
         if (limit > 0) {
             count = Math.min(count, limit - PlayerStore.get(player, "zMobu"));

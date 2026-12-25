@@ -405,6 +405,19 @@ public final class MinceTests {
         return p;
     }
 
+    /** Opravdu zranitelný hráč; ten z herních testů je napevno v kreativu. */
+    private static ServerPlayer survivor(GameTestHelper h) {
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "bojovnik"), false);
+        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getInventory().clearContent();
+        p.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1, 2.5)));
+        return p;
+    }
+
     private static void leave(ServerPlayer p) {
         p.getServer().getPlayerList().remove(p);
     }
@@ -514,6 +527,116 @@ public final class MinceTests {
         h.assertTrue(canBreak(other, at), "chranene i po zruseni");
         leave(p);
         leave(other);
+        h.succeed();
+    }
+
+    /** Každý útok bosse hráče opravdu zasáhne a skončí. */
+    @GameTest(template = "mince:empty", timeoutTicks = 900, batch = "boss")
+    public static void bossMovesHurt(GameTestHelper h) {
+        ServerPlayer p = survivor(h);
+        var tests = new Object[][]{{0, cz.mince.boss.Raider.Move.SWING, 2.0}, {0, cz.mince.boss.Raider.Move.DASH, 6.0}, {1, cz.mince.boss.Raider.Move.WHIRL, 2.5},
+                {1, cz.mince.boss.Raider.Move.FANGS, 6.0}, {2, cz.mince.boss.Raider.Move.SLAM, 4.0}, {2, cz.mince.boss.Raider.Move.THROW, 8.0}, {0, cz.mince.boss.Raider.Move.SUMMON, 9.0}};
+        var level = h.getLevel();
+        for (int i = 0; i < 65; i++) p.tick();
+        p.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, -1, -40)));
+        var middle = p.chunkPosition();
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) level.setChunkForced(middle.x + x, middle.z + z, true);
+        for (int i = 0; i < tests.length; i++) {
+            Object[] t = tests[i];
+            var boss = new cz.mince.boss.Raider[1];
+            h.runAfterDelay(70 + i * 100, () -> {
+                p.setHealth(20);
+                p.getFoodData().setFoodLevel(10);
+                // Venku na trávě, kolem zkušebního místa stojí neviditelná zeď
+                p.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, -1, -40)));
+                p.setDeltaMovement(0, 0, 0);
+                p.setOnGround(true);
+                var r = boss[0] = cz.mince.boss.Bosses.RAIDER.get().create(level);
+                r.setKind(cz.mince.boss.Raider.Kind.values()[(int) t[0]]);
+                r.moveTo(p.getX() + (double) t[2], p.getY(), p.getZ(), 90, 0);
+                r.setTarget(p);
+                level.addFreshEntity(r);
+                r.perform((cz.mince.boss.Raider.Move) t[1]);
+            });
+            h.runAfterDelay(70 + i * 100 + ((cz.mince.boss.Raider.Move) t[1]).length + 3, () -> {
+                int around = level.getEntitiesOfClass(cz.mince.boss.Raider.class, boss[0].getBoundingBox().inflate(15)).size();
+                if (t[1] == cz.mince.boss.Raider.Move.SUMMON) h.assertTrue(around >= 3, "nikoho neprivolal");
+                else h.assertTrue(p.getHealth() < 20, t[1] + " nezasahl");
+                boss[0].kill();
+                level.getEntitiesOfClass(cz.mince.boss.Raider.class, boss[0].getBoundingBox().inflate(40)).forEach(net.minecraft.world.entity.Entity::kill);
+            });
+        }
+        h.runAfterDelay(70 + tests.length * 100, () -> {
+            leave(p);
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) level.setChunkForced(middle.x + x, middle.z + z, false);
+            h.killAllEntities();
+            h.succeed();
+        });
+    }
+
+    /** Celá výprava: stavba, zamčená truhla, ochrana, vítězství, odměna a návrat krajiny do posledního bloku. */
+    @GameTest(template = "mince:empty", timeoutTicks = 200, batch = "expedition")
+    public static void expeditionLeavesNoTrace(GameTestHelper h) {
+        var level = h.getLevel();
+        var data = cz.mince.ExpeditionData.get(level);
+        ServerPlayer p = survivor(h);
+        for (int kind = 0; kind < 3; kind++) {
+            var c = h.absolutePos(new net.minecraft.core.BlockPos(300 + kind * 100, 0, 0));
+            c = c.atY(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, c.getX(), c.getZ()) - 1);
+            // Kopec, strom na okraji a květiny, ať je co vracet
+            for (int x = -25; x <= 0; x++) for (int z = 5; z < 24; z++) for (int y = 1; y <= 4 - Math.abs(z - 14) / 3; y++) level.setBlockAndUpdate(c.offset(x, y, z), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+            for (int y = 1; y <= 6; y++) level.setBlockAndUpdate(c.offset(18, y, -8), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
+            level.setBlockAndUpdate(c.offset(3, 1, -6), net.minecraft.world.level.block.Blocks.POPPY.defaultBlockState());
+            var min = c.offset(-34, -4, -34);
+            var max = c.offset(34, 30, 34);
+            var before = new java.util.ArrayList<net.minecraft.world.level.block.state.BlockState>();
+            for (var b : net.minecraft.core.BlockPos.betweenClosed(min, max)) before.add(level.getBlockState(b));
+
+            long time = System.currentTimeMillis();
+            h.assertTrue(cz.mince.Expeditions.open(level, c, kind), "misto se nepostavilo");
+            System.out.println("MINCE-TEST vyprava " + kind + " za " + (System.currentTimeMillis() - time) + " ms");
+            h.assertFalse(cz.mince.Expeditions.open(level, c, kind), "dve vypravy najednou");
+            var chest = c.offset(0, 2, -13);
+            h.assertTrue(level.getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity, "chybi truhla");
+            for (int z = 0; z <= 19; z++) for (int y = 1; y <= 2; y++) {
+                if (z != 5) h.assertTrue(level.getBlockState(c.offset(0, y, z)).getCollisionShape(level, c.offset(0, y, z)).isEmpty(), "kind " + kind + ": zatarasena cesta v " + y + "," + z);
+            }
+            p.moveTo(chest.getX() + 0.5, chest.getY(), chest.getZ() + 2.5);
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(chest), net.minecraft.core.Direction.SOUTH, chest, false);
+            p.gameMode.useItemOn(p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+            h.assertTrue(p.containerMenu == p.inventoryMenu, "truhla jde otevrit pred vyhrou");
+            h.assertFalse(p.gameMode.destroyBlock(chest.below()), "misto jde rozebrat");
+
+            var boss = cz.mince.Expeditions.spawnBoss(level, data);
+            h.assertTrue(boss != null && level.noCollision(boss), "boss stoji ve zdi, druh " + kind);
+            p.getInventory().clearContent();
+            for (int i = 0; i < 400 && boss.isAlive(); i++) {
+                boss.invulnerableTime = 0;
+                boss.hurt(level.damageSources().playerAttack(p), 20);
+            }
+            h.assertTrue(!boss.isAlive() && data.defeated(), "vyhra se nezapocitala");
+            h.assertTrue(p.getInventory().countItem(MinceMod.GOLD_COIN.get()) == 2, "bez odmeny");
+            p.gameMode.useItemOn(p, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+            h.assertTrue(p.containerMenu instanceof net.minecraft.world.inventory.ChestMenu, "truhla zustala zamcena");
+            h.assertTrue(p.containerMenu.slots.subList(0, 27).stream().anyMatch(s -> s.getItem().is(MinceMod.GOLD_COIN.get())), "prazdna truhla");
+            p.closeContainer();
+
+            h.assertTrue(cz.mince.Expeditions.finish(level) && data.center() == null, "misto se neuklidilo");
+            int i = 0, wrong = 0;
+            for (var b : net.minecraft.core.BlockPos.betweenClosed(min, max)) if (level.getBlockState(b) != before.get(i++)) wrong++;
+            h.assertTrue(wrong == 0, "po vyprave " + kind + " zustalo jinak " + wrong + " bloku");
+        }
+        // Smůla má strop: zbraň přijde nejpozději napotřetí
+        var store = p.getPersistentData();
+        p.getInventory().clearContent();
+        for (int i = 0; i < 3; i++) {
+            store.getCompound("PlayerPersisted").getCompound("mince_data").putInt("vyprava1", 1);
+            cz.mince.Expeditions.reward(p);
+        }
+        h.assertTrue(p.getInventory().countItem(cz.mince.boss.Bosses.BLADE.get()) >= 1, "ani napotreti zadna zbran");
+        var v = new net.minecraft.world.phys.Vec3(0, 0, 10);
+        h.assertTrue(cz.mince.Expeditions.arrow(v, 0).equals("⬆") && cz.mince.Expeditions.arrow(v, 90).equals("⬅") && cz.mince.Expeditions.arrow(v, 180).equals("⬇"), "sipka ukazuje spatne");
+        leave(p);
         h.succeed();
     }
 

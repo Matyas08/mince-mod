@@ -103,6 +103,20 @@ public final class ClientShots {
             });
             case "go" -> server.execute(() -> server.overworld().getEntities(cz.mince.town.TownLife.TOWNSPERSON.get(), w -> w.getZ() > data.center().getZ() + 20 && w.getZ() < data.center().getZ() + 22)
                     .forEach(w -> w.getNavigation().moveTo(w.getX() + 13, w.getY(), w.getZ(), w.isKid() ? 1.5 : 1)));
+            // počká, až se výprava najde
+            case "trip" -> {
+                if (cz.mince.ExpeditionData.get(server.overworld()).center() == null) {
+                    STEPS.addFirst(line);
+                    wait = 10;
+                } else System.out.println("SHOT vyprava " + cz.mince.ExpeditionData.get(server.overworld()).center());
+            }
+            case "fly" -> server.execute(() -> {
+                player.setGameMode(GameType.CREATIVE);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+            });
+            case "move" -> server.execute(() -> server.overworld().getEntities(cz.mince.boss.Bosses.RAIDER.get(), r -> r.kind().isBoss())
+                    .forEach(r -> r.perform(cz.mince.boss.Raider.Move.valueOf(a[1]))));
             case "talk" -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, mc.player.getBoundingBox().inflate(5)).stream().findFirst()
                     .ifPresent(v -> mc.gameMode.interact(mc.player, v, net.minecraft.world.InteractionHand.MAIN_HAND));
             case "voices" -> {
@@ -123,13 +137,17 @@ public final class ClientShots {
     }
 
     private static BlockPos base(char c, ServerPlayer player, SpawnData data) {
+        if (c == 't') {
+            BlockPos trip = cz.mince.ExpeditionData.get(player.serverLevel()).center();
+            return trip == null ? player.blockPosition() : trip;
+        }
         if (data.center() == null) return player.blockPosition();
         return c == 'm' ? data.market() : data.center();
     }
 
     private static double num(String s, ServerPlayer player, SpawnData data, int axis) {
         char c = s.charAt(0);
-        if (c != 'c' && c != 'm') return Double.parseDouble(s);
+        if (c != 'c' && c != 'm' && c != 't') return Double.parseDouble(s);
         BlockPos b = base(c, player, data);
         return (axis == 0 ? b.getX() : axis == 1 ? b.getY() : b.getZ()) + 0.5 + Double.parseDouble(s.substring(1));
     }
@@ -140,7 +158,7 @@ public final class ClientShots {
 
     /** V příkazech se {c1,2,3} nahradí skutečnými souřadnicemi. */
     private static String place(String command, ServerPlayer p, SpawnData d) {
-        return java.util.regex.Pattern.compile("\\{([cm])(-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+)}").matcher(command).replaceAll(m -> {
+        return java.util.regex.Pattern.compile("\\{([cmt])(-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+)}").matcher(command).replaceAll(m -> {
             BlockPos b = base(m.group(1).charAt(0), p, d);
             if (command.startsWith("setblock") || command.startsWith("fill") || command.startsWith("data")) {
                 return (b.getX() + (int) Double.parseDouble(m.group(2))) + " " + (b.getY() + (int) Double.parseDouble(m.group(3))) + " " + (b.getZ() + (int) Double.parseDouble(m.group(4)));

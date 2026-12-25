@@ -1,12 +1,30 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.7.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.7.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.8.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.8.0.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
 ![Město na spawnu](docs/town.jpg)
 
 > V tomto repozitáři je i druhý, samostatný mod **[Matyho kuchyně](matyho-kuchyne/README.md)** s jídly, také pro Minecraft 1.21.1 a Forge. Oba mody můžou běžet na serveru zároveň.
+
+## Výpravy a bossové
+
+![Tábor banditů, zřícenina, jeskyně a Prokletý rytíř](docs/expeditions.jpg)
+
+Jednou za čas (po 2 hodinách hraní) se 400 až 1100 bloků od spawnu objeví místo s bossem a pokladem. Všem to oznámí chat, kliknutí na zprávu nebo `/vyprava` zapne šipku, která tam dovede.
+
+| Místo | Boss | Útoky | Vzácná zbraň |
+|---|---|---|---|
+| Tábor banditů | Král banditů | výpad skokem, přivolá bandity | **Šavle krále banditů**: z každého nepřítele vyrazí mince, trojnásobně (denní strop platí dál) |
+| Prokletá zřícenina | Prokletý rytíř | roztočí se s mečem, čelisti ze země, přivolá panoše | **Čepel prokletého rytíře**: za zabitého nepřítele vrátí 2 srdce |
+| Obrova jeskyně | Kamenný obr | dupnutí (dá se přeskočit), hází balvany, přivolá skřety | **Obrova palice**: pravý klik odhodí nepřátele kolem |
+
+- Pod polovinou životů se boss rozzuří. Když přijde víc hráčů, má víc životů.
+- Každý, kdo bosse zranil, dostane 2 zlaté a 5 stříbrných mincí a s trochou štěstí jeho zbraň (nejpozději napotřetí).
+- Truhla s pokladem se odemkne až po výhře.
+- Místo zmizí 5 minut po výhře, nebo po hodině, když nikdo nepřijde. Krajina se vrátí přesně tak, jak byla. Nestaví se u domovů, u spawnu, ve vesnicích ani tam, kde už někdo déle hrál.
+- Jak často, na jak dlouho a jak daleko, jde změnit v nastavení (`vyprava.*`, `vyprava.hodin = 0` je vypne).
 
 ## Obyvatelé města
 
@@ -25,6 +43,9 @@ Po městě a náměstí se prochází 28 obyvatel: chodí po cestách, potkávaj
 | `/domov` | teleport domů, každý stojí 1 zlatou minci, nejvýš 2 za den |
 | `/domov info`, `/domov vylepsit` | úroveň domova, koupě vylepšení |
 | `/ukoly` | denní úkoly |
+| `/vyprava` | kde je výprava, zapne nebo vypne šipku k ní |
+| `/vyprava start` | jen operátor: hned spustí výpravu, jde přidat i `tabor`, `zricenina` nebo `jeskyne` |
+| `/vyprava zrusit` | jen operátor: ukončí výpravu a vrátí krajinu |
 | `/mince spawn` | jen operátor: postaví kolem vás město a náměstí |
 | `/mince spawn zpet` | jen operátor: odstraní je a vrátí původní terén |
 
