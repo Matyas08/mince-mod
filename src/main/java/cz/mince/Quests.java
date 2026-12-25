@@ -16,13 +16,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.block.BeetrootBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.core.registries.Registries;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
@@ -78,7 +77,7 @@ public final class Quests {
     }
 
     public static void progress(Player who, Task task, int amount) {
-        if (!(who instanceof ServerPlayer player) || player.isCreative() && !player.getTags().contains("mince_test")) return;
+        if (!(who instanceof ServerPlayer player)) return;
         int index = today(player).indexOf(task);
         if (index < 0 || amount <= 0) return;
         String key = "ukol" + index;
@@ -87,8 +86,7 @@ public final class Quests {
         int now = Math.min(goal, before + amount);
         PlayerStore.add(player, key, now - before);
         if (now < goal) {
-            // Hlásit každou čtvrtinu stačí
-            if (now * 4 / goal != before * 4 / goal || goal <= 10) player.displayClientMessage(line(player, index), true);
+            player.displayClientMessage(line(player, index).withStyle(ChatFormatting.YELLOW), true);
             return;
         }
         player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.7f, 1);
@@ -102,6 +100,12 @@ public final class Quests {
             Wallet.give(player, EASY_REWARD);
             player.sendSystemMessage(Component.translatable("mince.quest.done_easy", EASY_REWARD / Wallet.SILVER).withStyle(ChatFormatting.GREEN));
         }
+    }
+
+    /** Kolik už má hráč z dnešního úkolu hotovo; -1, když ho dnes nemá. */
+    public static int done(Player player, Task task) {
+        int index = today(player).indexOf(task);
+        return index < 0 ? -1 : PlayerStore.get(player, "ukol" + index);
     }
 
     private static MutableComponent line(Player player, int index) {
@@ -155,7 +159,10 @@ public final class Quests {
 
     @SubscribeEvent
     public static void onKill(LivingDeathEvent event) {
-        if (event.getEntity() instanceof Enemy && event.getSource().getEntity() instanceof Player player) progress(player, Task.KILL, 1);
+        // Počítá se i dobití ohněm, pádem nebo ochočeným psem, pokud předtím bojoval hráč
+        if (event.getEntity() instanceof Enemy && (event.getSource().getEntity() instanceof Player || event.getEntity().getKillCredit() instanceof Player)) {
+            progress(event.getSource().getEntity() instanceof Player p ? p : (Player) event.getEntity().getKillCredit(), Task.KILL, 1);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -164,10 +171,10 @@ public final class Quests {
         BlockState state = event.getState();
         Player player = event.getPlayer();
         if (state.is(Tags.Blocks.ORES)) {
-            // S hedvábným dotekem by šla stejná ruda pokládat pořád dokola
-            var silk = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
-            if (player.hasCorrectToolForDrops(state) && EnchantmentHelper.getItemEnchantmentLevel(silk, player.getMainHandItem()) == 0) progress(player, Task.ORE, 1);
-        } else if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state) || state.getBlock() instanceof BeetrootBlock b && b.isMaxAge(state)) {
+            if (player.isCreative() || player.hasCorrectToolForDrops(state)) progress(player, Task.ORE, 1);
+        } else if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state) || state.is(Blocks.MELON)
+                || state.is(Blocks.NETHER_WART) && state.getValue(NetherWartBlock.AGE) == NetherWartBlock.MAX_AGE
+                || state.is(Blocks.COCOA) && state.getValue(CocoaBlock.AGE) == CocoaBlock.MAX_AGE) {
             progress(player, Task.CROPS, 1);
         } else if (state.is(BlockTags.LOGS)) {
             progress(player, Task.LOGS, 1);

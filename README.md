@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.6.1.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.6.1.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.6.2.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.6.2.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -61,7 +61,7 @@ Ve městě, na cestě, na náměstí a 15 bloků kolem nich můžou stavět a bo
 
 ## Denní úkoly
 
-Každý den tři nové. Za dva lehké jsou po 2 stříbrných mincích. Za třetí, střední, je mapa k pokladu a hráč dostane zprávu, že na něj čeká v chatce. Truhla je zakopaná 250 až 700 bloků od spawnu.
+Každý den tři nové. Postup se ukazuje nad inventářem po každém kroku a jde zobrazit příkazem `/ukoly`. Za dva lehké jsou po 2 stříbrných mincích. Za třetí, střední, je mapa k pokladu a hráč dostane zprávu, že na něj čeká v chatce. Truhla je zakopaná 250 až 700 bloků od spawnu.
 
 ## Domov
 

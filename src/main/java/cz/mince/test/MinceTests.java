@@ -517,6 +517,80 @@ public final class MinceTests {
         h.succeed();
     }
 
+    /** Každý úkol se splní skutečnou činností ve hře, v přežití i v kreativním režimu. */
+    @GameTest(template = "mince:empty", timeoutTicks = 200, batch = "quests")
+    public static void everyQuestCountsRealActions(GameTestHelper h) throws Exception {
+        for (var mode : java.util.List.of(net.minecraft.world.level.GameType.SURVIVAL, net.minecraft.world.level.GameType.CREATIVE)) {
+            var missing = new java.util.HashSet<>(java.util.List.of(cz.mince.Quests.Task.values()));
+            for (int tries = 0; !missing.isEmpty(); tries++) {
+                h.assertTrue(tries < 60, "nevylosovane ukoly " + missing);
+                ServerPlayer p = player(h);
+                p.removeTag("mince_test");
+                p.setGameMode(mode);
+                for (var task : cz.mince.Quests.today(p)) {
+                    if (!missing.remove(task)) continue;
+                    act(h, p, task);
+                    h.assertTrue(cz.mince.Quests.done(p, task) == 1, mode + ": nezapocital se ukol " + task + ", je " + cz.mince.Quests.done(p, task));
+                }
+                leave(p);
+            }
+        }
+        h.killAllEntities();
+        h.succeed();
+    }
+
+    private static void act(GameTestHelper h, ServerPlayer p, cz.mince.Quests.Task task) throws Exception {
+        var level = h.getLevel();
+        var pos = new net.minecraft.core.BlockPos(2, 2, 3);
+        var at = h.absolutePos(pos);
+        switch (task) {
+            case ORE, LOGS -> {
+                boolean ore = task == cz.mince.Quests.Task.ORE;
+                h.setBlock(pos, ore ? net.minecraft.world.level.block.Blocks.DEEPSLATE_IRON_ORE : net.minecraft.world.level.block.Blocks.BIRCH_LOG);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ore ? Items.IRON_PICKAXE : Items.IRON_AXE));
+                h.assertTrue(p.gameMode.destroyBlock(at), "nejde vytezit");
+            }
+            case CROPS -> {
+                h.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.FARMLAND);
+                h.setBlock(pos, net.minecraft.world.level.block.Blocks.BEETROOTS.defaultBlockState().setValue(net.minecraft.world.level.block.BeetrootBlock.AGE, 3));
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                h.assertTrue(p.gameMode.destroyBlock(at), "nejde sklidit");
+            }
+            case KILL -> h.spawn(EntityType.ZOMBIE, pos).hurt(level.damageSources().playerAttack(p), 1000);
+            case BREED -> {
+                var a = h.spawn(EntityType.COW, pos);
+                var b = h.spawn(EntityType.COW, pos);
+                a.setInLove(p);
+                b.setInLove(p);
+                a.spawnChildFromBreeding(level, b);
+            }
+            case TRADE -> {
+                Villager v = villager(h);
+                var o = new MerchantOffer(new net.minecraft.world.item.trading.ItemCost(MinceMod.SILVER_COIN.get()), new ItemStack(Items.BREAD), 5, 1, 0);
+                v.setOffers(new net.minecraft.world.item.trading.MerchantOffers());
+                v.getOffers().add(o);
+                p.getInventory().clearContent();
+                p.getInventory().add(new ItemStack(MinceMod.SILVER_COIN.get(), 1));
+                v.setTradingPlayer(p);
+                p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, who) -> new MerchantMenu(id, inv, v), v.getDisplayName()));
+                ((MerchantMenu) p.containerMenu).tryMoveItems(0);
+                p.containerMenu.clicked(2, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, p);
+                p.closeContainer();
+                v.discard();
+            }
+            case FISH -> {
+                var rod = new ItemStack(Items.FISHING_ROD);
+                p.setItemInHand(InteractionHand.MAIN_HAND, rod);
+                var hook = new net.minecraft.world.entity.projectile.FishingHook(p, level, 0, 0);
+                level.addFreshEntity(hook);
+                var nibble = net.minecraft.world.entity.projectile.FishingHook.class.getDeclaredField("nibble");
+                nibble.setAccessible(true);
+                nibble.setInt(hook, 20);
+                hook.retrieve(rod);
+            }
+        }
+    }
+
     /** Každá hláška má text i zvuk a mluví ten, kdo má. */
     @GameTest(template = "mince:empty")
     public static void villagersTalk(GameTestHelper h) throws Exception {
