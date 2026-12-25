@@ -47,6 +47,12 @@ public final class PostOffice extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "mince_posta");
     }
 
+    /** Najde podle jména hráče, který už na serveru byl. */
+    @javax.annotation.Nullable
+    Map.Entry<UUID, String> find(String name) {
+        return players.entrySet().stream().filter(e -> e.getValue().equalsIgnoreCase(name)).findFirst().orElse(null);
+    }
+
     private static PostOffice load(CompoundTag tag, HolderLookup.Provider registries) {
         PostOffice post = new PostOffice();
         CompoundTag names = tag.getCompound("players");

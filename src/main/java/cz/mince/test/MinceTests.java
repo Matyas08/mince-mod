@@ -14,6 +14,7 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
@@ -324,7 +325,7 @@ public final class MinceTests {
             Villager v = merchants.stream().filter(q -> !q.getOffers().isEmpty()).findFirst().get();
             MerchantOffer o = v.getOffers().get(0);
             o.setToOutOfStock();
-            v.getPersistentData().putLong("mince_doplneno", level.getGameTime() - 12000);
+            v.getPersistentData().putLong("mince_doplneno", level.getGameTime() - 24000);
             ServerPlayer p = h.makeMockServerPlayerInLevel();
             p.moveTo(v.position());
             p.interactOn(v, InteractionHand.MAIN_HAND);
@@ -408,35 +409,138 @@ public final class MinceTests {
         p.getServer().getPlayerList().remove(p);
     }
 
-    @GameTest(template = "mince:empty", timeoutTicks = 500)
+    @GameTest(template = "mince:empty", timeoutTicks = 500, batch = "homes")
     public static void homes(GameTestHelper h) {
         ServerPlayer p = player(h);
         var home = p.position();
-        h.assertFalse(cz.mince.Homes.go(p, 1), "teleport bez domova");
-        h.assertTrue(cz.mince.Homes.set(p, 1) && !cz.mince.Homes.set(p, 2), "druhy domov ma byt zamceny");
-        h.assertFalse(cz.mince.Homes.go(p, 1), "teleport bez penez");
+        h.assertFalse(cz.mince.Homes.go(p), "teleport bez domova");
+        h.assertTrue(cz.mince.Homes.set(p) && !cz.mince.Homes.go(p), "teleport bez penez");
         cz.mince.Wallet.give(p, 13 * 81);
         p.moveTo(home.add(0, 0, 40));
-        h.assertTrue(cz.mince.Homes.go(p, 1), "teleport nezacal");
+        h.assertTrue(cz.mince.Homes.go(p), "teleport nezacal");
         h.runAfterDelay(20, () -> p.moveTo(home.add(0, 0, 45)));
         h.runAfterDelay(110, () -> {
             h.assertTrue(p.position().distanceTo(home) > 30 && cz.mince.Wallet.balance(p) == 13 * 81, "pohyb nezrusil teleport");
-            cz.mince.Homes.go(p, 1);
+            cz.mince.Homes.go(p);
         });
         h.runAfterDelay(220, () -> {
             h.assertTrue(p.position().distanceTo(home) < 0.1, "hrac neni doma");
             h.assertTrue(cz.mince.Wallet.balance(p) == 12 * 81 && cz.mince.Homes.left(p) == 1, "spatne zaplaceno");
-            h.assertTrue(cz.mince.Homes.upgrade(p) == 1 && cz.mince.Homes.upgrade(p) == 1 && cz.mince.Homes.upgrade(p) == 0, "vylepseni");
-            h.assertTrue(cz.mince.Wallet.balance(p) == 3 * 81 && cz.mince.Homes.set(p, 2), "cena vylepseni");
+            h.assertTrue(cz.mince.Homes.upgrade(p) && cz.mince.Homes.upgrade(p) && !cz.mince.Homes.upgrade(p), "vylepseni");
+            h.assertTrue(cz.mince.Wallet.balance(p) == 3 * 81 && cz.mince.HomeData.get(p.getServer()).of(p.getUUID()).radius() == 32, "cena vylepseni nebo pozemek");
             p.moveTo(home.add(0, 0, 40));
-            cz.mince.Homes.go(p, 2);
+            cz.mince.Homes.go(p);
         });
         h.runAfterDelay(270, () -> {
             h.assertTrue(p.position().distanceTo(home) < 0.1 && cz.mince.Homes.left(p) == 0, "druhy teleport");
-            h.assertFalse(cz.mince.Homes.go(p, 1), "treti teleport za den");
+            h.assertFalse(cz.mince.Homes.go(p), "treti teleport za den");
+            p.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack(), "zrusit domov");
+            h.assertTrue(cz.mince.HomeData.get(p.getServer()).of(p.getUUID()) == null && !cz.mince.Homes.remove(p), "domov nezrusen");
+            h.assertTrue(cz.mince.Homes.level(p) == 3, "zruseni vzalo vylepseni");
             leave(p);
             h.succeed();
         });
+    }
+
+    private static boolean canBreak(ServerPlayer p, net.minecraft.core.BlockPos pos) {
+        var e = new net.minecraftforge.event.level.BlockEvent.BreakEvent(p.level(), pos, p.level().getBlockState(pos), p);
+        return !net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(e);
+    }
+
+    private static boolean canUse(ServerPlayer p, net.minecraft.core.BlockPos pos) {
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+        p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+        boolean open = p.containerMenu != p.inventoryMenu;
+        p.closeContainer();
+        return open;
+    }
+
+    @GameTest(template = "mince:empty", timeoutTicks = 200, batch = "homes2")
+    public static void homeBelongsToOwner(GameTestHelper h) {
+        ServerPlayer p = player(h), other = player(h);
+        var data = cz.mince.HomeData.get(p.getServer());
+        other.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        var chest = new net.minecraft.core.BlockPos(2, 1, 3);
+        h.setBlock(chest, net.minecraft.world.level.block.Blocks.CHEST);
+        var at = h.absolutePos(chest);
+        h.assertTrue(canBreak(other, at) && canUse(other, at), "chranene i bez domova");
+        h.assertTrue(cz.mince.Homes.set(p), "domov");
+        h.assertTrue(canBreak(p, at) && canUse(p, at), "majitel nemuze doma nic");
+        h.assertFalse(canBreak(other, at) || canUse(other, at), "cizi hrac muze doma vsechno");
+        int r = 16;
+        h.assertTrue(!canBreak(other, p.blockPosition().offset(r, 5, -r)) && canBreak(other, p.blockPosition().offset(r + 1, 0, 0)), "spatna hranice pozemku");
+        h.assertFalse(cz.mince.Homes.set(other), "domov v cizim domove");
+        // zvíře chráněné je, monstrum ne
+        var cow = h.spawn(EntityType.COW, new net.minecraft.core.BlockPos(1, 1, 1));
+        var zombie = h.spawn(EntityType.ZOMBIE, new net.minecraft.core.BlockPos(3, 1, 1));
+        h.assertTrue(net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.player.AttackEntityEvent(other, cow)), "cizi hrac zabije kravu");
+        h.assertFalse(net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.player.AttackEntityEvent(other, zombie)), "nejde se branit");
+        cow.discard();
+        zombie.discard();
+        h.getLevel().explode(null, at.getX() + 0.5, at.getY() + 1.5, at.getZ() + 0.5, 4, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        h.assertBlockPresent(net.minecraft.world.level.block.Blocks.CHEST, chest);
+        // kamarád
+        data.friends(p.getUUID());
+        h.assertFalse(cz.mince.Homes.friend(p, "NikdoTakovy", true), "neznamy kamarad");
+        String name = other.getGameProfile().getName();
+        if (!name.equals(p.getGameProfile().getName())) throw new IllegalStateException("zkusebni hraci maji ruzna jmena, uprav test");
+        try {
+            var add = cz.mince.HomeData.class.getDeclaredMethod("befriend", java.util.UUID.class, java.util.UUID.class, String.class);
+            add.setAccessible(true);
+            add.invoke(data, p.getUUID(), other.getUUID(), "Kamos");
+            var load = cz.mince.HomeData.class.getDeclaredMethod("load", net.minecraft.nbt.CompoundTag.class, net.minecraft.core.HolderLookup.Provider.class);
+            load.setAccessible(true);
+            var again = (cz.mince.HomeData) load.invoke(null, data.save(new net.minecraft.nbt.CompoundTag(), h.getLevel().registryAccess()), h.getLevel().registryAccess());
+            h.assertTrue(p.getUUID().equals(again.ownerAt(h.getLevel(), at, 0)) && again.allows(p.getUUID(), other.getUUID()), "pozemek neprezil ulozeni");
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        h.assertTrue(canBreak(other, at) && canUse(other, at), "kamarad nemuze pomahat");
+        p.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack(), "kamarad odebrat Kamos");
+        h.assertFalse(canBreak(other, at), "odebrany kamarad porad muze");
+        cz.mince.Homes.remove(p);
+        h.assertTrue(canBreak(other, at), "chranene i po zruseni");
+        leave(p);
+        leave(other);
+        h.succeed();
+    }
+
+    /** Každá hláška má text i zvuk a mluví ten, kdo má. */
+    @GameTest(template = "mince:empty")
+    public static void villagersTalk(GameTestHelper h) throws Exception {
+        try (var in = MinceMod.class.getResourceAsStream("/assets/mince/sounds.json"); var lang = MinceMod.class.getResourceAsStream("/assets/mince/lang/en_us.json")) {
+            var sounds = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in)).getAsJsonObject();
+            var texts = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(lang)).getAsJsonObject();
+            int n = 0;
+            for (var list : cz.mince.Voices.LINES.values()) for (var line : list) {
+                String id = line.getId().getPath();
+                h.assertTrue(sounds.has(id) && texts.has("mince." + id) && MinceMod.class.getResource("/assets/mince/sounds/" + id.replace('.', '/') + ".ogg") != null, "chybi hlaska " + id);
+                n++;
+            }
+            h.assertTrue(n == sounds.size() && n == 49, "hlasek je " + n);
+        }
+        Villager v = villager(h);
+        h.assertTrue(cz.mince.Voices.speak(v) && !cz.mince.Voices.speak(v), "vesnican nemluvi nebo skace sam sobe do reci");
+        h.succeed();
+    }
+
+    @GameTest(template = "mince:empty")
+    public static void raritiesCostGold(GameTestHelper h) {
+        var random = h.getLevel().random;
+        Villager v = villager(h);
+        int seen = 0;
+        for (var levels : VillagerTrades.TRADES.values()) for (var pool : levels.values()) for (var l : pool) for (int i = 0; i < 10; i++) {
+            MerchantOffer o = l.getOffer(v, random);
+            if (o == null || !cz.mince.CoinTrades.rare(o.getResult())) continue;
+            seen++;
+            h.assertTrue(o.getBaseCostA().is(MinceMod.GOLD_COIN.get()) && o.getMaxUses() <= 2, "vzacnost za drobne: " + o.getResult() + " za " + o.getBaseCostA());
+            MerchantOffer again = cz.mince.CoinTrades.convert(o);
+            h.assertTrue(again.getBaseCostA().getCount() == o.getBaseCostA().getCount(), "cena roste pri kazdem otevreni");
+            if (i == 0) System.out.println("MINCE-TEST cena " + o.getResult() + " = " + o.getBaseCostA());
+        }
+        h.assertTrue(seen > 100, "vzacnosti je malo: " + seen);
+        h.succeed();
     }
 
     @GameTest(template = "mince:empty")
@@ -473,12 +577,12 @@ public final class MinceTests {
     public static void starterKitOnce(GameTestHelper h) {
         ServerPlayer p = player(h);
         cz.mince.StarterKit.open(p);
-        var menu = p.containerMenu;
-        h.assertTrue(menu instanceof cz.mince.Gui.Menu, "nabidka se neotevrela");
-        for (var type : net.minecraft.world.inventory.ClickType.values()) menu.clicked(0, 0, type, p);
-        h.assertTrue(p.getInventory().isEmpty() && menu.getCarried().isEmpty(), "z nabidky sel vzit predmet");
-        menu.clicked(24, 0, net.minecraft.world.inventory.ClickType.PICKUP, p);
-        h.assertTrue(p.getInventory().countItem(Items.BOW) == 1 && p.getInventory().countItem(Items.ARROW) == 5 && p.getInventory().countItem(Items.BREAD) == 16, "vybava nevydana");
+        int special = 0;
+        for (Item item : java.util.List.of(Items.DIAMOND_SWORD, Items.FLINT_AND_STEEL, Items.SADDLE, Items.BOW, Items.SPYGLASS)) special += p.getInventory().countItem(item);
+        h.assertTrue(special == 1 && p.getInventory().countItem(Items.BREAD) == 16, "specialnich veci je " + special);
+        h.assertTrue(p.getInventory().countItem(Items.ARROW) == 5 * p.getInventory().countItem(Items.BOW), "sipy");
+        cz.mince.StarterKit.open(p);
+        h.assertTrue(p.getInventory().countItem(Items.BREAD) == 16, "vybava podruhe");
         h.assertFalse(cz.mince.StarterKit.give(p, 0), "vybava podruhe");
         leave(p);
         h.succeed();

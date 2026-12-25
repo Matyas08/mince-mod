@@ -30,7 +30,8 @@ public final class CoinTrades {
         boolean emeraldB = costB.filter(CoinTrades::isEmerald).isPresent();
         boolean emeraldResult = result.is(Items.EMERALD);
         if (!emeraldA && !emeraldB && !emeraldResult) {
-            return offer;
+            // Vzácnosti uložené ještě ve starých cenách
+            return costA.itemStack().is(MinceMod.SILVER_COIN.get()) && rare(result) ? copy(offer, gold(costA.count()), costB, result.copy(), 2) : offer;
         }
 
         ItemCost newA = emeraldA ? coins(costA.count()) : costA;
@@ -46,8 +47,26 @@ public final class CoinTrades {
                 ? new ItemStack(MinceMod.BRONZE_COIN.get(), Math.min(result.getCount() * Config.SELL_PAYOUT.get(), 64))
                 : result.copy();
 
-        MerchantOffer converted = new MerchantOffer(newA, newB, newResult,
-                offer.getUses(), offer.getMaxUses(), offer.getXp(), offer.getPriceMultiplier(), offer.getDemand());
+        if (rare(newResult) && newA.itemStack().is(MinceMod.SILVER_COIN.get())) return copy(offer, gold(newA.count()), newB, newResult, 2);
+        return copy(offer, newA, newB, newResult, 1000);
+    }
+
+    /** Vzácné věci se kupují jen za zlaté mince. */
+    public static boolean rare(ItemStack stack) {
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        return stack.isDamageableItem() && (id.startsWith("diamond_") || id.startsWith("netherite_"))
+                || stack.is(Items.ENCHANTED_BOOK) || stack.is(Items.ENDER_PEARL) || stack.is(Items.EXPERIENCE_BOTTLE)
+                || stack.is(Items.NAME_TAG) || stack.is(Items.BELL) || stack.is(Items.SADDLE) || stack.is(Items.TRIDENT);
+    }
+
+    private static ItemCost gold(int silver) {
+        return new ItemCost(MinceMod.GOLD_COIN.get(), Math.clamp((silver * Config.RARE_MULTIPLIER.get() + 8) / 9, 1, 64));
+    }
+
+    private static MerchantOffer copy(MerchantOffer offer, ItemCost a, Optional<ItemCost> b, ItemStack result, int stock) {
+        int max = Math.min(offer.getMaxUses(), stock);
+        MerchantOffer converted = new MerchantOffer(a, b, result,
+                Math.min(offer.getUses(), max), max, offer.getXp(), offer.getPriceMultiplier(), offer.getDemand());
         converted.setSpecialPriceDiff(offer.getSpecialPriceDiff());
         return converted;
     }

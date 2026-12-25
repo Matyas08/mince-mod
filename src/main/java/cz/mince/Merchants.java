@@ -49,7 +49,7 @@ public final class Merchants {
     public static final String TAG = "mince_spawn";
     private static final String RESTOCKED = "mince_doplneno";
     private static final String ROLE = "mince_role";
-    private static final long RESTOCK_TICKS = 12000; // půl herního dne
+    private static final long RESTOCK_TICKS = 24000; // jednou za herní den
 
     public enum Role {
         FARMER("Mrkvoslav Brambora", () -> VillagerProfession.FARMER, Blocks.COMPOSTER, Blocks.YELLOW_WOOL),
@@ -93,7 +93,15 @@ public final class Merchants {
     /** Kde má kdo stát; vyplní to stavitel. */
     record Place(BlockPos pos, float yaw, Role role) {}
 
+    private static final String PRICES = "mince_ceny";
+    private static final int PRICE_VERSION = 2;
+
     private Merchants() {}
+
+    /** Role obchodníka malými písmeny, u obyčejného vesničana null. */
+    static String role(Entity entity) {
+        return isMerchant(entity) && entity.getPersistentData().contains(ROLE) ? entity.getPersistentData().getString(ROLE).toLowerCase(java.util.Locale.ROOT) : null;
+    }
 
     static void spawnAll(ServerLevel level, List<Place> places) {
         for (Place place : places) {
@@ -133,6 +141,12 @@ public final class Merchants {
         for (Role role : Role.values()) {
             if (role.name().equals(saved)) event.getEntity().setCustomName(Component.literal(role.title));
         }
+        // Nové ceny jen jednou, jinak by se zboží doplňovalo každým načtením
+        if (event.getEntity() instanceof Villager v && v.getPersistentData().getInt(PRICES) < PRICE_VERSION) {
+            if (saved.equals(Role.GOLDSMITH.name())) v.setOffers(goldOffers((ServerLevel) event.getLevel()));
+            else if (saved.equals(Role.PETKEEPER.name())) v.setOffers(petOffers());
+            v.getPersistentData().putInt(PRICES, PRICE_VERSION);
+        }
     }
 
     /** Bez umělé inteligence vesničan nezíská úrovně, proto dostane nabídky všech pěti rovnou. */
@@ -165,19 +179,19 @@ public final class Merchants {
     private static MerchantOffers goldOffers(ServerLevel level) {
         MerchantOffers o = new MerchantOffers();
         Item gold = MinceMod.GOLD_COIN.get();
-        sell(o, gold, 1, new ItemStack(MinceMod.SEALED_MAP.get()), 3);
-        sell(o, gold, 1, new ItemStack(Items.EXPERIENCE_BOTTLE, 16), 6);
-        sell(o, gold, 2, new ItemStack(MinceMod.WIZARD_HAT.get()), 2);
-        sell(o, gold, 2, new ItemStack(MinceMod.CAPTAIN_HAT.get()), 2);
-        sell(o, gold, 2, new ItemStack(MinceMod.POSTMAN_CAP.get()), 2);
-        sell(o, gold, 4, book(level, Enchantments.SILK_TOUCH, 1), 1);
-        sell(o, gold, 5, book(level, Enchantments.MENDING, 1), 1);
-        sell(o, gold, 5, new ItemStack(Items.TOTEM_OF_UNDYING), 1);
-        sell(o, gold, 6, new ItemStack(Items.SHULKER_SHELL, 2), 1);
-        sell(o, gold, 8, new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), 1);
-        sell(o, gold, 10, new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), 1);
-        sell(o, gold, 12, new ItemStack(Items.TRIDENT), 1);
-        sell(o, gold, 25, new ItemStack(Items.ELYTRA), 1);
+        sell(o, gold, 3, new ItemStack(MinceMod.SEALED_MAP.get()), 3);
+        sell(o, gold, 3, new ItemStack(Items.EXPERIENCE_BOTTLE, 16), 6);
+        sell(o, gold, 3, new ItemStack(MinceMod.WIZARD_HAT.get()), 2);
+        sell(o, gold, 3, new ItemStack(MinceMod.CAPTAIN_HAT.get()), 2);
+        sell(o, gold, 3, new ItemStack(MinceMod.POSTMAN_CAP.get()), 2);
+        sell(o, gold, 12, book(level, Enchantments.SILK_TOUCH, 1), 1);
+        sell(o, gold, 20, book(level, Enchantments.MENDING, 1), 1);
+        sell(o, gold, 20, new ItemStack(Items.TOTEM_OF_UNDYING), 1);
+        sell(o, gold, 20, new ItemStack(Items.SHULKER_SHELL, 2), 1);
+        sell(o, gold, 30, new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), 1);
+        sell(o, gold, 30, new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), 1);
+        sell(o, gold, 40, new ItemStack(Items.TRIDENT), 1);
+        sell(o, gold, 64, new ItemStack(Items.ELYTRA), 1);
         return o;
     }
 
@@ -188,10 +202,10 @@ public final class Merchants {
         sell(o, silver, 1, new ItemStack(Furniture.get("food_bowl")), 8);
         for (String c : Furniture.COLORS) sell(o, silver, 2, new ItemStack(Furniture.get(c + "_pet_bed")), 8);
         sell(o, silver, 1, new ItemStack(Items.LEAD), 8);
-        sell(o, silver, 4, new ItemStack(Items.NAME_TAG), 4);
-        sell(o, silver, 12, new ItemStack(Items.WOLF_ARMOR), 2);
-        sell(o, MinceMod.GOLD_COIN.get(), 1, new ItemStack(MinceMod.PUPPY.get()), 2);
-        sell(o, MinceMod.GOLD_COIN.get(), 1, new ItemStack(MinceMod.KITTEN.get()), 2);
+        sell(o, MinceMod.GOLD_COIN.get(), 3, new ItemStack(Items.NAME_TAG), 2);
+        sell(o, silver, 24, new ItemStack(Items.WOLF_ARMOR), 2);
+        sell(o, MinceMod.GOLD_COIN.get(), 2, new ItemStack(MinceMod.PUPPY.get()), 2);
+        sell(o, MinceMod.GOLD_COIN.get(), 2, new ItemStack(MinceMod.KITTEN.get()), 2);
         return o;
     }
 
@@ -211,6 +225,7 @@ public final class Merchants {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onTalk(PlayerInteractEvent.EntityInteract event) {
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player) || !isMerchant(event.getTarget())) return;
+        if (event.getTarget() instanceof Villager v) Voices.speak(v);
         String role = event.getTarget().getPersistentData().getString(ROLE);
         for (Role r : Role.values()) {
             if (r.action != null && r.name().equals(role)) {
@@ -219,50 +234,5 @@ public final class Merchants {
                 r.action.accept(player);
             }
         }
-    }
-
-    // --- chechtání ---
-
-    /** Každý vzhůru jsoucí vesničan poblízku hráče se občas rozesměje. */
-    @SubscribeEvent
-    public static void onTick(TickEvent.ServerTickEvent.Post event) {
-        int tick = event.getServer().getTickCount();
-        LAUGHS.removeIf(l -> !l.tick(tick));
-        if (tick % 40 != 0) return;
-        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-            if (player.getRandom().nextInt(4) != 0) continue;
-            List<Villager> near = player.serverLevel().getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(9),
-                    v -> !v.isSleeping() && !v.isTrading() && LAUGHS.stream().noneMatch(l -> l.who == v));
-            if (!near.isEmpty()) laugh(near.get(player.getRandom().nextInt(near.size())));
-        }
-    }
-
-    private static final List<Laugh> LAUGHS = new ArrayList<>();
-
-    private record Laugh(Villager who, int start, float pitch) {
-        /** Pár „cha“ za sebou, přitom vesničan kýve hlavou. */
-        boolean tick(int now) {
-            int age = now - start;
-            if (!who.isAlive() || age > 24) {
-                who.setXRot(0);
-                return false;
-            }
-            who.setXRot(age % 4 < 2 ? -18 : 8);
-            if (age % 8 == 0) {
-                float down = pitch * (1 - age * 0.008f);
-                who.level().playSound(null, who.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.35f, down);
-            }
-            return true;
-        }
-    }
-
-    public static void laugh(Villager v) {
-        int now = v.getServer().getTickCount();
-        boolean witchy = v.getRandom().nextBoolean();
-        float pitch = (v.isBaby() ? 1.6f : 1.15f) + v.getRandom().nextFloat() * 0.35f;
-        // Základ je opravdové zachechtání ze hry, posunuté do vesničanské výšky
-        SoundEvent giggle = witchy ? SoundEvents.WITCH_AMBIENT : SoundEvents.VILLAGER_CELEBRATE;
-        v.level().playSound(null, v.blockPosition(), giggle, SoundSource.NEUTRAL, 0.5f, witchy ? pitch * 0.72f : pitch);
-        LAUGHS.add(new Laugh(v, now, pitch + 0.2f));
     }
 }

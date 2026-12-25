@@ -164,6 +164,7 @@ public final class WheelSpins {
         if (spin != null) {
             spin.circuit(false);
             spin.prize.award(event.getEntity());
+            if (spin.prize != Prize.NOTHING && event.getEntity().getServer() != null) announce(event.getEntity().getServer(), event.getEntity().getDisplayName(), spin.prize);
         }
     }
 
@@ -174,16 +175,20 @@ public final class WheelSpins {
                 ? Component.translatable("mince.wheel.win", spin.prize.label()).withStyle(ChatFormatting.GREEN)
                 : Component.translatable("mince.wheel.lose").withStyle(ChatFormatting.GRAY);
         message(player, text);
-        player.sendSystemMessage(text);
+        if (!won) player.sendSystemMessage(text);
         spin.level.playSound(null, spin.pos, won ? SoundEvents.PLAYER_LEVELUP : SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.7f, 1f);
         if (won) {
             BlockPos p = spin.spawn != null ? SpawnBuilder.wheelLamp(spin.spawn, spin.step % 16) : spin.pos;
             spin.level.sendParticles(ParticleTypes.FIREWORK, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 1.2, 40, 0.4, 0.4, 0.2, 0.1);
         }
-        if (spin.prize == Prize.JACKPOT) {
-            player.server.getPlayerList().broadcastSystemMessage(
-                    Component.translatable("mince.wheel.jackpot", player.getDisplayName()).withStyle(ChatFormatting.GOLD), false);
-        }
+        if (won) announce(player.server, player.getDisplayName(), spin.prize);
+    }
+
+    /** Každou výhru uvidí v chatu všichni. */
+    private static void announce(net.minecraft.server.MinecraftServer server, Component who, Prize prize) {
+        boolean jackpot = prize == Prize.JACKPOT;
+        server.getPlayerList().broadcastSystemMessage((jackpot ? Component.translatable("mince.wheel.jackpot", who)
+                : Component.translatable("mince.wheel.announce", who, prize.label())).withStyle(jackpot ? ChatFormatting.GOLD : ChatFormatting.YELLOW), false);
     }
 
     private static void message(ServerPlayer player, Component text) {

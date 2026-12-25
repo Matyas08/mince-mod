@@ -50,6 +50,18 @@ public final class Config {
             .comment("Kolikrat za den se hrac muze teleportovat domu.")
             .defineInRange("home.perDay", 2, 0, 1000);
 
+    public static final ForgeConfigSpec.IntValue HOME_RADIUS = BUILDER
+            .comment("Kolik bloku na kazdou stranu od domova smi menit jen majitel a jeho kamaradi (3. uroven domova ma dvojnasobek).")
+            .defineInRange("home.radius", 16, 0, 200);
+
+    public static final ForgeConfigSpec.IntValue RARE_MULTIPLIER = BUILDER
+            .comment("Kolikrat drazsi nez drive jsou u vesnicanu vzacne veci (diamantove vybaveni, ocarovane knihy, ...). Plati se zlatymi mincemi.")
+            .defineInRange("vzacnosti.nasobek", 3, 1, 50);
+
+    public static final ForgeConfigSpec.BooleanValue VOICES = BUILDER
+            .comment("true = vesnicane misto hekani rikaji namluvene hlasky.")
+            .define("vesnicane.mluvi", true);
+
     public static final ForgeConfigSpec.IntValue POSTAGE = BUILDER
             .comment("Cena za poslani jednoho baliku v bronzovych mincich.")
             .defineInRange("post.price", 3, 0, 100000);

@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Začátečnická truhla u kouzelníka: základní výbava a k ní jedna věc podle výběru, každému hráči jednou. */
+/** Začátečnická truhla u kouzelníka: základní výbava a k ní jedna náhodná speciální věc, každému hráči jednou. */
 public final class StarterKit {
     private static final String TAKEN = "starter";
 
@@ -45,28 +45,17 @@ public final class StarterKit {
             player.playNotifySound(SoundEvents.WITCH_AMBIENT, SoundSource.NEUTRAL, 0.8f, 0.8f);
             return;
         }
-        Gui.open(player, Component.translatable("mince.starter.title"), 4, gui -> {
-            List<ItemStack> basics = basics();
-            for (int i = 0; i < basics.size(); i++) gui.button(i + (i < 4 ? 0 : 1), basics.get(i), null);
-            gui.button(4, Gui.icon(new ItemStack(Items.CHEST), Component.translatable("mince.starter.basics").withStyle(ChatFormatting.YELLOW)), null);
-            gui.button(13, Gui.icon(new ItemStack(Items.NETHER_STAR), Component.translatable("mince.starter.pick").withStyle(ChatFormatting.LIGHT_PURPLE)), null);
-            for (int i = 0; i < CHOICES.size(); i++) {
-                int choice = i;
-                ItemStack icon = CHOICES.get(i).get().getFirst().copy();
-                gui.button(18 + 2 * i, icon, p -> {
-                    p.closeContainer();
-                    give(p, choice);
-                });
-            }
-        });
+        give(player, player.getRandom().nextInt(CHOICES.size()));
     }
 
     public static boolean give(ServerPlayer player, int choice) {
         if (taken(player)) return false;
         PlayerStore.forever(player).putBoolean(TAKEN, true);
         for (ItemStack s : basics()) hand(player, s);
-        for (ItemStack s : CHOICES.get(choice).get()) hand(player, s);
-        player.sendSystemMessage(Component.translatable("mince.starter.done").withStyle(ChatFormatting.LIGHT_PURPLE));
+        List<ItemStack> special = CHOICES.get(choice).get();
+        Component name = special.getFirst().getHoverName();
+        for (ItemStack s : special) hand(player, s);
+        player.sendSystemMessage(Component.translatable("mince.starter.done", name).withStyle(ChatFormatting.LIGHT_PURPLE));
         player.serverLevel().sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1, player.getZ(), 60, 0.5, 0.8, 0.5, 0.1);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.8f, 1.2f);
         return true;

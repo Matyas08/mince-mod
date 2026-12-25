@@ -81,6 +81,25 @@ public final class ClientShots {
                 });
                 wait = 12;
             }
+            case "click" -> {
+                BlockPos p = BlockPos.containing(pos(a, 1, player, data));
+                mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(p), net.minecraft.core.Direction.SOUTH, p, false));
+            }
+            case "talk" -> mc.level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, mc.player.getBoundingBox().inflate(5)).stream().findFirst()
+                    .ifPresent(v -> mc.gameMode.interact(mc.player, v, net.minecraft.world.InteractionHand.MAIN_HAND));
+            case "voices" -> {
+                int ok = 0;
+                for (var list : cz.mince.Voices.LINES.values()) for (var voice : list) {
+                    var sound = mc.getSoundManager().getSoundEvent(voice.getId()).getSound(net.minecraft.util.RandomSource.create());
+                    try (var in = mc.getResourceManager().open(sound.getPath()); var ogg = new net.minecraft.client.sounds.JOrbisAudioStream(in)) {
+                        float seconds = ogg.readAll().remaining() / 2f / ogg.getFormat().getSampleRate();
+                        if (seconds > 1 && seconds < 6 && ogg.getFormat().getChannels() == 1) ok++;
+                        else System.out.println("SHOT podezrela nahravka " + voice.getId() + " " + seconds + " s");
+                    }
+                }
+                System.out.println("SHOT nahravek v poradku: " + ok);
+            }
             case "shot" -> Screenshot.grab(new File("."), a[1] + ".png", mc.getMainRenderTarget(), c -> System.out.println("SHOT " + c.getString()));
             default -> System.out.println("SHOT neznamy krok " + line);
         }

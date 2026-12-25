@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-1.5.1.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.5.1.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-1.6.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-1.6.0.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -11,7 +11,10 @@ Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mod
 | Příkaz | Co dělá |
 |---|---|
 | `/cas kola` | kolik času zbývá do dalšího zatočení kolem štěstí |
-| `/nastavit domov` | nastaví domov |
+| `/nastavit domov` | nastaví domov a ochrání jeho okolí |
+| `/zrusit domov` | zruší domov i jeho ochranu, vylepšení zůstanou |
+| `/kamarad jméno`, `/kamarad odebrat jméno` | dovolí nebo zakáže hráči dělat u vás doma všechno |
+| `/kamarad` | seznam vašich kamarádů |
 | `/domov` | teleport domů, každý stojí 1 zlatou minci, nejvýš 2 za den |
 | `/domov info`, `/domov vylepsit` | úroveň domova, koupě vylepšení |
 | `/ukoly` | denní úkoly |
@@ -23,10 +26,21 @@ Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mod
 | Mince | Hodnota | K čemu |
 |---|---|---|
 | Bronzová | 1/9 stříbrné | výkup od vesničanů, padá z monster (nejvýš 128 denně) |
-| Stříbrná | dřívější 1 smaragd | platidlo u vesničanů |
-| Zlatá | 9 stříbrných | nákupy u Zlatomila Nugetky, teleport domů, vylepšení domova |
+| Stříbrná | dřívější 1 smaragd | běžné zboží u vesničanů |
+| Zlatá | 9 stříbrných | vzácné zboží, teleport domů, vylepšení domova |
 
 Směna v craftingu: 9 menších za 1 větší a zpět, smaragd na stříbrnou, blok smaragdů na zlatou. Wither a Warden dají 5 zlatých, Elder Guardian 2.
+
+**Vzácné věci se kupují jen za zlaté mince** a jsou třikrát dražší než dřív: diamantové vybavení, očarované knihy, enderové perly, jmenovky a podobně. Od každé jsou nejvýš 2 kusy a obchodníci na náměstí doplňují zboží jednou za herní den (20 minut).
+
+| Zlatomil Nugetka prodává | Zlatých mincí |
+|---|---|
+| zapečetěná mapa, 16 lahviček zkušeností, klobouk | 3 |
+| kniha Hedvábný dotek | 12 |
+| kniha Oprava, totem, 2 shulkerové krunýře | 20 |
+| očarované zlaté jablko, netheritová šablona | 30 |
+| trojzubec | 40 |
+| elytra | 64 |
 
 ## Město a náměstí
 
@@ -34,12 +48,12 @@ Směna v craftingu: 9 menších za 1 větší a zpět, smaragd na stříbrnou, b
 
 `/mince spawn` postaví město s hradbami (83×83 bloků) se středem tam, kde stojíte. Cestička vede na náměstí o kus dál. Terén se přizpůsobí sám. Celkem se změní plocha asi 130×200 bloků, proto si předtím zazálohujte svět.
 
-`/mince spawn zpet` smaže i všechno, co tam mezitím postavili hráči. **Město z verze 1.4 a starší je potřeba nejdřív vrátit zpět**, potom znovu spustit `/mince spawn`. Město z verze 1.5.0 může zůstat, texty i jména se změní samy.
+`/mince spawn zpet` smaže i všechno, co tam mezitím postavili hráči. **Město z verze 1.4 a starší je potřeba nejdřív vrátit zpět**, potom znovu spustit `/mince spawn`. Město z verze 1.5 může zůstat, texty, jména i ceny se změní samy.
 
 Ve městě, na cestě, na náměstí a 15 bloků kolem nich můžou stavět a bourat jen operátoři. Neobjevují se tam monstra, nic tam nevybuchne a hráči se nemohou zraňovat.
 
-- **Kolo štěstí**: jedno zatočení zdarma každé 3 hodiny.
-- **Věž kouzelníka**: každý hráč jednou dostane základní výbavu a k ní jednu věc podle výběru: diamantový meč, křesadlo, sedlo, luk s 5 šípy, nebo dalekohled.
+- **Kolo štěstí**: jedno zatočení zdarma každé 3 hodiny. Kdo vyhrál a co, se napíše všem do chatu.
+- **Věž kouzelníka**: každý hráč jednou dostane základní výbavu a k ní jednu náhodnou věc: diamantový meč, křesadlo, sedlo, luk s 5 šípy, nebo dalekohled.
 - **Pošta**: balík jde poslat každému, kdo už na serveru byl, i když zrovna nehraje. Poštovné jsou 3 bronzové mince.
 - **Chatka s poklady**: Kapitán Zasebloudil vydává mapy k pokladu.
 - **Chrám voidu**: tři stroje, viz níže.
@@ -53,10 +67,16 @@ Každý den tři nové. Za dva lehké jsou po 2 stříbrných mincích. Za třet
 
 Teleport začne po 5 sekundách bez pohybu a zranění. Mazlíčci se přenesou s vámi. Zlatá mince se strhne, jen když se teleport povede.
 
+Každý má jeden domov. Do 16 bloků na každou stranu od něj (od podloží po oblohu) smí stavět, bourat, otevírat truhly a dveře nebo ubližovat zvířatům jen majitel a kamarádi, které si přidá. Neškodí tam ani výbuchy. Domov nejde nastavit moc blízko města ani cizího domova. Správce serveru může zasáhnout v kreativním režimu.
+
 | Vylepšení | Cena | Co umí |
 |---|---|---|
 | Úroveň 2 | 3 zlaté mince | čekání jen 2 sekundy, po příchodu léčí |
-| Úroveň 3 | 6 zlatých mincí | druhý domov: `/nastavit domov 2`, `/domov 2` |
+| Úroveň 3 | 6 zlatých mincí | chráněný pozemek je dvakrát širší (32 bloků na každou stranu) |
+
+## Mluvící vesničané
+
+Vesničané místo hekání říkají česky namluvené vtipné hlášky a text se ukáže nad inventářem. Hlas je z volně použitelného projektu [Piper](https://github.com/rhasspy/piper) (hlas „jirka“, licence CC0). Vypnout to jde v nastavení: `vesnicane.mluvi = false`.
 
 ## Chrám voidu
 

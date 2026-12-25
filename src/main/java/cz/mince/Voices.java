@@ -1,0 +1,115 @@
+package cz.mince;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraftforge.event.PlayLevelSoundEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+/** Vesničané místo hekání říkají namluvené hlášky; text se ukáže i hráčům poblízku. */
+public final class Voices {
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, MinceMod.MODID);
+    /** Hlášky podle role, „villager“ jsou společné pro všechny ostatní. */
+    public static final Map<String, List<RegistryObject<SoundEvent>>> LINES = new HashMap<>();
+
+    static {
+        for (Merchants.Role role : Merchants.Role.values()) add(role.name().toLowerCase(Locale.ROOT), 3);
+        add("villager", 10);
+    }
+
+    private static final int LENGTH = 90; // nejdelší hláška trvá asi 4 sekundy
+    private static final int PAUSE = 240;
+    private static final List<Speech> SPEAKING = new ArrayList<>();
+    private static final Map<UUID, Integer> HEARD = new HashMap<>();
+    private static final Map<UUID, Integer> LAST = new HashMap<>();
+
+    private record Speech(Villager who, int end) {}
+
+    private Voices() {}
+
+    private static void add(String who, int count) {
+        List<RegistryObject<SoundEvent>> list = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MinceMod.MODID, "voice." + who + "_" + i);
+            list.add(SOUNDS.register(id.getPath(), () -> SoundEvent.createFixedRangeEvent(id, 14)));
+        }
+        LINES.put(who, list);
+    }
+
+    static void register(IEventBus bus) {
+        SOUNDS.register(bus);
+    }
+
+    private static boolean quiet(Villager v) {
+        return SPEAKING.stream().noneMatch(s -> s.who.level() == v.level() && s.who.distanceToSqr(v) < 16 * 16);
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.ServerTickEvent.Post event) {
+        int now = event.getServer().getTickCount();
+        SPEAKING.removeIf(s -> {
+            boolean over = now >= s.end || !s.who.isAlive();
+            // Při řeči lehce pokyvuje hlavou
+            if (Merchants.isMerchant(s.who)) s.who.setXRot(over ? 0 : (float) Math.sin((s.end - now) * 0.9) * 6);
+            return over;
+        });
+        if (now % 40 != 0 || !Config.VOICES.get()) return;
+        HEARD.values().removeIf(t -> now - t > PAUSE || now < t);
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            if (HEARD.containsKey(player.getUUID()) || player.getRandom().nextInt(3) != 0) continue;
+            List<Villager> near = player.serverLevel().getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(9),
+                    v -> !v.isSleeping() && !v.isTrading() && quiet(v));
+            if (!near.isEmpty()) speak(near.get(player.getRandom().nextInt(near.size())));
+        }
+    }
+
+    /** Řekne náhodnou hlášku, ale ne dvakrát za sebou tu samou. */
+    public static boolean speak(Villager v) {
+        if (!Config.VOICES.get() || !quiet(v)) return false;
+        String who = Merchants.role(v);
+        List<RegistryObject<SoundEvent>> lines = LINES.get(who == null ? "villager" : who);
+        int last = LAST.getOrDefault(v.getUUID(), -1), line = v.getRandom().nextInt(lines.size() - (last < 0 ? 0 : 1));
+        if (last >= 0 && line >= last) line++;
+        if (LAST.size() > 500) LAST.clear();
+        LAST.put(v.getUUID(), line);
+        int now = v.getServer().getTickCount();
+        // Každý obyčejný vesničan má svou stálou výšku hlasu
+        float pitch = v.isBaby() ? 1.45f : who != null ? 1 : 0.88f + Math.floorMod(v.getUUID().hashCode(), 30) / 100f;
+        SoundEvent sound = lines.get(line).get();
+        v.level().playSound(null, v.getX(), v.getEyeY(), v.getZ(), sound, SoundSource.NEUTRAL, 1, pitch);
+        SPEAKING.add(new Speech(v, now + LENGTH));
+        Component text = Component.empty().append(v.getDisplayName().copy().withStyle(ChatFormatting.GOLD)).append(": ")
+                .append(Component.translatable("mince." + sound.getLocation().getPath()).withStyle(ChatFormatting.WHITE));
+        for (ServerPlayer p : v.getServer().getPlayerList().getPlayers()) {
+            if (p.level() == v.level() && p.distanceToSqr(v) < 12 * 12) {
+                HEARD.put(p.getUUID(), now);
+                p.displayClientMessage(text, true);
+            }
+        }
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void onSound(PlayLevelSoundEvent.AtPosition event) {
+        if (event.getSound() == null || event.getLevel().isClientSide() || !Config.VOICES.get()) return;
+        SoundEvent s = event.getSound().value();
+        if (s == SoundEvents.VILLAGER_AMBIENT || s == SoundEvents.VILLAGER_TRADE || s == SoundEvents.VILLAGER_YES || s == SoundEvents.VILLAGER_NO) event.setCanceled(true);
+    }
+}

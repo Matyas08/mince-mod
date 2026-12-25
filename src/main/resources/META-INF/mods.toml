@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="mince"
-version="1.5.1"
+version="1.6.0"
 displayName="Mince"
 logoFile="mince_logo.png"
 description='''Vesničané a potulní obchodníci berou a vyplácejí mince místo smaragdů.'''
