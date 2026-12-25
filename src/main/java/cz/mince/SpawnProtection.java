@@ -38,6 +38,28 @@ public final class SpawnProtection {
         SpawnManager.register(event.getDispatcher());
     }
 
+    private static boolean stubborn;
+
+    /**
+     * Ochrana z Minecraftu (spawn-protection v server.properties) by do 16 bloků od spawnu pustila ke kolu štěstí jen operátory.
+     * Město si mod chrání sám, proto ji v paměti vypne; soubor s nastavením se nemění a bez města platí dál.
+     */
+    @SubscribeEvent
+    public static void onTick(net.minecraftforge.event.TickEvent.ServerTickEvent.Post event) {
+        var server = event.getServer();
+        if (stubborn || server.getTickCount() % 100 != 0 || !server.isDedicatedServer() || server.getSpawnProtectionRadius() <= 0) return;
+        if (SpawnData.get(server.overworld()).center == null) return;
+        try {
+            var properties = ((net.minecraft.server.dedicated.DedicatedServer) server).getProperties();
+            var field = net.minecraft.server.dedicated.DedicatedServerProperties.class.getDeclaredField("spawnProtection");
+            field.setAccessible(true);
+            field.setInt(properties, 0);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            stubborn = true;
+            com.mojang.logging.LogUtils.getLogger().warn("Kolo stesti by na spawnu fungovalo jen operatorum, nastavte v server.properties spawn-protection=0", e);
+        }
+    }
+
     private static boolean inside(LevelAccessor level, BlockPos pos, int margin) {
         return level instanceof ServerLevel server && SpawnData.isProtected(server, pos, margin);
     }

@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-2.0.3.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.0.3.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-2.0.4.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.0.4.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -93,7 +93,7 @@ Směna v craftingu: 9 menších za 1 větší a zpět, smaragd na stříbrnou, b
 
 `/mince spawn zpet` smaže i všechno, co tam mezitím postavili hráči. **Město z verze 1.4 a starší je potřeba nejdřív vrátit zpět**, potom znovu spustit `/mince spawn`. Město z verze 1.5 a novější může zůstat, texty, jména i ceny se změní samy. Větší město z verze 1.9 dostanete jen po `/mince spawn zpet` a novém `/mince spawn`.
 
-Ve městě, na cestě, na náměstí a 15 bloků kolem nich můžou stavět a bourat jen operátoři. Neobjevují se tam monstra, nic tam nevybuchne a hráči se nemohou zraňovat.
+Ve městě, na cestě, na náměstí a 15 bloků kolem nich můžou stavět a bourat jen operátoři. Ochranu spawnu z Minecraftu (`spawn-protection`) mod ve světě s městem vypne sám, jinak by kolem štěstí točili jen operátoři. Neobjevují se tam monstra, nic tam nevybuchne a hráči se nemohou zraňovat.
 
 - **Kolo štěstí**: jedno zatočení zdarma každé 3 hodiny. Od verze 2.0 je menší, v hotovém městě se vymění samo. Kdo vyhrál a co, se napíše všem do chatu.
 - **Věž kouzelníka**: každý hráč jednou dostane základní výbavu a k ní jednu náhodnou věc: diamantový meč, křesadlo, sedlo, luk s 5 šípy, nebo dalekohled. Potom nabízí své služby, viz níže.
