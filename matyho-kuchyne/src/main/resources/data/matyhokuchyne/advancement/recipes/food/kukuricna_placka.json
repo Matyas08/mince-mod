@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ma_recept": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "matyhokuchyne:kukuricna_placka"
+      }
+    },
+    "ma_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "matyhokuchyne:kukurice"
+          }
+        ]
+      }
+    },
+    "ma_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "matyhokuchyne:mouka"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ma_recept",
+      "ma_1",
+      "ma_2"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "matyhokuchyne:kukuricna_placka"
+    ]
+  }
+}

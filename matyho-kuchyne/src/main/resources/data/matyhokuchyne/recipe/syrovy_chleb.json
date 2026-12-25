@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "matyhokuchyne:syr"
+  ],
+  "result": {
+    "id": "matyhokuchyne:syrovy_chleb"
+  }
+}

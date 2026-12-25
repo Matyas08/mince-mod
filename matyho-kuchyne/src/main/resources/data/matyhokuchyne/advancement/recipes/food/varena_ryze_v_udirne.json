@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ma_recept": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "matyhokuchyne:varena_ryze_v_udirne"
+      }
+    },
+    "ma_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "matyhokuchyne:ryze"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ma_recept",
+      "ma_1"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "matyhokuchyne:varena_ryze_v_udirne"
+    ]
+  }
+}

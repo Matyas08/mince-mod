@@ -1,0 +1,81 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = 'cz.matyhokuchyne'
+
+base {
+    archivesName = "matyhokuchyne-${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets {
+    // Zkoušky modu; do výsledného souboru se nedostanou
+    kontrola {
+        compileClasspath += main.output
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.kontrola)
+
+    mods {
+        matyhokuchyne {
+            sourceSet sourceSets.main
+        }
+        kuchynekontrola {
+            sourceSet sourceSets.kontrola
+        }
+    }
+
+    runs {
+        client {
+            client()
+            loadedMods = [mods.matyhokuchyne]
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            loadedMods = [mods.matyhokuchyne]
+        }
+        // Kontroly běží s hotovým souborem z build/libs, ne s rozepsaným kódem
+        kontrola {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.kontrola
+            gameDirectory = file('run/kontrola')
+            loadedMods = [mods.kuchynekontrola]
+        }
+        kontrolaKlient {
+            client()
+            sourceSet = sourceSets.kontrola
+            gameDirectory = file('run/klient')
+            loadedMods = [mods.kuchynekontrola]
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+    }
+}
+
+[Kontrola: 'kontrola', KontrolaKlient: 'klient'].each { nazev, slozka ->
+    def kopie = tasks.register("pripravit$nazev", Sync) {
+        from tasks.named('jar')
+        into "run/$slozka/mods"
+    }
+    tasks.matching { it.name == "run$nazev" }.configureEach { dependsOn kopie }
+}
+
+// Verze se do popisu modu doplňuje z gradle.properties
+def verze = [minecraft_version: minecraft_version, neo_version: neo_version, mod_version: mod_version]
+tasks.named('processResources', ProcessResources) {
+    inputs.properties verze
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand verze
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ma_recept": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "matyhokuchyne:ryze"
+      }
+    },
+    "ma_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:wheat_seeds"
+          }
+        ]
+      }
+    },
+    "ma_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:sugar_cane"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ma_recept",
+      "ma_1",
+      "ma_2"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "matyhokuchyne:ryze"
+    ]
+  }
+}

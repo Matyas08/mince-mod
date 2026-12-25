@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ma_recept": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "matyhokuchyne:syr"
+      }
+    },
+    "ma_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:milk_bucket"
+          }
+        ]
+      }
+    },
+    "ma_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:bone_meal"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ma_recept",
+      "ma_1",
+      "ma_2"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "matyhokuchyne:syr"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ma_recept": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "matyhokuchyne:syrove_kureci_maso"
+      }
+    },
+    "ma_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:chicken"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ma_recept",
+      "ma_1"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "matyhokuchyne:syrove_kureci_maso"
+    ]
+  }
+}

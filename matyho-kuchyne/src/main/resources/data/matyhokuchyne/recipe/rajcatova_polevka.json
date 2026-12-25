@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "matyhokuchyne:rajce",
+    "matyhokuchyne:rajce",
+    "matyhokuchyne:cibule",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "id": "matyhokuchyne:rajcatova_polevka"
+  }
+}

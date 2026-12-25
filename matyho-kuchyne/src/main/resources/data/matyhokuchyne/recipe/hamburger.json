@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:bread",
+    [
+      "minecraft:beef",
+      "minecraft:cooked_beef"
+    ],
+    "matyhokuchyne:salat",
+    "matyhokuchyne:rajce"
+  ],
+  "result": {
+    "id": "matyhokuchyne:hamburger",
+    "count": 2
+  }
+}

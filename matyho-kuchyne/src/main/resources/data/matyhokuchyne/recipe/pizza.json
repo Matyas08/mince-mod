@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "matyhokuchyne:testo",
+    "matyhokuchyne:syr",
+    "matyhokuchyne:rajce"
+  ],
+  "result": {
+    "id": "matyhokuchyne:pizza"
+  }
+}

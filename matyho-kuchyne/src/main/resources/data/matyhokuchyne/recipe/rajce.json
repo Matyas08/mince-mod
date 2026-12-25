@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:beetroot_seeds",
+    "minecraft:apple"
+  ],
+  "result": {
+    "id": "matyhokuchyne:rajce",
+    "count": 2
+  }
+}

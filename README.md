@@ -6,6 +6,8 @@ Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mod
 
 ![Město na spawnu](docs/town.jpg)
 
+> V tomto repozitáři je i druhý, samostatný mod **[Matyho kuchyně](matyho-kuchyne/README.md)** pro Minecraft 26.1.2 a NeoForge.
+
 ## Obyvatelé města
 
 Po městě a náměstí se prochází 28 obyvatel: chodí po cestách, potkávají se, povídají si a mávají hráčům. Na kliknutí něco řeknou.

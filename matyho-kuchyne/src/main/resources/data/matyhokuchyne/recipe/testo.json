@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "matyhokuchyne:mouka",
+    "matyhokuchyne:mouka",
+    "matyhokuchyne:mouka",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "matyhokuchyne:testo",
+    "count": 3
+  }
+}

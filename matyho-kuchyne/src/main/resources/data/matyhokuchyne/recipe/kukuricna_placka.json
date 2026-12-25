@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "matyhokuchyne:kukurice",
+    "matyhokuchyne:kukurice",
+    "matyhokuchyne:mouka"
+  ],
+  "result": {
+    "id": "matyhokuchyne:kukuricna_placka",
+    "count": 2
+  }
+}
