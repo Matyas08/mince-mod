@@ -107,7 +107,7 @@ def door_state(n):
 for i,(w,_,adj,bk,wd,lf,bs,ds) in enumerate(WOODS):
     s=100+i*20; g,nom=G[w]
     tb(w+'_log',bark(s,bk,bs)); tb(w+'_log_top',rings(s,wd,bk[1])); tb('stripped_'+w+'_log',stripped(s+1,wd)); tb('stripped_'+w+'_log_top',rings(s+2,wd,sh(wd,-14)))
-    tb(w+'_planks',planks(s+3,wd)); tb(w+'_leaves',leafy(s+4,[sh_hex(q_,{'maple':22,'pine':14}.get(w,3)) for q_ in lf],w))
+    tb(w+'_planks',planks(s+3,wd)); tb(w+'_leaves',leafy(s+4,lf,w))
     a,b=door(s+5,wd,ds); tb(w+'_door_top',a); tb(w+'_door_bottom',b); tb(w+'_trapdoor',trapdoor(s+7,wd,ds))
     im=Image.new('RGBA',(64,128)); im.paste(a.im,(0,0)); im.paste(b.im,(0,64)); im=im.resize((32,64),0); di=Image.new('RGBA',(64,64)); di.paste(im,(16,0)); al=np.asarray(di).copy(); al[...,3]=np.where(al[...,3]>120,255,0); Image.fromarray(al).save((os.makedirs(A+'textures/item',exist_ok=True),A+f'textures/item/{w}_door.png')[1])
     sap=C(seed=s)
