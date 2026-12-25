@@ -3,34 +3,27 @@ package cz.survival.camp;
 import cz.survival.Content;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Stan 3×3×2. Celý ho kreslí prostřední horní kostka (část 13), ostatní jen drží tvar.
- * Část = x + 3z + 9y, z = 2 je vchod. Uvnitř zůstávají dvě volné kostky, kam patří spací pytel.
+ * Část = x + 3z + 9y, z = 2 je vchod. Uvnitř zůstávají dvě volné kostky.
  */
 public final class TentBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -73,31 +66,6 @@ public final class TentBlock extends Block {
     public static void build(LevelAccessor level, BlockPos center, Direction facing) {
         BlockState tent = Content.TENT.get().defaultBlockState().setValue(FACING, facing);
         for (int i = 0; i < 18; i++) level.setBlock(at(center, facing, i), inside(i) ? Blocks.AIR.defaultBlockState() : tent.setValue(PART, i), 3);
-    }
-
-    /** Položí dovnitř spací pytel, hlavou dozadu. */
-    public static boolean putBag(LevelAccessor level, BlockPos center, Direction facing) {
-        BlockPos head = at(center, facing, 4), foot = at(center, facing, 7);
-        if (!level.getBlockState(head).canBeReplaced() || !level.getBlockState(foot).canBeReplaced()) return false;
-        BlockState bag = Content.SLEEPING_BAG.get().defaultBlockState().setValue(BedBlock.FACING, facing.getOpposite());
-        level.setBlock(foot, bag, 2);
-        level.setBlock(head, bag.setValue(BedBlock.PART, BedPart.HEAD), 3);
-        return true;
-    }
-
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(Content.SLEEPING_BAG_ITEM.get())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!player.mayBuild()) return ItemInteractionResult.FAIL;
-        if (!level.isClientSide && putBag(level, center(pos, state), state.getValue(FACING))) stack.consume(1, player);
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        BlockPos head = at(center(pos, state), state.getValue(FACING), 4);
-        BlockState bag = level.getBlockState(head);
-        return bag.getBlock() instanceof SleepingBagBlock ? bag.useWithoutItem(level, player, hit.withPosition(head)) : InteractionResult.PASS;
     }
 
     @Override

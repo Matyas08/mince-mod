@@ -463,7 +463,7 @@ shaped('minecraft:torch',['a','s'],6,'torch_from_amber',a='amber',s='minecraft:s
 # zrušené nářadí a zbroj: jen jméno a vzhled, než se promění v obyčejné
 KINDS={'sword':'meč','pickaxe':'krumpáč','axe':'sekera','shovel':'lopata','hoe':'motyka','helmet':'helma','chestplate':'kyrys','leggings':'kalhoty','boots':'boty'}
 OLD={f'{m}_{k}':(f'{now}_{k}',f'{cs} ({mcs})') for m,now,mcs in(('bronze','iron','bronz'),('titanium','diamond','titan')) for k,cs in KINDS.items()}
-OLD|={'silver_sword':('iron_sword','meč (stříbro)'),'ruby_pickaxe':('diamond_pickaxe','krumpáč (rubín)'),'sapphire_axe':('diamond_axe','sekera (safír)'),'topaz_shovel':('diamond_shovel','lopata (topaz)'),'hatchet':('iron_axe','sekerka')}
+OLD|={'silver_sword':('iron_sword','meč (stříbro)'),'ruby_pickaxe':('diamond_pickaxe','krumpáč (rubín)'),'sapphire_axe':('diamond_axe','sekera (safír)'),'topaz_shovel':('diamond_shovel','lopata (topaz)'),'hatchet':('iron_axe','sekerka'),'sleeping_bag':('green_bed','spací pytel')}
 for n,(now,cs) in OLD.items(): item(n,'Vyřazeno: '+cs); J(A+f'models/item/{n}.json',{'parent':'minecraft:item/'+now})
 
 # ================= KEMPOVÁNÍ =================
@@ -493,14 +493,8 @@ v={}
 for f_,r in(('north',180),('east',270),('south',0),('west',90)):
     for p in range(18): v[f'facing={f_},part={p}']=M('tent',y=r) if p==13 else M('tent_part')
 state('tent',v); item_block('tent'); loot('tent',ent('tent',cond=[BOOM]))
-f=cloth(403,'3f6f4a'); y_=np.mgrid[0:128,0:128][0]; q=(y_%21.34)/21.34; f.a[...,:3]*=(.72+.42*np.sin(q*math.pi)**.6)[...,None]; tb('sleeping_bag',f); tb('sleeping_bag_in',cloth(404,'e6dcc4')); block('sleeping_bag','Spací pytel'); sb={'b':'sleeping_bag','i':'sleeping_bag_in'}
-def bag(rows,cap): g=tube(rows,seg=14,sub=3,cap=cap,power=2.7); g.P[...,1]=np.maximum(g.P[...,1],.05); k=np.sin(np.arange(len(g.P))*1.5)*.0; return Grid(g.P)
-o=Obj().grid('b',bag([(8,1.7,0,6.4,1.7),(8,1.7,5,6.2,1.75),(8,1.65,10,5.6,1.7),(8,1.5,14,4.6,1.4)],(None,.6))); obj('sleeping_bag_foot',o,sb)
-o=Obj().grid('b',bag([(8,.6,.8,5.8,.6),(8,.6,8,6.4,.6)],(.8,None))).grid('i',ball((8,1.9,3.2),(4.8,1.4,2.3),14,9)).grid('b',bag([(8,1.8,6.6,6.5,1.7),(8,1.8,9,6.6,1.9),(8,1.7,12,6.5,1.75),(8,1.7,16,6.4,1.7)],(None,None))).grid('i',bag([(8,1.9,6.2,6.3,1.75),(8,1.95,7.8,6.75,2.02)],(None,None))); obj('sleeping_bag_head',o,sb)
-state('sleeping_bag',{f'facing={f_},part={p}':M('sleeping_bag_'+p,y=r) for f_,r in(('north',0),('east',90),('south',180),('west',270)) for p in('foot','head')})
-f=C(seed=404); f.blob(8,8.5,6,4.2,'3f6f4a',6,26)
-for x in(5,10): f.line(x,4,x,13,'c8a868')
-f.blob(3.4,8.5,1.8,3,'e6dcc4',5);f.outline(); ti('sleeping_bag',f); item_flat('sleeping_bag'); loot('sleeping_bag',ent('sleeping_bag',cond=[prop('sleeping_bag',part='head'),BOOM])); tag('block','minecraft:beds','sleeping_bag')
+# zrušený spacák: jen neviditelný zbytek ve starých světech a název
+block('sleeping_bag','Vyřazeno: spací pytel'); state('sleeping_bag',{'':M('tent_part')})
 # ohniště
 tb('fire_stone',T(ramp(.5*noise(410,5,5)+.5*noise(411,24,24,o=2),['55524e','75716a','8f8a80','a49e92'])*relief(noise(412,7,7,o=2),.6)[...,None])); tb('charred',bark(413,['4a3a30','352a24','1c1613'],'v')); cl=bark(414,['4a3a30','352a24','1c1613'],'v'); q=smooth(.62,.8,noise(415,7,5)); cl.a[...,:3]=cl.a[...,:3]*(1-q[...,None])+ramp(noise(416,14,14,o=2),['d83c08','ff8a1c','ffe27a'])*q[...,None]; tb('ember',cl); ah=noise(417,9,9); tb('ash',T(ramp(ah,['26221f','4a4642','75706a']))); al_=T(ramp(ah,['26221f','5a3a2a','d84a10','ffb040'])); tb('ash_hot',al_)
 def rod(a,b,r_): a,b=np.array(a,float),np.array(b,float); return tube([(*a,r_,r_),(*((a+b)/2+np.array([0,.25,0])),r_*1.06,r_*1.02),(*b,r_*.9,r_*.9)],hint=(0,1,0) if abs((b-a)[1])<8 else (0,0,1),seg=8,sub=2,cap=(None,None))
@@ -519,7 +513,7 @@ shaped('fire_pit',['ppp','psp','ppp'],p='pebbles',s='minecraft:stick'); shaped('
 f=C(seed=405); f.blob(8,9,5.6,5,canvas,6,26); f.blob(8,4,5,1.8,'3f6f4a',5,20)
 for x in(5,11): f.line(x,5,x,13,stripe)
 f.p(8,9,'e8c040');f.p(8,10,'c89a28');f.line(6,14,10,14,'7a3820');f.outline(); ti('camping_pack',f); item('camping_pack','Kempovací balíček'); item_flat('camping_pack')
-shaped('tent',['sss','w w','wtw'],s='minecraft:stick',w='#minecraft:wool',t='minecraft:string'); shaped('sleeping_bag',['www','lll'],w='#minecraft:wool',l='#survival:hides')
+shaped('tent',['sss','w w','wtw'],s='minecraft:stick',w='#minecraft:wool',t='minecraft:string')
 tag('item','survival:hides','fur','minecraft:leather')
 shaped('camping_pack',['wlw','sci','wfw'],w='#minecraft:wool',l='#survival:hides',s='minecraft:string',c='minecraft:coal',i='minecraft:iron_ingot',f='#minecraft:logs')
 # lanový přejezd

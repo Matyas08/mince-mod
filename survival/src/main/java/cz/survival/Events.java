@@ -1,6 +1,5 @@
 package cz.survival;
 
-import cz.survival.camp.SleepingBagBlock;
 import cz.survival.wood.StumpBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerSetSpawnEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -39,24 +37,9 @@ public final class Events {
         cz.survival.tool.OldMapItem.forget(event.getEntity().getUUID());
     }
 
-    /** Spací pytel nechá domov, kde byl. */
-    @SubscribeEvent
-    public static void onSetSpawn(PlayerSetSpawnEvent event) {
-        BlockPos p = event.getNewSpawn();
-        if (p == null || event.isForced() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.serverLevel().getBlockState(p).getBlock() instanceof SleepingBagBlock) {
-            event.setCanceled(true);
-            player.displayClientMessage(Component.translatable("survival.bag.home"), false);
-        }
-    }
-
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         Player p = event.player;
-        // Ležet se má v pytli, ne ve výšce postele
-        if (p.isSleeping()) p.getSleepingPos().ifPresent(b -> {
-            if (p.level().getBlockState(b).getBlock() instanceof SleepingBagBlock) p.setPos(p.getX(), b.getY() + 0.22, p.getZ());
-        });
         if (p.level().isClientSide || p.tickCount % 40 != 0 || !p.isInWater()) return;
         Block hot = Content.get("thermal_stone");
         for (BlockPos b : BlockPos.betweenClosed(p.blockPosition().offset(-3, -3, -3), p.blockPosition().offset(3, 1, 3))) {

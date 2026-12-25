@@ -244,7 +244,6 @@ public final class Rooms extends Feature<NoneFeatureConfiguration> {
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int y = 0; y <= 1; y++) l.put(tent.offset(x, y, z), Land.AIR);
         if (TentBlock.fits(l.level, tent, Direction.SOUTH)) {
             TentBlock.build(l.level, tent, Direction.SOUTH);
-            TentBlock.putBag(l.level, tent, Direction.SOUTH);
         }
         BlockPos barrel = new BlockPos(X + 3, g + 1, Z - 3);
         l.put(barrel, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));

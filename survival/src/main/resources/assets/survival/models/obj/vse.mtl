@@ -6,8 +6,6 @@ newmtl c
 map_Kd #c
 newmtl f
 map_Kd #f
-newmtl i
-map_Kd #i
 newmtl in
 map_Kd #in
 newmtl l

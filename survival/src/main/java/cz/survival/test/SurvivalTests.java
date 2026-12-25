@@ -7,7 +7,6 @@ import cz.survival.animal.Critter;
 import cz.survival.animal.Kind;
 import cz.survival.camp.CampingPackItem;
 import cz.survival.camp.FirePitBlock;
-import cz.survival.camp.SleepingBagBlock;
 import cz.survival.camp.TentBlock;
 import cz.survival.camp.ZiplinePostBlock;
 import cz.survival.plant.FruitBushBlock;
@@ -35,7 +34,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -136,21 +134,9 @@ public final class SurvivalTests {
         for (BlockPos b : BlockPos.betweenClosed(center.offset(-2, 0, -2), center.offset(2, 2, 2))) if (level.getBlockState(b).is(Content.TENT.get())) parts++;
         h.assertTrue(parts == 16, "casti stanu: " + parts);
         h.assertTrue(p.getMainHandItem().isEmpty(), "stan se nespotreboval");
-        h.assertTrue(use(p, new ItemStack(Content.SLEEPING_BAG_ITEM.get()), center.above(), Direction.UP).consumesAction(), "pytel nejde do stanu");
-        h.assertTrue(level.getBlockState(center).getBlock() instanceof SleepingBagBlock && level.getBlockState(center).getValue(BedBlock.PART) == BedPart.HEAD, "pytel neni ve stanu");
-        // Spánek nezmění domov
-        BlockPos home = g.offset(30, 0, 0);
-        p.setRespawnPosition(level.dimension(), home, 0, true, false);
-        level.setDayTime(18000);
-        level.updateSkyBrightness();
         h.runAfterDelay(5, () -> {
             p.moveTo(Vec3.atBottomCenterOf(center.north()));
             p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            var result = p.startSleepInBed(center);
-            h.assertTrue(p.isSleeping(), "nejde spat: " + result);
-            h.assertTrue(home.equals(p.getRespawnPosition()), "pytel zmenil domov na " + p.getRespawnPosition());
-            p.stopSleepInBed(true, true);
-            level.setDayTime(1000);
             // Rozebrání vrátí právě jeden stan
             p.gameMode.destroyBlock(center.above());
             h.runAfterDelay(3, () -> {

@@ -15,7 +15,7 @@ def stin(path,obrys=.5,vrh=.75,dole=.3):
 _B=A+'textures/block/'
 for f_ in sorted(os.listdir(_B)):
     n_=f_[:-4]
-    if any(x in n_ for x in('_door','_leaves','_trapdoor','_ore_overlay','tent_','sleeping')): continue
+    if any(x in n_ for x in('_door','_leaves','_trapdoor','_ore_overlay','tent_')): continue
     if n_ in('boletus','chanterelle','fly_agaric','parasol','honey_fungus','glowcap','bluecap','shadecap'): stin(_B+f_,0,.5,0)
     elif (np.asarray(Image.open(_B+f_).convert('RGBA'))[...,3]<128).any():
         flat_=n_.endswith('_top') or any(x in n_ for x in('moss_patch','lichen','duckweed','lily','willow_branches','glow_roots','fallen_leaf'))

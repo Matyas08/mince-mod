@@ -53,8 +53,6 @@ public final class Content {
     public static final RegistryObject<Item> CAMPING_PACK = item("camping_pack", p -> new CampingPackItem(p.stacksTo(1)));
     public static final RegistryObject<TentBlock> TENT = BLOCKS.register("tent", () -> new TentBlock(props(MapColor.COLOR_ORANGE, 0.6f, SoundType.WOOL).noOcclusion().isSuffocating(Content::never).isViewBlocking(Content::never).pushReaction(PushReaction.BLOCK).ignitedByLava()));
     public static final RegistryObject<Item> TENT_ITEM = item("tent", p -> new TentItem(TENT.get(), p.stacksTo(1)));
-    public static final RegistryObject<SleepingBagBlock> SLEEPING_BAG = BLOCKS.register("sleeping_bag", () -> new SleepingBagBlock(props(MapColor.COLOR_GREEN, 0.2f, SoundType.WOOL).noOcclusion().pushReaction(PushReaction.DESTROY).ignitedByLava()));
-    public static final RegistryObject<Item> SLEEPING_BAG_ITEM = item("sleeping_bag", p -> new TipItem.Bed(SLEEPING_BAG.get(), p.stacksTo(1), "survival.bag.tip"));
     public static final RegistryObject<FirePitBlock> FIRE_PIT = BLOCKS.register("fire_pit", () -> new FirePitBlock(props(MapColor.STONE, 1.2f, SoundType.STONE).noOcclusion().lightLevel(s -> s.getValue(FirePitBlock.LIT) ? 15 : 0)));
     public static final RegistryObject<Item> FIRE_PIT_ITEM = item("fire_pit", p -> new TipItem.OfBlock(FIRE_PIT.get(), p, "survival.fire.tip"));
     public static final RegistryObject<ZiplinePostBlock> ZIPLINE_POST = BLOCKS.register("zipline_post", () -> new ZiplinePostBlock(props(MapColor.WOOD, 2, SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK)));
@@ -163,6 +161,9 @@ public final class Content {
         retired("sapphire_axe", "diamond_axe");
         retired("topaz_shovel", "diamond_shovel");
         retired("hatchet", "iron_axe");
+        // Spacáky: v inventáři se promění v postel, položené zmizí
+        retired("sleeping_bag", "green_bed");
+        BLOCKS.register("sleeping_bag", () -> new RetiredBag(Properties.of().replaceable().noCollission().noLootTable().randomTicks().noOcclusion().pushReaction(PushReaction.DESTROY)));
 
         meat("venison", 3, 8);
         meat("boar_meat", 3, 8);

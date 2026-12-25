@@ -2,7 +2,7 @@
 
 Kempování, divoká zvířata, nové lesy, řeky, rudy a tajemné jeskyně pro **Minecraft 1.21.1** s **Forge** (Java 21).
 
-**[⬇ Stáhnout survival-1.21.1-1.7.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.7.0.jar)**
+**[⬇ Stáhnout survival-1.21.1-1.8.0.jar](https://github.com/Matyas08/mince-mod/raw/main/survival/build/libs/survival-1.21.1-1.8.0.jar)**
 
 ![Zvířata a rostliny z modu (náhled modelů)](../docs/survival.jpg)
 
@@ -27,9 +27,8 @@ Zvířata jsou hranatá, složená z mnoha kostek, aby ladila s Minecraftem. Ros
 
 | Věc | Recept (po řádcích) | Co umí |
 |---|---|---|
-| **Kempovací balíček** | vlna, kůže, vlna / nit, uhlí, železo / vlna, kmen, vlna | pravý klik vybalí stan, spací pytel, ohniště, 8 uhlí, prut a železnou sekeru |
+| **Kempovací balíček** | vlna, kůže, vlna / nit, uhlí, železo / vlna, kmen, vlna | pravý klik vybalí stan, ohniště, 8 uhlí, prut a železnou sekeru |
 | Stan | 3× klacek / vlna, nic, vlna / vlna, nit, vlna | potřebuje rovné místo 3×3; rozebráním ho dostaneš zpět |
-| Spací pytel | 3× vlna / 3× kůže nebo kožešina | klikni s ním na stan a dá se dovnitř; přespíš a **domov ti zůstane, kde byl** |
 | Ohniště | klacek uprostřed 8 oblázků, nebo kmen a 4 kočičí hlavy do kříže | zapálí se uhlím, jeden kus hoří 5 minut, jídlo peče dvakrát rychleji než táborák. **Kdo do něj vleze, začne hořet** |
 
 ## Lanové přejezdy
