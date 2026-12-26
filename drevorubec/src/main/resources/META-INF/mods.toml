@@ -4,11 +4,11 @@ license="MIT"
 
 [[mods]]
 modId="drevorubec"
-version="1.2.0"
+version="1.3.0"
 displayName="Dřevorubec"
 # Mod stačí na serveru, hráči ho mít nemusí
 displayTest="IGNORE_SERVER_VERSION"
-description='''Když držíš shift a kácíš sekerou, spadne celý strom. S lopatou vykopeš 3×3 bloky hlíny najednou. Zralou plodinu sklidíš pravým tlačítkem.'''
+description='''Když držíš shift a kácíš sekerou, spadne celý strom. S lopatou vykopeš 3×3 bloky hlíny najednou, s krumpáčem 3×3 bloky kamene nebo celou žílu rudy. Zralou plodinu sklidíš pravým tlačítkem.'''
 
 [[dependencies.drevorubec]]
     modId="forge"
