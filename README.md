@@ -12,7 +12,7 @@ Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mod
 
 > Malý mod **[Spawn](spawn/README.md)** přidává příkazy `/spawn` a `/back`. Stačí ho dát jen na server.
 
-> Malý mod **[Dřevorubec](drevorubec/README.md)** pokácí se shiftem a sekerou celý strom. Také stačí jen na serveru.
+> Malý mod **[Dřevorubec](drevorubec/README.md)** pokácí se shiftem a sekerou celý strom a s lopatou vykope 3×3 bloky hlíny. Také stačí jen na serveru.
 
 ## Výpravy a bossové
 
