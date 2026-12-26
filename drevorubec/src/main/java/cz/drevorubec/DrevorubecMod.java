@@ -36,6 +36,7 @@ public final class DrevorubecMod {
 
     public DrevorubecMod() {
         MinecraftForge.EVENT_BUS.register(DrevorubecMod.class);
+        MinecraftForge.EVENT_BUS.register(Harvest.class);
     }
 
     /** Až nakonec: když kácení zakáže ochrana města nebo cizího domova, sem se událost nedostane. */
