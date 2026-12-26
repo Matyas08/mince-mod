@@ -134,9 +134,9 @@ public final class Config {
             .comment("Kolik strazcu si muze hrac najmout k domovu (0 = zadne).")
             .defineInRange("straze.domov", 4, 0, 20);
 
-    public static final ForgeConfigSpec.IntValue HOME_GUARD_PRICE = BUILDER
-            .comment("Cena jednoho strazce k domovu v bronzovych mincich (81 = 1 zlata).")
-            .defineInRange("straze.domovCena", 81, 0, 100000);
+    public static final ForgeConfigSpec.IntValue HOME_GUARD_IRON = BUILDER
+            .comment("Kolik zeleza stoji jeden strazce k domovu (surove zelezo nebo ingoty, 0 = zdarma).")
+            .defineInRange("straze.domovZelezo", 8, 0, 2000);
 
     public static final ForgeConfigSpec.IntValue PATROLS = BUILDER
             .comment("Prumerne po kolika minutach nekde poblizku hracu projde hlidka strazcu (0 = nikdy).")

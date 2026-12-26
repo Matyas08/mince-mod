@@ -23,6 +23,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
@@ -85,10 +86,17 @@ public final class Homes {
         if (claim == null) return say(player, false, "none");
         if (!claim.contains(player.level().dimension().location().toString(), player.blockPosition(), 0)) return say(player, false, "guard_away");
         if (HomeGuards.count(player) >= HomeGuards.limit()) return say(player, false, "guard_max", HomeGuards.limit());
-        int price = Config.HOME_GUARD_PRICE.get();
-        if (Wallet.balance(player) < price) return say(player, false, "guard_poor", Wizard.coins(price));
+        int price = player.hasInfiniteMaterials() ? 0 : Config.HOME_GUARD_IRON.get();
+        var bag = player.getInventory();
+        if (bag.countItem(Items.RAW_IRON) + bag.countItem(Items.IRON_INGOT) < price) return say(player, false, "guard_poor", price);
         if (!HomeGuards.hire(player, archer)) return say(player, false, "guard_blocked");
-        Wallet.pay(player, price);
+        // Nejdřív surové železo, ingoty až když nestačí
+        for (int i = 0; i < 2; i++) {
+            var iron = i == 0 ? Items.RAW_IRON : Items.IRON_INGOT;
+            // Nula by u této metody znamenala jen spočítat, ne vzít
+            if (price > 0) price -= bag.clearOrCountMatchingItems(s -> s.is(iron), price, player.inventoryMenu.getCraftSlots());
+        }
+        player.containerMenu.broadcastChanges();
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1);
         return say(player, true, "guard_hired", HomeGuards.count(player), HomeGuards.limit());
     }

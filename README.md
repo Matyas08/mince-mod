@@ -1,6 +1,6 @@
 # mince-mod
 
-**[⬇ Stáhnout mod (mince-1.21.1-2.1.0.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.1.0.jar)**
+**[⬇ Stáhnout mod (mince-1.21.1-2.1.1.jar)](https://github.com/Matyas08/mince-mod/raw/main/mince-1.21.1-2.1.1.jar)**
 
 Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mods` na serveru **i** u každého hráče. Starší verzi modu nejdřív smažte.
 
@@ -45,7 +45,7 @@ Každou vesnici hlídají 4 strážci: šermíři se štítem a lučištníci. B
 
 - Přijdou sami i do vesnic, které už ve světě stojí. Stačí se přiblížit ke zvonu ve vesnici, kde žijí aspoň 2 vesničané.
 - Za padlého strážce přijde nový asi za 10 minut.
-- **Strážci k domovu:** na svém pozemku napište `/domov strazce`. Jeden stojí 1 zlatou minci a můžete mít nejvýš 4. Střídavě přijde šermíř a lučištník, vybrat jde i přímo: `/domov strazce sermir` nebo `/domov strazce lucistnik`. Hlídají do 16 bloků od místa, kde jste je najali. Za padlého přijde nový zdarma a při změně domova se přestěhují. Počet a cenu mění nastavení `straze.domov` a `straze.domovCena`.
+- **Strážci k domovu:** na svém pozemku napište `/domov strazce`. Jeden stojí 8 kusů surového železa nebo ingotů a můžete mít nejvýš 4. Střídavě přijde šermíř a lučištník, vybrat jde i přímo: `/domov strazce sermir` nebo `/domov strazce lucistnik`. Hlídají do 16 bloků od místa, kde jste je najali. Za padlého přijde nový zdarma a při změně domova se přestěhují. Počet a cenu mění nastavení `straze.domov` a `straze.domovZelezo`.
 - Krajinou občas projde hlídka 2 až 3 strážců, průměrně jednou za 20 minut.
 - Nastavení: `straze.vesnice` (kolik jich hlídá vesnici) a `straze.hlidky` (po kolika minutách chodí hlídka), 0 je vypne.
 

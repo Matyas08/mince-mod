@@ -104,7 +104,7 @@
   "mince.home.guard_hired": "Strážce nastoupil a hlídá tohle místo. Máš jich %s z %s",
   "mince.home.guard_away": "Strážce najmeš jen na svém pozemku kolem domova",
   "mince.home.guard_max": "Víc strážců už mít nemůžeš, nejvýš %s",
-  "mince.home.guard_poor": "Tolik u sebe nemáš. Cena jednoho strážce: %s",
+  "mince.home.guard_poor": "Tolik železa u sebe nemáš. Strážce stojí %s kusů surového železa nebo ingotů",
   "mince.home.guard_blocked": "Tady není dost místa. Nic to nestálo, zkus to o kousek dál",
   "mince.home.guard_here": "Nejbližší strážce teď hlídá tady",
   "mince.home.guard_gone": "Nejbližší strážce už pro tebe nepracuje",
