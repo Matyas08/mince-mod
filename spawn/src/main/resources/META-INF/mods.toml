@@ -4,11 +4,11 @@ license="MIT"
 
 [[mods]]
 modId="spawn"
-version="1.0.0"
+version="1.1.0"
 displayName="Spawn"
 # Mod stačí na serveru, hráči ho mít nemusí
 displayTest="IGNORE_SERVER_VERSION"
-description='''Příkaz /spawn tě přenese na spawn a /back zpátky tam, odkud jsi odešel.'''
+description='''Příkaz /spawn tě přenese na spawn a /back zpátky tam, odkud jsi odešel. S /tpa se dostaneš k jinému hráči, když to přijme.'''
 
 [[dependencies.spawn]]
     modId="forge"

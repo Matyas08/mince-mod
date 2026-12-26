@@ -130,6 +130,14 @@ public final class Config {
             .comment("Kolik strazcu hlida jednu vesnici (0 = zadni).")
             .defineInRange("straze.vesnice", 4, 0, 12);
 
+    public static final ForgeConfigSpec.IntValue HOME_GUARDS = BUILDER
+            .comment("Kolik strazcu si muze hrac najmout k domovu (0 = zadne).")
+            .defineInRange("straze.domov", 4, 0, 20);
+
+    public static final ForgeConfigSpec.IntValue HOME_GUARD_PRICE = BUILDER
+            .comment("Cena jednoho strazce k domovu v bronzovych mincich (81 = 1 zlata).")
+            .defineInRange("straze.domovCena", 81, 0, 100000);
+
     public static final ForgeConfigSpec.IntValue PATROLS = BUILDER
             .comment("Prumerne po kolika minutach nekde poblizku hracu projde hlidka strazcu (0 = nikdy).")
             .defineInRange("straze.hlidky", 20, 0, 1440);

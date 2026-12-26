@@ -59,6 +59,7 @@ public final class Guards {
     public static void onTick(TickEvent.ServerTickEvent.Post event) {
         int now = event.getServer().getTickCount();
         ServerLevel level = event.getServer().overworld();
+        if (now % 100 == 50) HomeGuards.tick(event.getServer());
         if (now % 100 == 0 && Config.GUARDS.get() > 0) {
             Set<BlockPos> done = new HashSet<>();
             for (ServerPlayer player : level.players()) {
@@ -133,7 +134,7 @@ public final class Guards {
         }
     }
 
-    private static Guard spawn(ServerLevel level, BlockPos at, MobSpawnType type) {
+    static Guard spawn(ServerLevel level, BlockPos at, MobSpawnType type) {
         Guard guard = GUARD.get().create(level);
         if (guard == null) return null;
         guard.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
@@ -142,7 +143,7 @@ public final class Guards {
     }
 
     /** Suchá pevná zem pod širým nebem. */
-    private static BlockPos ground(ServerLevel level, BlockPos p) {
+    static BlockPos ground(ServerLevel level, BlockPos p) {
         if (!level.isPositionEntityTicking(p)) return null;
         BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p);
         BlockState below = level.getBlockState(at.below());

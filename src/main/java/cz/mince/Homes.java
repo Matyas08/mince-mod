@@ -1,6 +1,7 @@
 package cz.mince;
 
 import com.mojang.brigadier.CommandDispatcher;
+import cz.mince.town.HomeGuards;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
@@ -58,7 +59,10 @@ public final class Homes {
         d.register(Commands.literal("zrusit").then(node("domov", Homes::remove)));
         for (String name : List.of("home", "domov")) {
             d.register(node(name, Homes::go).then(node("info", Homes::info)).then(node("upgrade", Homes::upgrade))
-                    .then(node("vylepsit", Homes::upgrade)).then(node("zrusit", Homes::remove)));
+                    .then(node("vylepsit", Homes::upgrade)).then(node("zrusit", Homes::remove))
+                    .then(node("strazce", p -> hire(p, HomeGuards.count(p) % 2 == 1)).then(node("sermir", p -> hire(p, false))).then(node("lucistnik", p -> hire(p, true)))
+                            .then(node("sem", p -> HomeGuards.call(p) ? say(p, true, "guard_here") : say(p, false, "guard_none")))
+                            .then(node("propustit", p -> HomeGuards.dismiss(p) ? say(p, true, "guard_gone") : say(p, false, "guard_none")))));
         }
         for (String name : List.of("kamarad", "friend")) {
             d.register(node(name, Homes::listFriends)
@@ -73,6 +77,20 @@ public final class Homes {
 
     private static LiteralArgumentBuilder<CommandSourceStack> node(String name, Predicate<ServerPlayer> action) {
         return Commands.literal(name).executes(c -> action.test(c.getSource().getPlayerOrException()) ? 1 : 0);
+    }
+
+    /** Najme strážce na místo, kde majitel na svém pozemku stojí. */
+    private static boolean hire(ServerPlayer player, boolean archer) {
+        HomeData.Claim claim = HomeData.get(player.server).of(player.getUUID());
+        if (claim == null) return say(player, false, "none");
+        if (!claim.contains(player.level().dimension().location().toString(), player.blockPosition(), 0)) return say(player, false, "guard_away");
+        if (HomeGuards.count(player) >= HomeGuards.limit()) return say(player, false, "guard_max", HomeGuards.limit());
+        int price = Config.HOME_GUARD_PRICE.get();
+        if (Wallet.balance(player) < price) return say(player, false, "guard_poor", Wizard.coins(price));
+        if (!HomeGuards.hire(player, archer)) return say(player, false, "guard_blocked");
+        Wallet.pay(player, price);
+        player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1);
+        return say(player, true, "guard_hired", HomeGuards.count(player), HomeGuards.limit());
     }
 
     /** Povolí nebo zakáže jinému hráči dělat na pozemku všechno jako majitel. */
@@ -151,6 +169,7 @@ public final class Homes {
         t.putDouble("z", player.getZ());
         t.putFloat("yaw", player.getYRot());
         data(player).put("home1", t);
+        HomeGuards.moved(player);
         TRIPS.remove(player.getUUID());
         return say(player, true, "set", radius(level(player)));
     }
@@ -160,6 +179,7 @@ public final class Homes {
         if (!data(player).contains("home1")) return say(player, false, "none");
         data(player).remove("home1");
         HomeData.get(player.server).remove(player.getUUID());
+        HomeGuards.moved(player);
         TRIPS.remove(player.getUUID());
         return say(player, true, "removed");
     }
@@ -211,6 +231,7 @@ public final class Homes {
         int left = left(player);
         say(player, true, "info", level, left > 0 ? Component.translatable("mince.home.ready_in", time(left)) : Component.translatable("mince.home.ready"),
                 claim == null ? 0 : claim.radius());
+        if (HomeGuards.limit() > 0) player.sendSystemMessage(Component.translatable("mince.home.guards", HomeGuards.count(player), HomeGuards.limit()).withStyle(ChatFormatting.GRAY));
         if (level < 3) player.sendSystemMessage(Component.translatable("mince.home.next." + (level + 1), UPGRADE_GOLD[level]).withStyle(ChatFormatting.GRAY));
         return true;
     }

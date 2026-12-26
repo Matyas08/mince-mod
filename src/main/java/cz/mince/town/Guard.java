@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -50,12 +51,13 @@ import net.minecraft.world.level.ServerLevelAccessor;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
+import java.util.UUID;
 
 /** Strážce vesnice: šermíř se štítem, nebo lučištník. Útočí jen na nepřátele, hráčům neublíží a oni jemu taky ne. */
 public final class Guard extends PathfinderMob implements RangedAttackMob {
     /** První dva vzhledy jsou šermíři, další dva lučištníci. */
     public static final int LOOKS = 4;
-    static final int POST = 24;
+    static final int POST = 24, HOME_POST = 16;
     private static final int PATROL_TIME = 24000;
     private static final String[] NAMES = {"Bohdan", "Matouš", "Radim", "Vavřinec", "Ctibor", "Hynek", "Oldřich", "Zbyněk", "Jaromír", "Prokop"};
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(Guard.class, EntityDataSerializers.INT);
@@ -65,6 +67,8 @@ public final class Guard extends PathfinderMob implements RangedAttackMob {
     /** Koho hlídka následuje. */
     @Nullable Guard leader;
     private int patrol;
+    /** Hráč, který si ho najal k domovu. */
+    @Nullable private UUID owner;
 
     public Guard(EntityType<? extends Guard> type, Level level) {
         super(type, level);
@@ -98,8 +102,17 @@ public final class Guard extends PathfinderMob implements RangedAttackMob {
 
     void station(BlockPos bell) {
         post = bell.immutable();
-        restrictTo(post, POST);
+        restrictTo(post, owner == null ? POST : HOME_POST);
         setPersistenceRequired();
+    }
+
+    @Nullable
+    UUID owner() {
+        return owner;
+    }
+
+    void serve(UUID owner) {
+        this.owner = owner;
     }
 
     void startPatrol(Guard leader) {
@@ -152,7 +165,7 @@ public final class Guard extends PathfinderMob implements RangedAttackMob {
 
     private boolean enemy(LivingEntity e) {
         if (!(e instanceof Enemy) || e instanceof Raider || e instanceof Creeper && !isArcher()) return false;
-        return !(e instanceof NeutralMob) || e instanceof Mob m && (m.getTarget() instanceof AbstractVillager || m.getTarget() instanceof Guard);
+        return !(e instanceof NeutralMob) || e instanceof Mob m && (m.getTarget() instanceof AbstractVillager || m.getTarget() instanceof Guard || owner != null && m.getTarget() instanceof Player);
     }
 
     /** Šermíř do creepera nesekne, ani když ho zranil: vybouchl by uprostřed vesnice. */
@@ -184,6 +197,11 @@ public final class Guard extends PathfinderMob implements RangedAttackMob {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        // Propuštěný strážce nebo ten, za kterého už u přestěhovaného domova stojí jiný
+        if (owner != null && tickCount % 100 == 5 && !HomeGuards.known((ServerLevel) level(), owner, getUUID())) {
+            discard();
+            return;
+        }
         setAggressive(getTarget() != null);
         if (tickCount % 60 == 0 && getTarget() == null && getHealth() < getMaxHealth()) heal(1);
         if (patrol > 0 && --patrol == 0) {
@@ -198,6 +216,18 @@ public final class Guard extends PathfinderMob implements RangedAttackMob {
         Entity by = source.getEntity();
         if (by != null && by != this && friend(by) && !(by instanceof Player p && p.isCreative())) return false;
         return super.hurt(source, amount);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (owner != null && level() instanceof ServerLevel server) HomeGuards.died(server, owner, getUUID());
+    }
+
+    /** Najatý strážce zůstává doma. */
+    @Override
+    public boolean canUsePortal(boolean passenger) {
+        return owner == null && super.canUsePortal(passenger);
     }
 
     @Override
@@ -223,6 +253,7 @@ public final class Guard extends PathfinderMob implements RangedAttackMob {
         super.addAdditionalSaveData(tag);
         tag.putInt("vzhled", look());
         tag.putInt("hlidka", patrol);
+        if (owner != null) tag.putUUID("majitel", owner);
         if (post != null) tag.putLong("zvon", post.asLong());
     }
 
@@ -231,6 +262,7 @@ public final class Guard extends PathfinderMob implements RangedAttackMob {
         super.readAdditionalSaveData(tag);
         entityData.set(LOOK, tag.getInt("vzhled"));
         patrol = tag.getInt("hlidka");
+        if (tag.hasUUID("majitel")) owner = tag.getUUID("majitel");
         if (tag.contains("zvon")) station(BlockPos.of(tag.getLong("zvon")));
     }
 
