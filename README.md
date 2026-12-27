@@ -14,6 +14,8 @@ Nainstalujte Forge 52.1.22 pro Minecraft 1.21.1 a soubor vložte do složky `mod
 
 > Malý mod **[Dřevorubec](drevorubec/README.md)** pokácí se shiftem a sekerou celý strom a s lopatou vykope 3×3 bloky hlíny. Krumpáč vykope 3×3 bloky kamene nebo celou žílu rudy. Zralé plodiny jdou sklízet pravým tlačítkem. Také stačí jen na serveru.
 
+> Malý mod **[Truhly](truhly/README.md)** ukáže, co je v truhle, na kterou se díváte. Také stačí jen na serveru.
+
 > Malý mod **[Tabulka](tabulka/README.md)** vylepší seznam hráčů pod klávesou Tab. Také stačí jen na serveru.
 
 ## Výpravy a bossové
